@@ -17,26 +17,29 @@ config built around [[file:modules/desktops/umbriel][Umbriel]] and
 
 ** Showcase
 
+#+caption: Clean desktop with the default wallpaper, floating Noctalia bar, and audio visualizer.
+[[file:assets/screenshots/01-clean.jpg]]
+
+#+caption: Centered Foot terminal (~microfetch~ and Starship Jetpack prompt) over frosted Modus Vivendi Tinted glass.
+[[file:assets/screenshots/02-terminal.jpg]]
+
 #+caption: Tiled Emacs (~deus-line.el~), Foot (~microfetch~ + Starship Jetpack), Foot (~btop~), and Noctalia bar over frosted Modus Vivendi Tinted glass.
-[[file:assets/screenshots/01-desktop.jpg]]
+[[file:assets/screenshots/03-desktop.jpg]]
 
 #+caption: Live Emacs (Meow modal editing, Eglot/Flymake diagnostics, custom ~deus-line~) solving ~rustlings~ alongside Foot.
 [[file:assets/screenshots/emacs-demo.gif]]
 
-#+caption: Emacs Org-mode learning index + Dirvish split alongside Foot (~nix flake metadata~ and ~microfetch~).
-[[file:assets/screenshots/02-emacs-org.jpg]]
+#+caption: Emacs Org-mode learning index + Dirvish sidebar alongside Foot (~nix flake metadata~ and ~ls -la~ with Starship Jetpack prompt).
+[[file:assets/screenshots/05-emacs-org.jpg]]
 
-#+caption: LibreWolf (Modus ~userChrome.css~ + Sidebery) and PCManFM (single-layer frosted glass with 12px rounded menu).
-[[file:assets/screenshots/03-apps.jpg]]
+#+caption: LibreWolf (Modus ~userChrome.css~ + Sidebery vertical tabs) with Noctalia bar and audio visualizer.
+[[file:assets/screenshots/06-apps.jpg]]
 
 #+caption: Noctalia Control Center frosted-glass panel over the active workspace.
-[[file:assets/screenshots/04-noctalia.jpg]]
+[[file:assets/screenshots/07-noctalia.jpg]]
 
 #+caption: Umbriel workspace overview.
-[[file:assets/screenshots/05-overview.jpg]]
-
-#+caption: Clean desktop with the default wallpaper and floating Noctalia bar.
-[[file:assets/screenshots/06-clean.jpg]]
+[[file:assets/screenshots/08-overview.jpg]]
 
 ** Details
 

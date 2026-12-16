@@ -270,6 +270,8 @@ nullability
 nullable
 nvim
 OCaml
+Octicon
+octicon
 OnlyOffice
 onlyoffice
 OOP

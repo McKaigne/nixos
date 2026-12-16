@@ -15,7 +15,8 @@
         accent_secondary = solid m.accent2;
         warning = solid m.yellow-warmer;
         error = solid m.red;
-        insert_hint = c m.accent3 "80";
+        # Match Modus Vivendi Tinted glass instead of bright magenta when dragging windows.
+        insert_hint = c m.bg-main "99";
         backdrop = solid m.bg-inactive;
         border = {
           focused = solid m.accent;

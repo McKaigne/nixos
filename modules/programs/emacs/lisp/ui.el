@@ -79,34 +79,70 @@
   '(tab-bar tab-bar-tab tab-bar-tab-inactive tab-line tab-line-tab
     tab-line-tab-active tab-line-tab-inactive tab-line-tab-current))
 
-(defun deus-flatten-frame (&rest _)
+(defun deus-set-face-override (face spec)
+  "Apply face override SPEC on FACE only when it differs from the active override."
+  (unless (equal (get face 'face-override-spec) spec)
+    (face-spec-set face spec 'face-override-spec)))
+
+;; Use `face-override-spec' and hook `after-make-frame-functions' as well as
+;; `server-after-make-frame-hook' and `enable-theme-functions' (depth 85, after
+;; `spacious-padding' at 0 and before `deus-transparent-background' at 90).
+;; Skipping child frames preserves popup overrides like `deus-corfu-match-fringe'.
+(defun deus-flatten-frame (&optional frame-or-theme &rest _)
   "Give bars, fringes and dividers the theme's background, with no borders."
-  (let ((background (or (let ((bg (face-background 'default (seq-find #'display-graphic-p
-                                                                     (frame-list))
-                                                   t)))
-                          (and (stringp bg) (string-match-p "\\`#[[:xdigit:]]\\{6\\}\\'" bg) bg))
-                        (and (fboundp 'modus-themes-get-color-value)
-                             (modus-themes-get-color-value 'bg-main))))
-        (border (and (fboundp 'modus-themes-get-color-value)
-                     (modus-themes-get-color-value 'border))))
-    (when (and (stringp background) (string-match-p "\\`#[[:xdigit:]]\\{6\\}\\'" background))
-      (dolist (face deus-flat-faces)
-        (when (facep face)
-          (set-face-attribute face nil :background background :box nil
-                              :overline nil :underline nil)))
-      (dolist (face '(mode-line-highlight header-line-highlight))
-        (when (facep face)
-          (set-face-attribute face nil :box nil)))
-      (dolist (face '(fringe internal-border))
-        (set-face-attribute face nil :background background))
-      (set-face-attribute 'vertical-border nil
-                          :foreground (or border background)
-                          :background background)
-      (dolist (face '(window-divider window-divider-first-pixel window-divider-last-pixel))
-        (set-face-attribute face nil :foreground background :background background)))))
+  (unless (and (framep frame-or-theme) (frame-parent frame-or-theme))
+    (let ((background (or (let ((bg (face-background 'default (seq-find #'display-graphic-p
+                                                                       (frame-list))
+                                                     t)))
+                            (and (stringp bg) (string-match-p "\\`#[[:xdigit:]]\\{6\\}\\'" bg) bg))
+                          (and (fboundp 'modus-themes-get-color-value)
+                               (modus-themes-get-color-value 'bg-main))))
+          (border (and (fboundp 'modus-themes-get-color-value)
+                       (modus-themes-get-color-value 'border))))
+      (when (and (stringp background) (string-match-p "\\`#[[:xdigit:]]\\{6\\}\\'" background))
+        (dolist (face deus-flat-faces)
+          (when (facep face)
+            (set-face-attribute face nil :background background :box nil
+                                :overline nil :underline nil)))
+        (dolist (face '(mode-line-highlight header-line-highlight))
+          (when (facep face)
+            (set-face-attribute face nil :box nil)))
+        (dolist (face '(fringe internal-border))
+          (deus-set-face-override face `((t :background ,background))))
+        (deus-set-face-override 'vertical-border
+                                `((t :foreground ,(or border background)
+                                     :background ,background)))
+        (dolist (face '(window-divider window-divider-first-pixel window-divider-last-pixel))
+          (deus-set-face-override face `((t :foreground ,background
+                                            :background ,background))))))))
 
 (add-hook 'enable-theme-functions #'deus-flatten-frame 85)
-(add-hook 'server-after-make-frame-hook #'deus-flatten-frame)
+(add-hook 'after-make-frame-functions #'deus-flatten-frame 85)
+(add-hook 'server-after-make-frame-hook #'deus-flatten-frame 85)
+
+;; `spacious-padding-set-faces' queries `default' on `selected-frame', which
+;; falls back to `"black"' on `initial_terminal' or TTY frames (including
+;; `after-make-frame-functions' before the new GUI frame is selected).
+;; Evaluate inside a graphical frame or temporarily resolve `bg-main'/`fg-main'.
+(defun deus-spacious-padding-set-faces (orig &rest args)
+  "Run `spacious-padding-set-faces' with resolved theme colors, never \"black\"."
+  (if-let* ((frame (or (and (display-graphic-p) (selected-frame))
+                       (seq-find #'display-graphic-p (frame-list)))))
+      (with-selected-frame frame
+        (apply orig args))
+    (when-let* (((fboundp 'modus-themes-get-color-value))
+                (bg (modus-themes-get-color-value 'bg-main)))
+      (let* ((frame (selected-frame))
+             (fg (modus-themes-get-color-value 'fg-main))
+             (cur-bg (face-attribute 'default :background frame))
+             (cur-fg (face-attribute 'default :foreground frame)))
+        (set-face-attribute 'default frame :background bg)
+        (when fg (set-face-attribute 'default frame :foreground fg))
+        (unwind-protect
+            (apply orig args)
+          (set-face-attribute 'default frame :background cur-bg :foreground cur-fg)
+          (when (fboundp 'deus-transparent-background)
+            (deus-transparent-background)))))))
 
 (use-package spacious-padding
   :demand t
@@ -116,6 +152,7 @@
                              :right-divider-width 1 :scroll-bar-width 0
                              :fringe-width 6))
   :config
+  (advice-add 'spacious-padding-set-faces :around #'deus-spacious-padding-set-faces)
   (spacious-padding-mode 1))
 
 (defface deus-faded
@@ -752,6 +789,7 @@ terminal's own background, so it gets the theme's for the derivation."
 
 (add-hook 'enable-theme-functions #'deus-transparent-background 90)
 (add-hook 'after-make-frame-functions #'deus-transparent-background 90)
+(add-hook 'server-after-make-frame-hook #'deus-transparent-background 90)
 
 (xterm-mouse-mode 1)
 (setq xterm-extra-capabilities '(modifyOtherKeys getSelection setSelection)

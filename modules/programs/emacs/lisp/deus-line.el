@@ -1,6 +1,6 @@
-;;; deus-line.el -*- lexical-binding: t -*-
+;;; deus-line.el --- Minimal modal status line -*- lexical-binding: t; -*-
 
-;;; Deus Line — Minimal Modal Status Line
+;;; Commentary:
 
 ;; Native minimal mode-line for DeusEmachina at the bottom of each window:
 ;; - Surface (`ui.el`): darker quiet strip (`60%` `bg-dim` over `bg-main`) on the
@@ -12,6 +12,23 @@
 ;; - Right (`mode-line-format-right-align'): transient macro dot & `iedit' count,
 ;;   capture/sheet/words context, Flymake counters (silent when clean, Octicon
 ;;   sync while checking), and `line:col:scroll'.
+
+;;; Code:
+
+(require 'cl-lib)
+
+(defvar flymake-mode-line-counters)
+(defvar iedit-occurrences-overlays)
+
+(declare-function nerd-icons-mdicon "nerd-icons" (icon-name &rest args))
+(declare-function nerd-icons-octicon "nerd-icons" (icon-name &rest args))
+(declare-function pdf-cache-number-of-pages "pdf-cache" ())
+(declare-function pdf-view-current-page "pdf-view" (&optional window))
+(declare-function project-root "project" (project))
+
+(defgroup deus-line nil
+  "Minimal modal status line for DeusEmachina."
+  :group 'mode-line)
 
 ;;; Faces
 
