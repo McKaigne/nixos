@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: range-for with structured binding
+# key: forkv
+# --
+for (${1:const auto&} [${2:key}, ${3:value}] : ${4:container}) {
+    $0
+}

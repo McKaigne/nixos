@@ -1,0 +1,6 @@
+# -*- mode: snippet -*-
+# name: std::shared_ptr with std::make_shared
+# key: sp
+# --
+auto ${1:ptr} = std::make_shared<${2:Type}>($3);
+$0

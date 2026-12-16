@@ -1,0 +1,17 @@
+# -*- mode: snippet -*-
+# name: rule-of-five class
+# key: r5
+# --
+class ${1:Name} {
+public:
+    $1();
+    ~$1();
+
+    $1(const $1& other);
+    $1& operator=(const $1& other);
+    $1($1&& other) noexcept;
+    $1& operator=($1&& other) noexcept;
+
+private:
+    $0
+};

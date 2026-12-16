@@ -1,0 +1,93 @@
+* nixos — hyde & castor
+
+Based on [[https://github.com/Ly-sec/nixos][Ly-sec/nixos]]: a dendritic flake-parts
+config built around [[file:modules/desktops/umbriel][Umbriel]] and
+[[file:modules/programs/noctalia][Noctalia]].
+
+| Host   | User     | Hardware                        |
+|--------+----------+---------------------------------|
+| [[file:modules/hosts/hyde][hyde]]   | =jekyll= | AMD desktop, DP-1 1920x1080@240 |
+| [[file:modules/hosts/castor][castor]] | =pollux= | Intel laptop, eDP-1             |
+
+*Apps* · [[file:modules/programs/foot][Foot]]
+· [[file:modules/programs/fish][Fish + Starship]]
+· [[file:modules/programs/emacs][Emacs]]
+· [[file:modules/programs/pcmanfm][PCManFM]]
+· [[file:modules/programs/librewolf][LibreWolf]] · [[file:modules/programs/helium][Helium]]
+
+** Showcase
+
+#+caption: Tiled Emacs (~deus-line.el~), Foot (~microfetch~ + Starship Jetpack), Foot (~btop~), and Noctalia bar over frosted Modus Vivendi Tinted glass.
+[[file:assets/screenshots/01-desktop.jpg]]
+
+#+caption: Live Emacs (Meow modal editing, Eglot/Flymake diagnostics, custom ~deus-line~) solving ~rustlings~ alongside Foot.
+[[file:assets/screenshots/emacs-demo.gif]]
+
+#+caption: Emacs Org-mode learning index + Dirvish split alongside Foot (~nix flake metadata~ and ~microfetch~).
+[[file:assets/screenshots/02-emacs-org.jpg]]
+
+#+caption: LibreWolf (Modus ~userChrome.css~ + Sidebery) and PCManFM (single-layer frosted glass with 12px rounded menu).
+[[file:assets/screenshots/03-apps.jpg]]
+
+#+caption: Noctalia Control Center frosted-glass panel over the active workspace.
+[[file:assets/screenshots/04-noctalia.jpg]]
+
+#+caption: Umbriel workspace overview.
+[[file:assets/screenshots/05-overview.jpg]]
+
+#+caption: Clean desktop with the default wallpaper and floating Noctalia bar.
+[[file:assets/screenshots/06-clean.jpg]]
+
+** Details
+
+| Component        | Setup                                                                                           |
+|------------------+-------------------------------------------------------------------------------------------------|
+| OS               | NixOS (unstable flake)                                                                          |
+| Compositor       | [[file:modules/desktops/umbriel][Umbriel]] 1.0.0 (Wayland)                                        |
+| Shell & Bar      | [[file:modules/programs/noctalia][Noctalia]] v5.7.0                                                |
+| Color Scheme     | Modus Vivendi Tinted (60% glass, 4-pass blur, 12px radius)                                      |
+| Fonts            | [[file:modules/appearance/_style.nix][Lilex]] (code), IBM Plex Sans / Serif / Condensed, Symbols Nerd Font Mono |
+| Terminal & Shell | [[file:modules/programs/foot][Foot]] + [[file:modules/programs/fish][Fish]] + Starship (Jetpack) + ~microfetch~ |
+| Editor           | [[file:modules/programs/emacs][Emacs]] PGTK + Meow + custom ~deus-line~ + Org-mode + Dirvish      |
+| File Manager     | [[file:modules/programs/pcmanfm][PCManFM]] (~adw-gtk3-dark~ + single-layer glass)                   |
+| Browser          | [[file:modules/programs/librewolf][LibreWolf]] (Modus ~userChrome.css~ + Sidebery) / [[file:modules/programs/helium][Helium]] |
+| GTK / Icons      | [[file:modules/appearance/gtk][adw-gtk3-dark]] / [[file:modules/appearance/icons][Papirus-Dark]] / [[file:modules/appearance/cursor][Posy_Cursor]] |
+| Keyboard         | [[file:modules/system/kanata.nix][Kanata]] (Ferris layout)                                         |
+| Wallpaper        | [[file:assets/default-wallpaper.jpg][assets/default-wallpaper.jpg]] (=isekaiJoucho.jpg=)              |
+
+** Emacs
+
+A plain PGTK Emacs config (no Doom, no Evil) in
+[[file:modules/programs/emacs][modules/programs/emacs]], every package from Nix.
+Meow handles modal editing with ~SPC~ as the keypad leader (~SPC v~ git,
+~SPC l~ code, ~SPC n~ notes, ~SPC o~ open), ~Esc~ returns to Normal and closes
+menus/prompts, and custom ~deus-line~ renders the status line over
+~modus-vivendi-tinted~ (60% frosted glass). ~SPC o k~ / ~SPC h K~ opens the
+[[file:modules/programs/emacs/org/keybindings.org][key guide]], and ~SPC ?~ opens the Meow cheatsheet.
+
+Languages: Go (~templ~), Rust, Zig, C/C++ (CMake), Python,
+JavaScript/TypeScript, Ruby (Rails/ERB), Common Lisp (SLY/SBCL), and Nix
+through Eglot and Tree-sitter, plus Emacs Lisp, Markdown, Org, shell, fish,
+YAML, JSON, TOML, and Dockerfile.
+
+** Install
+
+From the NixOS minimal ISO, or a fresh install without a desktop, as root:
+
+#+begin_src sh
+sudo bash <(curl -fsSL https://raw.githubusercontent.com/McKaigne/nixos/main/install.sh)
+#+end_src
+
+[[file:install.sh][install.sh]] picks a host (or scaffolds a new one), erases
+the chosen disk on the ISO, regenerates the host's =hardware.nix=, installs,
+and asks for the user's password.
+
+** Build
+
+#+begin_src sh
+nr              # git pull --rebase --autostash, git add -A, nh os switch
+ntest           # git pull --rebase --autostash, git add -A, nh os test
+nboot           # git pull --rebase --autostash, git add -A, nh os boot
+nrc             # build castor on hyde, activate over Tailscale
+nrh             # build hyde remotely, activate over Tailscale
+#+end_src

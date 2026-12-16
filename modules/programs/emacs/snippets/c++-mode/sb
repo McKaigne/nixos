@@ -1,0 +1,6 @@
+# -*- mode: snippet -*-
+# name: structured binding
+# key: sb
+# --
+auto [${1:a}, ${2:b}] = ${3:expr};
+$0

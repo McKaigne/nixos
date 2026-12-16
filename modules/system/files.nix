@@ -1,0 +1,29 @@
+{
+  nixos.base = {
+    services.printing.enable = false;
+    services.gvfs.enable = true;
+    services.tumbler.enable = true;
+  };
+
+  homeManager.base = {config, ...}: let
+    home = config.home.homeDirectory;
+  in {
+    # Keep XDG user directories aligned with the lowercase Developer/Domain
+    # home layout so browsers and apps drop files into ~/inbox and ~/media
+    # instead of recreating ~/Downloads or ~/Pictures.
+    xdg.userDirs = {
+      enable = true;
+      createDirectories = true;
+      setSessionVariables = false;
+      desktop = "${home}/inbox";
+      download = "${home}/inbox";
+      documents = "${home}/school";
+      music = "${home}/library/audio";
+      pictures = "${home}/media";
+      projects = "${home}/code";
+      videos = "${home}/media/recordings";
+      templates = "${home}/code/templates";
+      publicShare = "${home}/inbox";
+    };
+  };
+}

@@ -1,0 +1,6 @@
+# -*- mode: snippet -*-
+# name: std::unique_ptr with std::make_unique
+# key: up
+# --
+auto ${1:ptr} = std::make_unique<${2:Type}>($3);
+$0

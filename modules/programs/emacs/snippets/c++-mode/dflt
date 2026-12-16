@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: defaulted constructor and destructor
+# key: dflt
+# --
+${1:Name}() = default;
+${2:virtual }~$1() = default;
+$0

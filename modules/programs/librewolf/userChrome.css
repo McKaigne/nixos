@@ -1,0 +1,280 @@
+/* Modus Vivendi, filled in from appearance/_modus.nix: the window frame,
+   toolbars and sidebar in its background, text in its foreground, menus and
+   the address field in its dim shade with a grey border and grey highlights,
+   other focus rings and links in its blue accent. */
+:root {
+  --theme-bg: @BG@;
+  --theme-fg: @FG@;
+  --theme-card: @CARD@;
+  --lwt-accent-color: var(--theme-bg) !important;
+  --lwt-text-color: var(--theme-fg) !important;
+  --focus-outline-color: @ACCENT@ !important;
+  --toolbar-field-focus-border-color: @INACTIVE@ !important;
+  --toolbarbutton-icon-fill-attention: @ACCENT@ !important;
+  --tab-loading-fill: @ACCENT@ !important;
+  --color-accent-primary: @ACCENT@ !important;
+  --link-color: @ACCENT@ !important;
+}
+
+#TabsToolbar { display: none !important; }
+#sidebar-panel-header { display: none !important; }
+
+#sidebar-box {
+  padding-inline-start: 0px !important;
+  border-right: none !important;
+}
+
+#sidebar-splitter {
+  display: none !important;
+  width: 0px !important;
+  border: none !important;
+}
+
+* {
+  font-family: "@FONT@", sans-serif !important;
+}
+
+/* Square the page frame and the sidebar (Sidebery): no rounded corner,
+   inset shadow or separator line where the web page meets the toolbar and
+   sidebar, so the three run into each other seamlessly. */
+#sidebar-box,
+#sidebar,
+#sidebar-main,
+#sidebar-wrapper,
+#tabbrowser-tabbox,
+#tabbrowser-tabpanels,
+.browserContainer,
+.browserStack,
+browser,
+#navigator-toolbox {
+  border: none !important;
+  border-radius: 0px !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Glass: translucent toolbars and sidebar over Umbriel's blur. Only
+   backgrounds change; text, icons and web pages stay opaque. Three Firefox
+   155+ details, each of which leaves the bar solid black on its own:
+   - the window backdrop is painted on body, so the whole chain down to each
+     tab's <browser> has to be cleared (bug 2048355);
+   - the theme's frame colour (--lwt-accent-color, "known opaque" in
+     browser-shared.css) is painted behind everything (cleared where it is
+     painted; the variable itself stays, it is the theme background);
+   - toolkit's toolbar.css paints every Linux <toolbar> with the GTK headerbar
+     colour unless appearance is none, and --toolbar-bgcolor is now
+     --toolbar-background-color. */
+:root,
+body,
+#main-window,
+#browser,
+#appcontent,
+#tabbrowser-tabbox,
+#tabbrowser-tabpanels,
+.browserContainer,
+.browserStack,
+browser {
+  background: transparent !important;
+}
+
+:root {
+  --toolbox-background-color: transparent !important;
+  --toolbox-background-color-inactive: transparent !important;
+  --tabpanel-background-color: transparent !important;
+}
+
+/* One tint per disjoint area (#navigator-toolbox, Sidebery sidebar, and the
+   unloaded tab viewport backdrop); everything inside stays clear so alphas
+   don't stack back up to solid, while >= 0.4 alpha triggers Umbriel blur. */
+#navigator-toolbox,
+#sidebar-box,
+#sidebar-main,
+#tabbrowser-tabpanels {
+  background-color: color-mix(in srgb, var(--theme-bg) @GLASS_PERCENT@%, transparent) !important;
+  background-image: none !important;
+}
+
+#titlebar,
+#toolbar-menubar,
+#TabsToolbar,
+#nav-bar,
+#PersonalToolbar {
+  appearance: none !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+/* The address field: clear over the toolbar's glass, with a thin, faint
+   grey border and the Noctalia bar's corner radius, and no blue ring when
+   focused. Solid in the palette's dim shade while its
+   suggestions are open, so they stay readable over the page. */
+.urlbar-background,
+#searchbar {
+  background-color: transparent !important;
+  border: 1px solid @INACTIVE@ !important;
+  border-radius: @RADIUS@px !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+#urlbar[focused] .urlbar-background,
+#urlbar[open] .urlbar-background,
+#searchbar:focus-within {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+#urlbar[open] .urlbar-background {
+  background-color: var(--theme-card) !important;
+}
+
+/* The selected suggestion in Modus's dark-blue selection and hover in a
+   neutral grey; the search-mode chip and field buttons use Modus glass pills. */
+#urlbar {
+  --urlbar-container-border-radius: 4px !important;
+  --toolbarbutton-border-radius: 4px !important;
+  --urlbar-inner-border-radius: 999px !important;
+  --toolbar-field-background-color: transparent !important;
+  --toolbar-field-focus-background-color: transparent !important;
+  --urlbarView-highlight-background: @SELECTED@ !important;
+  --urlbarView-highlight-color: var(--theme-fg) !important;
+  --urlbarView-hover-background: @HOVER@ !important;
+  --urlbar-box-background-color: color-mix(in srgb, var(--theme-fg) 8%, transparent) !important;
+  --urlbar-box-background-color-focus: color-mix(in srgb, var(--theme-fg) 10%, transparent) !important;
+  --urlbar-box-background-color-hover: color-mix(in srgb, var(--theme-fg) 15%, transparent) !important;
+  --urlbar-box-background-color-active: color-mix(in srgb, var(--theme-fg) 20%, transparent) !important;
+  --urlbar-box-text-color: var(--theme-fg) !important;
+}
+
+/* Search engine indicator: unified switcher pill & active search-mode chip. */
+.searchmode-switcher {
+  --button-border-radius: 999px !important;
+  --button-padding: 0 8px !important;
+}
+
+.searchmode-switcher::part(button) {
+  border: 1px solid color-mix(in srgb, @BORDER@ 38%, transparent) !important;
+  border-radius: 999px !important;
+  transition: background-color 140ms ease, border-color 140ms ease !important;
+}
+
+.searchmode-switcher:hover::part(button),
+.searchmode-switcher[open]::part(button) {
+  border-color: color-mix(in srgb, @BORDER@ 65%, transparent) !important;
+}
+
+.searchmode-switcher-dropmarker {
+  opacity: 0.65 !important;
+  transition: opacity 140ms ease !important;
+}
+
+.searchmode-switcher:hover .searchmode-switcher-dropmarker,
+.searchmode-switcher[open] .searchmode-switcher-dropmarker {
+  opacity: 1 !important;
+}
+
+#urlbar-search-mode-indicator,
+#urlbar-label-box {
+  background-color: color-mix(in srgb, var(--theme-fg) 9%, transparent) !important;
+  border: 1px solid color-mix(in srgb, @BORDER@ 40%, transparent) !important;
+  border-radius: 999px !important;
+  padding-inline: 9px 6px !important;
+  margin-inline: 2px 4px !important;
+  color: var(--theme-fg) !important;
+  font-size: 0.9em !important;
+  font-weight: 500 !important;
+}
+
+#urlbar-search-mode-indicator-close,
+.searchmode-switcher-close {
+  border-radius: 999px !important;
+  opacity: 0.65 !important;
+  transition: opacity 140ms ease, background-color 140ms ease !important;
+}
+
+#urlbar-search-mode-indicator-close:hover,
+.searchmode-switcher-close:hover {
+  opacity: 1 !important;
+}
+
+/* Container indicator: tinted glass capsule with icon + label. */
+#userContext-icons:not(.container-anchor-pinned) {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  height: 22px !important;
+  padding-inline: 8px !important;
+  margin-inline: 4px !important;
+  border-radius: 999px !important;
+  background-color: color-mix(in srgb, var(--identity-tab-color, @ACCENT@) 14%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--identity-tab-color, @ACCENT@) 32%, transparent) !important;
+  transition: background-color 140ms ease, border-color 140ms ease !important;
+}
+
+#userContext-icons:not(.container-anchor-pinned):hover,
+#userContext-icons:not(.container-anchor-pinned)[open] {
+  background-color: color-mix(in srgb, var(--identity-tab-color, @ACCENT@) 22%, transparent) !important;
+  border-color: color-mix(in srgb, var(--identity-tab-color, @ACCENT@) 50%, transparent) !important;
+}
+
+#userContext-indicator {
+  order: 1 !important;
+  margin-inline-start: 0 !important;
+  width: 13px !important;
+  height: 13px !important;
+  opacity: 0.95 !important;
+}
+
+#userContext-label {
+  order: 2 !important;
+  color: color-mix(in srgb, var(--identity-tab-color, var(--theme-fg)) 28%, color-mix(in srgb, var(--theme-fg) 60%, var(--theme-bg))) !important;
+  font-size: 0.85em !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.01em !important;
+  line-height: 1 !important;
+  transition: color 140ms ease !important;
+}
+
+#userContext-icons:not(.container-anchor-pinned):hover #userContext-label,
+#userContext-icons:not(.container-anchor-pinned)[open] #userContext-label {
+  color: color-mix(in srgb, var(--identity-tab-color, var(--theme-fg)) 48%, var(--theme-fg)) !important;
+}
+
+.urlbarView-row[selected] > .urlbarView-row-inner,
+.searchbar-engine-one-off-item[selected] {
+  background-color: @SELECTED@ !important;
+  color: var(--theme-fg) !important;
+}
+
+/* Menus: solid dim shade, grey hover, 6px corners. */
+menupopup, panel {
+  --panel-border-radius: 6px !important;
+}
+menupopup > menuitem, menupopup > menu {
+  border-radius: 4px !important;
+}
+menupopup > menuitem[_moz-menuactive],
+menupopup > menu[_moz-menuactive] {
+  background-color: @HOVER@ !important;
+  color: var(--theme-fg) !important;
+}
+
+/* Text, icons and menus in the same colours (the names
+   LightweightThemeConsumer sets in this Firefox). */
+:root {
+  --toolbar-text-color: var(--theme-fg) !important;
+  --toolbar-field-text-color: var(--theme-fg) !important;
+  --toolbar-field-text-color-focus: var(--theme-fg) !important;
+  --toolbarbutton-icon-fill: var(--theme-fg) !important;
+  --sidebar-text-color: var(--theme-fg) !important;
+  --panel-background-color: var(--theme-card) !important;
+  --panel-text-color: var(--theme-fg) !important;
+  --panel-border-color: transparent !important;
+}
+
+/* The find bar sits over the page; glass in the theme background. */
+.browserContainer > findbar {
+  background-color: color-mix(in srgb, var(--theme-bg) @GLASS_PERCENT@%, transparent) !important;
+  background-image: none !important;
+}

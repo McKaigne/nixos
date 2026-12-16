@@ -1,0 +1,68 @@
+{
+  flake.modules.nixos."helium" = {...}: {
+    # The files Noctalia's theme hook used to write; the color is a plain
+    # policy now (BrowserThemeColor below).
+    systemd.tmpfiles.settings."10-noctalia-chromium" = {
+      "/etc/chromium/policies/managed/helium-theme.json".r = {};
+      "/etc/chromium/policies/managed/noctalia-color.json".r = {};
+    };
+
+    programs.chromium = {
+      # Helium reads Chromium's Linux enterprise-policy directory. Bare extension
+      # IDs make Helium route installation and updates through its extension proxy.
+      enable = true;
+
+      defaultSearchProviderEnabled = true;
+      defaultSearchProviderSearchURL = "https://www.google.com/search?q={searchTerms}";
+
+      # Kept barebones: Helium is here for the Akko web driver and VIA, so
+      # Dark Reader is its only extension. It ships uBlock Origin built in.
+      extensions = [
+        "eimadpbcbfnmbkopoojfekhnkhdbieeh" # Dark Reader
+      ];
+
+      extraOpts = {
+        # Chromium builds its toolbar colors from this one seed: Modus
+        # Vivendi's background.
+        BrowserThemeColor = (import ../../appearance/_modus.nix).bg-main;
+        HomepageIsNewTabPage = true;
+        RestoreOnStartup = 1;
+        # Nothing typed in the address bar leaves the machine before Enter.
+        SearchSuggestEnabled = false;
+        DefaultSearchProviderName = "Google";
+        DefaultSearchProviderKeyword = "google";
+
+        SiteSearchSettings = [
+          {
+            name = "Brave";
+            shortcut = "b";
+            url = "https://search.brave.com/search?q={searchTerms}";
+            featured = true;
+          }
+          {
+            name = "SearxNG";
+            shortcut = "searx";
+            url = "https://searx.org/search?q={searchTerms}";
+            featured = true;
+          }
+          {
+            name = "Nix packages";
+            shortcut = "np";
+            url = "https://search.nixos.org/packages?type=packages&query={searchTerms}";
+            featured = true;
+          }
+          {
+            name = "NixOS Wiki";
+            shortcut = "nw";
+            url = "https://nixos.wiki/index.php?search={searchTerms}";
+          }
+          {
+            name = "DuckDuckGo";
+            shortcut = "ddg";
+            url = "https://duckduckgo.com/?q={searchTerms}";
+          }
+        ];
+      };
+    };
+  };
+}

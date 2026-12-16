@@ -1,0 +1,5 @@
+# -*- mode: snippet -*-
+# name: std::variant
+# key: var
+# --
+std::variant<${1:A}, ${2:B}> ${3:name}$0;

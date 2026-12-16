@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: override method
+# key: ovr
+# --
+${1:void} ${2:name}(${3})${4: const} override {
+    $0
+}

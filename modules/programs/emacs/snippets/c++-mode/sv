@@ -1,0 +1,5 @@
+# -*- mode: snippet -*-
+# name: std::string_view parameter
+# key: sv
+# --
+std::string_view ${1:name}$0

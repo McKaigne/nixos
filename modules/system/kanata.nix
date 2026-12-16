@@ -1,0 +1,312 @@
+{
+  nixos.base = {
+    config,
+    lib,
+    pkgs,
+    ...
+  }: let
+    mkFerrisConfig = isWide: let
+      baseRows =
+        if isWide
+        then ''
+          esc  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
+          tab  q    w    e    r    t    [    y    u    i    o    p    '    \
+          esc  a    s    d    f    g    ]    h    j    k    l    scln ret
+          lsft z    x    c    v    b    /    n    m    ,    .    rsft
+          lctl lmet @nav           spc                 @osr rmet @sym
+        ''
+        else ''
+          esc  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
+          tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
+          esc  a    s    d    f    g    h    j    k    l    scln '    ret
+          lsft z    x    c    v    b    n    m    ,    .    /    @osr
+          lctl lmet @nav           spc                 @sym rmet rctl
+        '';
+
+      navRows =
+        if isWide
+        then ''
+          _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
+          _    esc  @tbl @swp @tbr @tbn _    home @pd  @pu  end  @cw  _    _
+          _    @oa  @oc  @om  @os  @lch _    left down up   rght tab  _
+          _    @un  @ct  @cp  @ps  @rdo ssrq ret  bspc del  menu _
+          _    _    _              ret                 _    _    @num
+        ''
+        else ''
+          _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
+          _    esc  @tbl @swp @tbr @tbn home @pd  @pu  end  @cw  _    _    _
+          _    @oa  @oc  @om  @os  @lch left down up   rght tab  _    _
+          _    @un  @ct  @cp  @ps  @rdo ret  bspc del  menu ssrq _
+          _    _    _              ret                 @num _    _
+        '';
+
+      symRows =
+        if isWide
+        then ''
+          _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
+          _    @pl  [    @lb  @lp  @lt  _    @gt  @rp  @rb  ]    @tld _    _
+          _    -    @st  @und =    @at  _    @hs  @os  @om  @oc  @oa  _
+          _    @cr  @cln scln /    @pc  grv  @dl  \    @am  @pip _
+          _    _    @num           _                   _    _    _
+        ''
+        else ''
+          _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
+          _    @pl  [    @lb  @lp  @lt  @gt  @rp  @rb  ]    @tld _    _    _
+          _    -    @st  @und =    @at  @hs  @os  @om  @oc  @oa  _    _
+          _    @cr  @cln scln /    @pc  @dl  \    @am  @pip grv  _
+          _    _    @num           _                   _    _    _
+        '';
+
+      numRows =
+        if isWide
+        then ''
+          _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
+          _    XX   =    /    @st  XX   _    XX   7    8    9    XX   _    _
+          _    @oa  @oc  @om  @os  @ofn _    .    4    5    6    0    _
+          _    XX   @und -    @pl  XX   XX   XX   1    2    3    _
+          _    _    _              spc                 _    _    _
+        ''
+        else ''
+          _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
+          _    XX   =    /    @st  XX   XX   7    8    9    XX   _    _    _
+          _    @oa  @oc  @om  @os  @ofn .    4    5    6    0    _    _
+          _    XX   @und -    @pl  XX   XX   1    2    3    XX   _
+          _    _    _              spc                 _    _    _
+        '';
+
+      fnRows =
+        if isWide
+        then ''
+          _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
+          _    _    f10  f11  f12  _    _    _    f7   f8   f9   _    _    _
+          _    _    _    _    _    _    _    _    f4   f5   f6   _    _
+          _    _    _    _    _    _    _    _    f1   f2   f3   _
+          _    _    _              _                   _    _    _
+        ''
+        else ''
+          _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
+          _    _    f10  f11  f12  _    _    f7   f8   f9   _    _    _    _
+          _    _    _    _    _    _    _    f4   f5   f6   _    _    _
+          _    _    _    _    _    _    _    f1   f2   f3   _    _
+          _    _    _              _                   _    _    _
+        '';
+
+      rightChords =
+        if isWide
+        then ''
+          (u i) '     55 first-release (base nav num fn)
+          (i o) @gte  55 first-release (base nav num fn)
+          (, .) C-bspc 55 first-release (base sym num fn)
+        ''
+        else ''
+          (y u) '     55 first-release (base nav num fn)
+          (u i) @gte  55 first-release (base nav num fn)
+          (m ,) C-bspc 55 first-release (base sym num fn)
+        '';
+    in ''
+      (defsrc
+        esc  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
+        tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
+        caps a    s    d    f    g    h    j    k    l    scln '    ret
+        lsft z    x    c    v    b    n    m    ,    .    /    rsft
+        lctl lmet lalt           spc                 ralt rmet rctl
+      )
+
+      (defvirtualkeys
+        swalt lalt
+        capslk nop0
+      )
+
+      (defalias
+        nav  (multi (layer-while-held nav) (on-release release-vkey swalt))
+        sym  (layer-while-held sym)
+        num  (layer-while-held num)
+        ofn  (one-shot 2000 (layer-while-held fn))
+
+        oa   (one-shot 2000 lalt)
+        oc   (one-shot 2000 lctl)
+        om   (one-shot 2000 lmet)
+        os   (one-shot 2000 lsft)
+        osr  (one-shot 2000 rsft)
+
+        tbl  C-S-tab
+        swp  (multi (on-press press-vkey swalt) tab)
+        tbr  C-tab
+        tbn  (fork C-t (unshift lctl w) (lsft rsft))
+        lch  M-spc
+        pu   (fork pgup (multi (release-key lsft) (release-key rsft) (mwheel-up 50 120)) (lsft rsft))
+        pd   (fork pgdn (multi (release-key lsft) (release-key rsft) (mwheel-down 50 120)) (lsft rsft))
+        cw   (switch
+               ((input virtual capslk)) (multi caps (on-press release-vkey capslk)) break
+               (lsft rsft) (multi (unshift caps) (on-press press-vkey capslk)) break
+               () (caps-word-toggle 65535) break)
+
+        un   C-z
+        ct   C-x
+        cp   C-c
+        ps   C-v
+        rdo  C-y
+
+        ex   S-1
+        at   S-2
+        hs   S-3
+        dl   S-4
+        pc   S-5
+        cr   S-6
+        am   S-7
+        st   S-8
+        lp   S-9
+        rp   S-0
+        pl   S-=
+        lb   S-[
+        rb   S-]
+        lt   S-,
+        gt   S-.
+        cln  S-scln
+        tld  S-grv
+        und  S--
+        pip  S-\
+
+        neq  (macro S-1 =)
+        lte  (macro S-, =)
+        gte  (macro S-. =)
+        arw  (macro = S-.)
+        dotb (macro . S-[)
+
+        we   (switch ((layer nav)) C-min break () @neq break)
+        er   (switch ((layer nav)) C-eql break () @lte break)
+        rt   (switch ((layer nav)) C-S-t break () grv break)
+      )
+
+      (defchordsv2
+        (w e)   @we   55 first-release (base num fn)
+        (e r)   @er   55 first-release (base num fn)
+        (r t)   @rt   55 first-release (base num fn)
+        (w e r) C-0   55 first-release (base sym num fn)
+        (s d)   @arw  55 first-release (base nav num fn)
+        (d f)   @dotb 55 first-release (base nav num fn)
+        ${rightChords}
+      )
+
+      (deflayer base
+        ${baseRows}
+      )
+
+      (deflayer nav
+        ${navRows}
+      )
+
+      (deflayer sym
+        ${symRows}
+      )
+
+      (deflayer num
+        ${numRows}
+      )
+
+      (deflayer fn
+        ${fnRows}
+      )
+    '';
+    sharedDefCfg = ''
+      process-unmapped-keys yes
+      concurrent-tap-hold yes
+      movemouse-inherit-accel-state yes
+      movemouse-smooth-diagonals yes
+      linux-device-detect-mode keyboard-only
+    '';
+
+    aliceConfigFile = pkgs.writeTextFile {
+      name = "kanata-alice-config.kdb";
+      text = ''
+        (defcfg
+          ${sharedDefCfg}
+          linux-output-device-name kanata-alice
+          linux-dev-names-include (
+            "Akko Keyboard"
+          )
+          linux-continue-if-no-devs-found yes)
+
+        ${mkFerrisConfig false}
+      '';
+      checkPhase = ''
+        ${lib.getExe config.services.kanata.package} --cfg "$target" --check --debug
+      '';
+    };
+  in {
+    hardware.uinput.enable = true;
+
+    services.kanata = {
+      enable = true;
+      keyboards = {
+        ansi = {
+          devices = [];
+          extraDefCfg = ''
+            ${sharedDefCfg}
+            linux-output-device-name kanata-ansi
+            linux-dev-names-exclude (
+              "Corne"
+              "Akko Keyboard"
+              "Endgame Gear Endgame Gear OP1 8k v2 Gaming Mouse Keyboard"
+              "kanata-alice"
+              "kanata-ansi"
+            )
+          '';
+          config = mkFerrisConfig true;
+        };
+      };
+    };
+
+    # Sibling unit for the Akko Alice rather than a second `services.kanata.keyboards`
+    # entry: nixpkgs warns whenever >1 keyboard sets `devices = []`, even though
+    # `linux-dev-names-include`/`exclude` already prevent any device race condition.
+    systemd.services.kanata-alice = {
+      wantedBy = ["multi-user.target"];
+      serviceConfig = {
+        Type = "notify";
+        ExecStart = ''
+          ${lib.getExe config.services.kanata.package} \
+            --cfg ${aliceConfigFile} \
+            --symlink-path ''${RUNTIME_DIRECTORY}/alice
+        '';
+        DynamicUser = true;
+        RuntimeDirectory = "kanata-alice";
+        SupplementaryGroups = with config.users.groups; [
+          input.name
+          uinput.name
+        ];
+
+        DeviceAllow = [
+          "/dev/uinput rw"
+          "char-input r"
+        ];
+        CapabilityBoundingSet = [""];
+        DevicePolicy = "closed";
+        IPAddressDeny = ["any"];
+        LockPersonality = true;
+        MemoryDenyWriteExecute = true;
+        PrivateNetwork = true;
+        PrivateUsers = true;
+        ProcSubset = "pid";
+        ProtectClock = true;
+        ProtectControlGroups = true;
+        ProtectHome = true;
+        ProtectHostname = true;
+        ProtectKernelLogs = true;
+        ProtectKernelModules = true;
+        ProtectKernelTunables = true;
+        ProtectProc = "invisible";
+        RestrictAddressFamilies = ["AF_UNIX"];
+        RestrictNamespaces = true;
+        RestrictRealtime = true;
+        SystemCallArchitectures = ["native"];
+        SystemCallFilter = [
+          "@system-service"
+          "~@privileged"
+          "~@resources"
+        ];
+        UMask = "0077";
+      };
+    };
+  };
+}

@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: [[nodiscard]] function
+# key: nd
+# --
+[[nodiscard]] ${1:auto} ${2:name}(${3})${4: const} {
+    $0
+}

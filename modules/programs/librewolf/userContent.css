@@ -1,0 +1,48 @@
+@-moz-document url-prefix("about:") {
+  :root,
+  html {
+    font-size: @UI_FONT_PX@px !important;
+  }
+  body {
+    font-family: "@FONT@", sans-serif !important;
+  }
+}
+
+@-moz-document url-prefix("moz-extension://") {
+  :root,
+  html {
+    font-size: @UI_FONT_PX@px !important;
+  }
+  body {
+    font-family: "@FONT@", sans-serif !important;
+    font-size: @UI_FONT_PX@px;
+    /* Sidebery reads its font from this variable (default: system-ui). */
+    --general-font-family: "@FONT@", sans-serif !important;
+  }
+  #tridactyl-command-line, .TridactylCommandline, #tridactyl-input {
+    font-family: "@MONO_FONT@", monospace !important;
+  }
+}
+
+/* Sidebery paints its own panel background; clear it so the glass sidebar shows. */
+@-moz-document regexp("moz-extension://[^/]+/sidebar/sidebar\\.html.*") {
+  :root,
+  body,
+  #root {
+    --frame-bg: transparent !important;
+    --toolbar-bg: transparent !important;
+    background: transparent !important;
+  }
+}
+
+/* Blank and built-in unloaded tab surfaces stay transparent so
+   #tabbrowser-tabpanels's Modus Vivendi Tinted frosted glass + Umbriel blur
+   shows through instead of solid opaque fill or raw unblurred wallpaper. */
+@-moz-document url("about:blank"), url("about:newtab"), url("about:home"), url("about:privatebrowsing") {
+  :root,
+  html,
+  body {
+    background: transparent !important;
+    --in-content-page-background: transparent !important;
+  }
+}

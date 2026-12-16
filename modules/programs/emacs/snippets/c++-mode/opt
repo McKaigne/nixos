@@ -1,0 +1,5 @@
+# -*- mode: snippet -*-
+# name: std::optional
+# key: opt
+# --
+std::optional<${1:Type}> ${2:name}$0;

@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: deleted copy constructor and copy assignment
+# key: nocopy
+# --
+${1:Name}(const $1&) = delete;
+$1& operator=(const $1&) = delete;
+$0

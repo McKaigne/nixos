@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: constexpr function
+# key: cexpr
+# --
+constexpr ${1:auto} ${2:name}(${3}) {
+    $0
+}

@@ -1,0 +1,138 @@
+let
+  style = import ../../appearance/_style.nix;
+in {
+  flake.modules.homeManager."desktop-umbriel" = {pkgs, ...}: let
+    # Unfocused windows recede: darker, and faded by unfocusedOpacity (1.0,
+    # no fade, in _style.nix). Samples are premultiplied, so fading scales
+    # color and alpha together.
+    fade = toString style.unfocusedOpacity;
+    darken = pkgs.writeText "unfocused-darken.glsl" ''
+      vec4 window(vec2 uv) {
+        vec4 c = umbriel_sample(uv);
+        return vec4(c.rgb * ${toString (1.0 - style.unfocusedDim)}, c.a) * ${fade};
+      }
+    '';
+    # Helium stays solid: undo the translucency it picks up from the GTK glass
+    # while keeping its theme colors. Faint pixels (shadows, antialiased
+    # corners) are left alone so they don't turn into hard dark edges.
+    solid = dim: alpha:
+      pkgs.writeText "solid.glsl" ''
+        vec4 window(vec2 uv) {
+          vec4 c = umbriel_sample(uv);
+          if (c.a < 0.3) return c * ${alpha};
+          return vec4(c.rgb / c.a * ${toString dim}, 1.0) * ${alpha};
+        }
+      '';
+  in {
+    programs.umbriel.settings.effects.preset = {
+      unfocused-darken = {
+        kind = "window";
+        shader = "${darken}";
+      };
+      solid = {
+        kind = "window";
+        shader = "${solid "1.0" "1.0"}";
+      };
+      solid-darken = {
+        kind = "window";
+        shader = "${solid (toString (1.0 - style.unfocusedDim)) fade}";
+      };
+    };
+
+    programs.umbriel.settings = {
+      layer_rule = [
+        {
+          match.namespace = ''^noctalia-(bar-[^"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^"]*)$'';
+          blur = true;
+          blur_ignore_alpha = 0.5;
+          blur_popups = true;
+        }
+        # Optimized blur reuses a cached blur of the wallpaper alone, so anything
+        # that opens over windows would show the wallpaper instead of them. Blur
+        # the live content behind panels, notifications and OSDs; the bar only
+        # ever covers the wallpaper and keeps the cheap path.
+        {
+          match.namespace = "^noctalia-(notification|panel|attached-panel|osd)$";
+          blur_optimized = false;
+        }
+      ];
+
+      window_rule = [
+        # Blur behind every window (omitting `match` covers windows without an app_id too);
+        # blur only shows where an app draws a translucent background (>= 0.4 alpha).
+        # Disable client blur requests per window: Umbriel v1.0.0 enables
+        # ext_background_effect_v1 by default, and clients such as foot 1.28+ (when its
+        # own `blur` option is off) and GTK 4 bind the object with an empty region, which
+        # overrides `blur = true`. Keeping `[appearance.blur].client_requests = true`
+        # globally still lets Noctalia's layer surfaces publish exact rounded blur masks.
+        {
+          blur = true;
+          blur_client_requests = false;
+        }
+        # Floating windows (dialogs, pickers, PiP) open over other windows, so
+        # the cached wallpaper blur would hide them; blur the live content.
+        {
+          match.is_floating = true;
+          blur_optimized = false;
+        }
+        {
+          match.is_focused = false;
+          window_effect = "unfocused-darken";
+        }
+        {
+          match.app_id = "^helium$";
+          window_effect = "solid";
+        }
+        {
+          match = {
+            app_id = "^helium$";
+            is_focused = false;
+          };
+          window_effect = "solid-darken";
+        }
+        # {
+        #   match.app_id = "^(steam_app_[0-9]+|gamescope)$";
+        #   hdr = "on";
+        # }
+        # {
+        #   match.app_id = "^Minecraft[*]$";
+        #   hdr = "fullscreen";
+        # }
+        {
+          match.app_id = "^helium$";
+          default_maximize = true;
+        }
+        # Visible locally, absent from screenshots and screen shares: the
+        # password vault and the keyring unlock prompt.
+        {
+          match.app_id = ["^[Bb]itwarden$" "^gcr-prompter$"];
+          block_capture = true;
+        }
+        # Scratchpad windows too: a share shows what's behind them.
+        {
+          match.is_scratchpad = true;
+          block_capture = true;
+        }
+        {
+          match.title = "^(Picture-in-Picture|Picture in picture)$";
+          default_floating = true;
+          default_maximize = false;
+          default_position = {
+            x = 20;
+            y = 20;
+            anchor = "bottom_right";
+          };
+        }
+
+        {
+          match.app_id = "^dev\\.noctalia\\.UmbrielSharePicker$";
+          default_floating = true;
+          default_floating_size_px = {
+            width = 800;
+            height = 600;
+          };
+        }
+      ];
+    };
+  };
+}

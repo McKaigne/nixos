@@ -1,0 +1,633 @@
+#+title: DeusEmachina · Key guide
+#+startup: overview
+#+options: toc:nil num:nil
+
+*Open* ~SPC o k~ or ~SPC h K~ · *Fold a section* ~TAB~ · *Close this window* ~SPC w q~
+
+* Reading the keys
+
+Meow edits: normal state for commands, insert state for typing (~i~ before,
+~a~ after), motion state in tool buffers (dirvish, help, magit, agenda).
+~SPC ?~ or ~SPC h ?~ shows Meow's cheatsheet (QWERTY layout), and ~SPC h K~
+or ~SPC o k~ opens this guide.
+
+~SPC~ starts Meow's keypad. The menus below are the leader; these keys are
+the keypad's own and are not menus:
+
+| Key         | Means                                                   |
+|-------------+---------------------------------------------------------|
+| ~SPC c ...~ | ~C-c ...~: the current mode's commands (Doom's ~SPC m~) |
+| ~SPC x ...~ | ~C-x ...~                                               |
+| ~SPC h ...~ | ~C-h ...~: help, with helpful (see below)               |
+| ~SPC m ...~ | ~M-...~                                                 |
+| ~SPC g ...~ | ~C-M-...~                                               |
+| ~SPC 0~-~9~ | digit argument                                          |
+
+After a keypad key, Meow tries each letter with =Ctrl= first and uses the
+plain letter only when the =Ctrl= version is unbound. Put ~SPC~ before a
+letter to force it plain: ~SPC h SPC f~ is ~C-h f~ (plain ~SPC h f~ is
+~C-h C-f~), ~SPC c SPC ,~ is ~C-c ,~. ~C-h C-f~ is rebound to helpful, so
+~SPC h f~, ~SPC h v~ and ~SPC h k~ describe a function, variable and key, and
+~SPC h .~ shows the documentation at point.
+
+* Everywhere
+
+| Key                 | Action                                       |
+|---------------------+----------------------------------------------|
+| ~Esc~               | leave a menu, prompt or popup; insert → normal |
+| ~C-.~               | embark: act on the thing at point (GUI)      |
+| ~C-;~               | iedit: live-edit all symbol occurrences      |
+| ~C-o~ ~M-o~         | jump backward / forward along jump trail     |
+| ~C-h f~ ~v~ ~k~ ~x~ | helpful: function, variable, key, command    |
+| ~C-x C-d~           | in a prompt: jump to a recent directory      |
+| ~C-x C-j~           | in a prompt: jump to a file from there       |
+
+Files save themselves after 5 idle seconds. Saves made in insert state skip the formatter, which runs when you leave insert state. Trailing spaces are trimmed only on lines you edited.
+
+* Workspaces (tabspaces)
+
+Emacs automatically restores your last session on startup and isolates open
+buffers per workspace (~SPC ,~ only lists buffers in the active workspace).
+Switching projects (~SPC p p~) opens or restores that project's own
+workspace, with session files kept in =~/.local/state/emacs/tabspaces/=.
+~SPC t T~ toggles a top tab bar when you want to see workspace tabs visually.
+
+* Editing (normal state)
+
+Select first, then act: ~,~ / ~.~ pick the inside / bounds of a thing, then a
+command works on the selection.
+
+| Key          | Action                                                   |
+|--------------+----------------------------------------------------------|
+| ~d~ ~c~      | delete / change selection without clobbering clipboard   |
+| ~s~          | kill (cut) selection to the kill ring and clipboard      |
+| ~X~          | jump to line (absolute line numbers shown in gutter)     |
+| ~S a~ / ~S s~ /char/ | add surrounding pair (selection or unit)          |
+| ~S d~ /char/        | delete surrounding pair                           |
+| ~S c~ /old/ /new/   | change surrounding pair                           |
+| ~S ?~               | embrace dispatch menu                             |
+| ~,f~ ~.f~    | inside / around a function (also ~a~ class, ~,~ argument, |
+|              | ~/~ comment, ~t~ test, ~y~ entry; tree-sitter modes)      |
+| ~,<~ ~.<~    | inside / around angle brackets                           |
+| ~M-j~ ~M-k~  | move the selection or line down / up                     |
+| ~V~ ~C~      | expand / contract selection by tree-sitter AST node      |
+| ~N~          | jump back to the exact spot you last edited              |
+| ~{ j~ ~} j~  | previous / next jump in spatial jump history             |
+| ~{ e~ ~} e~  | previous / next edit location                            |
+| ~M~          | record macro / insert counter (also Beacon multi-cursor) |
+| ~F~          | stop recording or replay macro (no ~F3~/~F4~ needed)     |
+| ~SPC d~      | duplicate the selection or line                          |
+
+During ~SPC j~ (~avy-goto-char-timer~), press a dispatch key before picking a
+label to act remotely in any split without moving point: ~.~ embark, ~y~ yank
+to point, ~w~ copy sexp, ~t~ teleport sexp to point, ~x~ kill sexp, ~X~ kill
+line, ~m~ mark, ~v~ select from point to target. ~SPC s a~ (~avy-resume~)
+repeats the last Avy jump.
+
+With ~embrace~, closing brackets ~)~ ~]~ ~}~ ~>~ add inner spaces and opening
+ones don't; ~t~ asks for an HTML tag, ~f~ for a function call, and ~C-f~ for a
+Lisp prefix call (plus mode-specific pairs like ~*~ / ~=~ / ~~~ / ~k~ in Org,
+~b~ / ~i~ / ~c~ in Markdown, ~#~ / ~d~ in Ruby, and ~`~ in Elisp). Any other
+character wraps in itself. Without an active selection, ~S a~ / ~S s~ prompts
+for an ~expand-region~ semantic unit (~w~ word, ~s~ symbol, ~q~ quotes, ~p~
+pairs). With several beacon selections or active ~iedit~ occurrences, every one
+is changed at once.
+
+Typing ~(~ ~[~ ~{~ or ~"~ in insert state adds the closing half. To edit
+search results across files: ~SPC /~ (or ~SPC s p~), ~C-.~ ~E~ to export, ~e~
+to edit (~wgrep~, which switches Meow into normal state automatically), then
+~C-c C-c~ to apply and auto-save every touched file.
+
+* Windows
+
+Files and ordinary buffers open in the current window. Compilation, help,
+grep and xref results, diagnostics, documentation, ~*Messages*~, ~*Warnings*~
+and backtraces open in one popup along the bottom (30% of the frame). ~q~ or
+~Esc~ closes it.
+
+Prompts open at the top of the frame via Vertico. ~M-:~ asks in the echo area,
+where messages also appear.
+
+~SPC p c~ offers the last command used in the project, or else one chosen from
+its build files: CMake (~cmake --build build~, configuring first when ~build/~
+is missing), Cargo, Go, Make, Meson, npm, Python and Nix flakes, in that order.
+
+* Org
+
+In normal state, ~RET~ acts on what is at point, as in Doom: it follows a link,
+toggles a checkbox, cycles a heading's TODO (none → TODO → DONE → none),
+realigns a table, runs a code block, jumps between a footnote and its
+definition, follows a timestamp or updates a progress cookie. Anywhere else, and
+in insert state, it inserts a newline.
+
+Org buffers use ~Lilex~ throughout for headings, body prose, code blocks,
+inline ~code~, and native ~org-modern~ box-drawing tables, with ~org-modern~
+fold indicators (~◉~ / ~◯~ on level 1, ~│~ / ~└~ on nested headings), block
+fringes, horizontal rules, and ~...~ ellipses. ~TAB~ toggles the current subtree
+(~S-TAB~ cycles the whole file, or moves back a cell inside tables; ~>~ / ~<~
+move columns).
+
+~SPC n C~ opens a month calendar below the current window with the selected
+day's agenda beside it; busier days are shaded. The arrow keys move by day, ~t~
+jumps to today, and ~q~ or ~Esc~ closes it. (~SPC n n~ captures to the inbox, and
+~SPC n p~ sorts it.)
+
+* Terminal (ghostel)
+
+~SPC o t~ toggles a terminal in a window at the bottom, one per project, opened in
+the project root; it keeps running while hidden, and closing it returns to
+the window you came from. ~C-u SPC o t~ starts it fresh. ~SPC o T~ opens a
+terminal in the current window (with ~C-u~, in the current directory).
+
+Opens in insert state; keys go to the program. ~Esc~ leaves insert state
+(then ~i~ to type again). ~M-SPC~ opens the leader, so ~M-SPC o t~ hides the
+popup from inside it. ~C-q Esc~ sends a real
+Escape to the program. ~C-.~ stays with DeusEmachina.
+
+* Files (dirvish)
+
+~SPC o p~ toggles the project sidebar, ~SPC f d~ opens any folder in this window. ~SPC w h~ / ~SPC w l~ move into and out of the sidebar.
+
+| Key           | Action                                       |
+|---------------+----------------------------------------------|
+| ~j~ ~k~       | down / up (the arrow keys too)               |
+| ~l~ ~RET~     | open the folder or file in this window       |
+| ~L~ ~o~       | open in another window                       |
+| ~h~ ~Backspace~ | up a folder                                |
+| ~TAB~         | fold a folder open in place                  |
+| ~m~ ~u~ ~U~   | mark / unmark / unmark all                   |
+| ~C~ ~R~ ~D~   | copy / rename or move / delete (to trash)    |
+| ~+~           | new folder                                   |
+| ~(~           | toggle details                               |
+| ~g~           | refresh                                      |
+| ~Esc~         | back to the previous buffer                  |
+
+* Leader (SPC)
+
+| Key       | Action            | Command                      |
+|-----------+-------------------+------------------------------|
+| ~SPC SPC~ | project file      | ~project-find-file~          |
+| ~SPC ,~   | switch buffer     | ~consult-buffer~             |
+| ~SPC .~   | find file         | ~find-file~                  |
+| ~SPC /~   | search project    | ~deus-search-project~        |
+| ~SPC *~   | project symbol    | ~deus-search-project-symbol~ |
+| ~SPC ;~   | eval expr         | ~pp-eval-expression~         |
+| ~SPC :~   | M-x               | ~execute-extended-command~   |
+| ~SPC `~   | last buffer       | ~meow-last-buffer~           |
+| ~SPC '~   | resume search     | ~vertico-repeat~             |
+| ~SPC TAB~ | +workspace        | /menu below/                 |
+| ~SPC ?~   | meow cheatsheet   | ~meow-cheatsheet~            |
+| ~SPC a~   | code actions      | ~deus-code-actions~          |
+| ~SPC A~   | +agent            | /menu below/                 |
+| ~SPC b~   | +buffer           | /menu below/                 |
+| ~SPC d~   | duplicate         | ~duplicate-dwim~             |
+| ~SPC e~   | +errors           | /menu below/                 |
+| ~SPC f~   | +file             | /menu below/                 |
+| ~SPC i~   | +insert           | /menu below/                 |
+| ~SPC j~   | jump chars        | ~avy-goto-char-timer~        |
+| ~SPC J~   | jump line         | ~avy-goto-line~              |
+| ~SPC k~   | embark act        | ~embark-act~                 |
+| ~SPC K~   | embark dwim       | ~embark-dwim~                |
+| ~SPC l~   | +code             | /menu below/                 |
+| ~SPC n~   | +notes            | /menu below/                 |
+| ~SPC o~   | +open             | /menu below/                 |
+| ~SPC p~   | +project          | /menu below/                 |
+| ~SPC q~   | +quit             | /menu below/                 |
+| ~SPC r~   | +macros           | /menu below/                 |
+| ~SPC s~   | +search           | /menu below/                 |
+| ~SPC S~   | correct spelling  | ~jinx-correct~               |
+| ~SPC t~   | +toggle           | /menu below/                 |
+| ~SPC u~   | universal arg     | ~meow-universal-argument~    |
+| ~SPC U~   | undo tree         | ~vundo~                      |
+| ~SPC v~   | +git              | /menu below/                 |
+| ~SPC w~   | +window           | /menu below/                 |
+| ~SPC z~   | +folds            | /menu below/                 |
+| =SPC ~=   | side windows      | ~window-toggle-side-windows~ |
+
+** ~SPC TAB~ workspace
+
+| Key           | Action                  | Command                                    |
+|---------------+-------------------------+--------------------------------------------|
+| ~SPC TAB TAB~ | switch/create workspace | ~tabspaces-switch-or-create-workspace~     |
+| ~SPC TAB n~   | new workspace           | ~tab-bar-new-tab~                          |
+| ~SPC TAB d~   | kill buffers & workspace | ~tabspaces-kill-buffers-close-workspace~  |
+| ~SPC TAB x~   | close workspace         | ~tab-bar-close-tab~                        |
+| ~SPC TAB r~   | rename workspace        | ~tab-bar-rename-tab~                       |
+| ~SPC TAB p~   | project workspace       | ~tabspaces-open-or-create-project-and-workspace~ |
+| ~SPC TAB b~   | switch buffer & tab     | ~tabspaces-switch-buffer-and-tab~          |
+| ~SPC TAB c~   | clear workspace buffers | ~tabspaces-clear-buffers~                  |
+| ~SPC TAB s~   | save session            | ~tabspaces-save-session~                   |
+| ~SPC TAB S~   | save project session    | ~tabspaces-save-current-project-session~   |
+| ~SPC TAB l~   | restore session         | ~tabspaces-restore-session~                |
+| ~SPC TAB ]~   | next workspace          | ~tab-bar-switch-to-next-tab~               |
+| ~SPC TAB [~   | previous workspace      | ~tab-bar-switch-to-prev-tab~               |
+| ~SPC TAB `~   | recent workspace        | ~tab-bar-switch-to-recent-tab~             |
+
+** ~SPC A~ agent
+
+| Key       | Action                | Command                                |
+|-----------+-----------------------+----------------------------------------|
+| ~SPC A a~ | antigravity           | ~agent-shell~                          |
+| ~SPC A A~ | new antigravity shell | ~agent-shell-new-shell~                |
+| ~SPC A c~ | compose prompt        | ~agent-shell-prompt-compose~           |
+| ~SPC A d~ | send context          | ~agent-shell-send-dwim~                |
+| ~SPC A f~ | send file             | ~agent-shell-send-file~                |
+| ~SPC A g~ | gptel chat            | ~gptel~                                |
+| ~SPC A G~ | gptel menu            | ~gptel-menu~                           |
+| ~SPC A k~ | interrupt             | ~agent-shell-interrupt~                |
+| ~SPC A m~ | switch model          | ~agent-shell-set-session-model~        |
+| ~SPC A M~ | switch mode           | ~agent-shell-set-session-mode~         |
+| ~SPC A r~ | send region           | ~agent-shell-send-region~              |
+| ~SPC A s~ | gptel send            | ~gptel-send~                           |
+| ~SPC A t~ | toggle agent shell    | ~agent-shell-toggle~                   |
+| ~SPC A T~ | thinking level        | ~agent-shell-set-session-thought-level~ |
+| ~SPC A w~ | gptel rewrite         | ~gptel-rewrite~                        |
+
+** ~SPC b~ buffer
+
+| Key       | Action             | Command                 |
+|-----------+--------------------+-------------------------|
+| ~SPC b -~ | toggle narrowing   | ~deus-toggle-narrow~    |
+| ~SPC b b~ | switch buffer      | ~consult-buffer~        |
+| ~SPC b d~ | kill buffer        | ~kill-current-buffer~   |
+| ~SPC b i~ | ibuffer            | ~ibuffer~               |
+| ~SPC b K~ | kill all buffers   | ~deus-kill-all-buffers~ |
+| ~SPC b l~ | last buffer        | ~meow-last-buffer~      |
+| ~SPC b m~ | set bookmark       | ~bookmark-set~          |
+| ~SPC b M~ | delete bookmark    | ~bookmark-delete~       |
+| ~SPC b n~ | next buffer        | ~next-buffer~           |
+| ~SPC b N~ | new empty buffer   | ~deus-new-buffer~       |
+| ~SPC b O~ | kill other buffers | ~deus-kill-other-buffers~ |
+| ~SPC b p~ | previous buffer    | ~previous-buffer~       |
+| ~SPC b r~ | revert buffer      | ~revert-buffer~         |
+| ~SPC b R~ | rename buffer      | ~rename-buffer~         |
+| ~SPC b S~ | save all buffers   | ~deus-save-all-buffers~ |
+| ~SPC b x~ | scratch buffer     | ~scratch-buffer~        |
+| ~SPC b y~ | copy buffer        | ~deus-copy-buffer~      |
+
+** ~SPC e~ errors
+
+| Key       | Action          | Command                            |
+|-----------+-----------------+------------------------------------|
+| ~SPC e e~ | error at point  | ~deus-error-at-point~              |
+| ~SPC e l~ | buffer errors   | ~flymake-show-buffer-diagnostics~  |
+| ~SPC e L~ | project errors  | ~flymake-show-project-diagnostics~ |
+| ~SPC e n~ | next error      | ~flymake-goto-next-error~          |
+| ~SPC e p~ | previous error  | ~flymake-goto-prev-error~          |
+| ~SPC e s~ | search errors   | ~consult-flymake~                  |
+
+** ~SPC f~ file
+
+| Key       | Action                    | Command                                |
+|-----------+---------------------------+----------------------------------------|
+| ~SPC f c~ | open project editorconfig | ~editorconfig-find-current-editorconfig~ |
+| ~SPC f C~ | copy this file            | ~deus-copy-this-file~                  |
+| ~SPC f d~ | find directory            | ~dired~                                |
+| ~SPC f D~ | delete this file          | ~deus-delete-this-file~                |
+| ~SPC f e~ | find file in emacs.d      | ~deus-find-in-emacs-directory~         |
+| ~SPC f E~ | browse emacs.d            | ~deus-browse-emacs-directory~          |
+| ~SPC f f~ | find file                 | ~find-file~                            |
+| ~SPC f F~ | find file from here       | ~deus-find-file-here~                  |
+| ~SPC f j~ | jump to directory         | ~consult-dir~                          |
+| ~SPC f l~ | locate file               | ~consult-locate~                       |
+| ~SPC f p~ | find file in config       | ~deus-find-in-config~                  |
+| ~SPC f P~ | browse config             | ~deus-browse-config~                   |
+| ~SPC f q~ | quick access directory    | ~dirvish-quick-access~                 |
+| ~SPC f r~ | recent files              | ~consult-recent-file~                  |
+| ~SPC f R~ | rename/move file          | ~rename-visited-file~                  |
+| ~SPC f s~ | save file                 | ~save-buffer~                          |
+| ~SPC f S~ | save file as              | ~write-file~                           |
+| ~SPC f u~ | sudo find file            | ~deus-sudo-find-file~                  |
+| ~SPC f U~ | sudo this file            | ~deus-sudo-this-file~                  |
+| ~SPC f y~ | copy file path            | ~deus-copy-file-path~                  |
+| ~SPC f Y~ | copy project file path    | ~deus-copy-project-file-path~          |
+
+** ~SPC i~ insert
+
+| Key       | Action               | Command                   |
+|-----------+----------------------+---------------------------|
+| ~SPC i e~ | emoji                | ~emoji-search~            |
+| ~SPC i f~ | file name            | ~deus-insert-file-name~   |
+| ~SPC i F~ | file path            | ~deus-insert-file-path~   |
+| ~SPC i p~ | shell command output | ~deus-insert-shell-output~ |
+| ~SPC i r~ | from register        | ~consult-register~        |
+| ~SPC i s~ | snippet              | ~yas-insert-snippet~      |
+| ~SPC i u~ | unicode              | ~insert-char~             |
+| ~SPC i y~ | from kill ring       | ~consult-yank-pop~        |
+
+** ~SPC l~ code
+
+| Key       | Action                     | Command                                |
+|-----------+----------------------------+----------------------------------------|
+| ~SPC l =~ | align regexp               | ~deus-align-regexp~                    |
+| ~SPC l a~ | code actions               | ~deus-code-actions~                    |
+| ~SPC l b~ | go back                    | ~xref-go-back~                         |
+| ~SPC l c~ | compile                    | ~compile~                              |
+| ~SPC l C~ | recompile                  | ~recompile~                            |
+| ~SPC l d~ | find definition            | ~xref-find-definitions~                |
+| ~SPC l D~ | find references            | ~xref-find-references~                 |
+| ~SPC l e~ | evaluate buffer/region     | ~deus-eval-buffer-or-region~           |
+| ~SPC l f~ | format buffer              | ~apheleia-format-buffer~               |
+| ~SPC l i~ | find implementations       | ~eglot-find-implementation~            |
+| ~SPC l j~ | find workspace symbol      | ~xref-find-apropos~                    |
+| ~SPC l k~ | documentation at point     | ~deus-doc-at-point~                    |
+| ~SPC l l~ | start or restart LSP       | ~deus-lsp-start~                       |
+| ~SPC l o~ | organize imports           | ~eglot-code-action-organize-imports~   |
+| ~SPC l r~ | rename                     | ~eglot-rename~                         |
+| ~SPC l t~ | find type definition       | ~eglot-find-typeDefinition~            |
+| ~SPC l u~ | iedit occurrences          | ~deus-iedit-dwim~                      |
+| ~SPC l U~ | iedit in defun             | ~deus-iedit-defun~                     |
+| ~SPC l w~ | delete trailing whitespace | ~delete-trailing-whitespace~           |
+| ~SPC l x~ | +debug                     | /menu below/                           |
+
+*** ~SPC l x~ debug
+
+| Key         | Action                 | Command                      |
+|-------------+------------------------+------------------------------|
+| ~SPC l x b~ | toggle breakpoint      | ~dape-breakpoint-toggle~     |
+| ~SPC l x B~ | remove all breakpoints | ~dape-breakpoint-remove-all~ |
+| ~SPC l x c~ | continue               | ~dape-continue~              |
+| ~SPC l x i~ | step in                | ~dape-step-in~               |
+| ~SPC l x n~ | next line              | ~dape-next~                  |
+| ~SPC l x o~ | step out               | ~dape-step-out~              |
+| ~SPC l x q~ | quit debugger          | ~dape-quit~                  |
+| ~SPC l x r~ | restart                | ~dape-restart~               |
+| ~SPC l x w~ | watch expression       | ~dape-watch-dwim~            |
+| ~SPC l x x~ | start dape             | ~dape~                       |
+
+** ~SPC n~ notes
+
+| Key       | Action                | Command                      |
+|-----------+-----------------------+------------------------------|
+| ~SPC n a~ | agenda                | ~deus-agenda~                |
+| ~SPC n c~ | calendar              | ~nano-agenda~                |
+| ~SPC n d~ | today's daily note    | ~org-roam-dailies-goto-today~ |
+| ~SPC n D~ | daily note for a date | ~org-roam-dailies-goto-date~ |
+| ~SPC n e~ | export                | ~org-export-dispatch~        |
+| ~SPC n f~ | find or create note   | ~org-roam-node-find~         |
+| ~SPC n g~ | note graph            | ~org-roam-ui-open~           |
+| ~SPC n i~ | insert note link      | ~org-roam-node-insert~       |
+| ~SPC n I~ | toggle inline images  | ~org-toggle-inline-images~   |
+| ~SPC n l~ | backlinks             | ~org-roam-buffer-toggle~     |
+| ~SPC n n~ | capture to inbox      | ~deus-capture~               |
+| ~SPC n p~ | process inbox item    | ~deus-process-item~          |
+| ~SPC n r~ | weekly review         | ~deus-weekly-review~         |
+| ~SPC n s~ | search notes          | ~deus-notes-search~          |
+| ~SPC n t~ | +table                | /menu below/                 |
+| ~SPC n T~ | tangle code blocks    | ~org-babel-tangle~           |
+| ~SPC n w~ | +writing              | /menu below/                 |
+| ~SPC n W~ | writing mode          | ~deus-writing-mode~          |
+
+*** ~SPC n t~ table
+
+| Key         | Action               | Command                                   |
+|-------------+----------------------+-------------------------------------------|
+| ~SPC n t -~ | insert hline         | ~org-table-insert-hline~                  |
+| ~SPC n t =~ | recalculate          | ~org-table-recalculate~                   |
+| ~SPC n t a~ | align table          | ~org-table-align~                         |
+| ~SPC n t c~ | create/convert table | ~org-table-create-or-convert-from-region~ |
+| ~SPC n t D~ | delete column        | ~org-table-delete-column~                 |
+| ~SPC n t e~ | export table         | ~org-table-export~                        |
+| ~SPC n t f~ | edit formulas        | ~org-table-edit-formulas~                 |
+| ~SPC n t i~ | insert column        | ~org-table-insert-column~                 |
+| ~SPC n t r~ | insert row           | ~org-table-insert-row~                    |
+| ~SPC n t R~ | delete row           | ~org-table-kill-row~                      |
+| ~SPC n t s~ | sort lines           | ~org-table-sort-lines~                    |
+| ~SPC n t w~ | wrap region          | ~org-table-wrap-region~                   |
+
+*** ~SPC n w~ writing
+
+A novel is a folder with a ~.binder.el~ file listing its chapter files in order; ~SPC n w a~ in a new folder offers to start one. Opening a chapter turns on writing mode: the current paragraph stays bright and the rest dims (~focus-mode~), ~logos-focus-mode~ enables clean section-by-section narrowing without changing margins, ~"~ types curly quotes and ~--~ / ~---~ type dashes (~typo-mode~), and ~harper-ls~ (via Eglot + Flymake) runs prose and grammar diagnostics. ~SPC n w t~ optionally keeps the cursor line centered vertically. Resize and center the frame with Umbriel (~Mod+R~, ~Mod+C~).
+
+| Key         | Action               | Command                   |
+|-------------+----------------------+---------------------------|
+| ~SPC n w [~ | previous section     | ~logos-backward-page-dwim~ |
+| ~SPC n w ]~ | next section         | ~logos-forward-page-dwim~ |
+| ~SPC n w a~ | add chapter          | ~binder-add-file~         |
+| ~SPC n w b~ | chapter sidebar      | ~binder-toggle-sidebar~   |
+| ~SPC n w c~ | compile and export   | ~deus-novel-compile~      |
+| ~SPC n w f~ | focus section        | ~logos-focus-mode~        |
+| ~SPC n w g~ | session word goal    | ~deus-writing-goal~       |
+| ~SPC n w i~ | chapter notes        | ~binder-toggle-notes~     |
+| ~SPC n w k~ | prose lint (harper)  | ~deus-prose-lint-mode~    |
+| ~SPC n w n~ | next chapter         | ~binder-next~             |
+| ~SPC n w p~ | previous chapter     | ~binder-previous~         |
+| ~SPC n w t~ | typewriter centering | ~deus-typewriter-mode~    |
+| ~SPC n w w~ | writing mode         | ~deus-writing-mode~       |
+
+** ~SPC o~ open
+
+| Key       | Action                 | Command                 |
+|-----------+------------------------+-------------------------|
+| ~SPC o -~ | directory of this file | ~dired-jump~            |
+| ~SPC o a~ | agenda                 | ~deus-agenda~           |
+| ~SPC o b~ | default browser        | ~browse-url-of-file~    |
+| ~SPC o c~ | calendar               | ~nano-agenda~           |
+| ~SPC o d~ | docker                 | ~docker~                |
+| ~SPC o e~ | file explorer (3-pane) | ~dirvish~               |
+| ~SPC o f~ | new frame              | ~make-frame~            |
+| ~SPC o F~ | select frame           | ~select-frame-by-name~  |
+| ~SPC o k~ | keybindings guide      | ~deus-open-keybindings~ |
+| ~SPC o m~ | markdown preview       | ~deus-markdown-preview~ |
+| ~SPC o p~ | project sidebar        | ~dirvish-side~          |
+| ~SPC o s~ | eshell                 | ~eshell~                |
+| ~SPC o t~ | toggle terminal popup  | ~deus-terminal-toggle~  |
+| ~SPC o T~ | terminal here          | ~deus-terminal-here~    |
+| ~SPC o w~ | web browser (eww)      | ~eww~                   |
+
+** ~SPC p~ project
+
+| Key       | Action                     | Command                                    |
+|-----------+----------------------------+--------------------------------------------|
+| ~SPC p .~ | browse project             | ~project-find-dir~                         |
+| ~SPC p !~ | run command in root        | ~project-shell-command~                    |
+| ~SPC p &~ | async command in root      | ~project-async-shell-command~              |
+| ~SPC p b~ | switch project buffer      | ~consult-project-buffer~                   |
+| ~SPC p c~ | compile project            | ~deus-project-compile~                     |
+| ~SPC p C~ | recompile project          | ~project-recompile~                        |
+| ~SPC p d~ | forget project             | ~project-forget-project~                   |
+| ~SPC p D~ | discover projects          | ~project-remember-projects-under~          |
+| ~SPC p e~ | edit .dir-locals           | ~deus-project-edit-dir-locals~             |
+| ~SPC p f~ | find file in project       | ~project-find-file~                        |
+| ~SPC p F~ | find file in other project | ~deus-project-find-file-other~             |
+| ~SPC p k~ | kill project buffers       | ~project-kill-buffers~                     |
+| ~SPC p n~ | set up nix shell           | ~deus-project-environment-setup~           |
+| ~SPC p o~ | find sibling file          | ~find-sibling-file~                        |
+| ~SPC p p~ | switch project             | ~tabspaces-open-or-create-project-and-workspace~ |
+| ~SPC p s~ | save project buffers       | ~deus-project-save-buffers~                |
+
+** ~SPC q~ quit
+
+| Key       | Action               | Command                                |
+|-----------+----------------------+----------------------------------------|
+| ~SPC q d~ | restart daemon       | ~deus-restart-daemon~                  |
+| ~SPC q f~ | delete frame         | ~delete-frame~                         |
+| ~SPC q K~ | kill Emacs           | ~save-buffers-kill-emacs~              |
+| ~SPC q l~ | restore session      | ~tabspaces-restore-session~            |
+| ~SPC q L~ | restore desktop      | ~desktop-read~                         |
+| ~SPC q q~ | quit Emacs           | ~save-buffers-kill-terminal~           |
+| ~SPC q Q~ | quit without saving  | ~deus-quit-without-saving~             |
+| ~SPC q r~ | restart Emacs        | ~restart-emacs~                        |
+| ~SPC q s~ | save session         | ~tabspaces-save-session~               |
+| ~SPC q S~ | save project session | ~tabspaces-save-current-project-session~ |
+
+** ~SPC r~ macros
+
+| Key       | Action                   | Command                      |
+|-----------+--------------------------+------------------------------|
+| ~SPC r a~ | name last macro          | ~kmacro-name-last-macro~     |
+| ~SPC r c~ | set counter              | ~kmacro-set-counter~         |
+| ~SPC r e~ | edit last macro          | ~kmacro-edit-macro~          |
+| ~SPC r f~ | set counter format       | ~kmacro-set-format~          |
+| ~SPC r k~ | view last macro          | ~kmacro-view-macro-repeat~   |
+| ~SPC r l~ | apply macro to lines     | ~meow-kmacro-lines~          |
+| ~SPC r m~ | apply macro to matches   | ~meow-kmacro-matches~        |
+| ~SPC r n~ | next macro in ring       | ~kmacro-cycle-ring-next~     |
+| ~SPC r p~ | previous macro in ring   | ~kmacro-cycle-ring-previous~ |
+
+** ~SPC s~ search
+
+| Key       | Action                    | Command                        |
+|-----------+---------------------------+--------------------------------|
+| ~SPC s a~ | resume avy jump           | ~avy-resume~                   |
+| ~SPC s B~ | search open buffers       | ~consult-line-multi~           |
+| ~SPC s d~ | search directory          | ~deus-search-directory~        |
+| ~SPC s D~ | search other directory    | ~deus-search-other-directory~  |
+| ~SPC s e~ | search config             | ~deus-search-config~           |
+| ~SPC s f~ | find files                | ~consult-fd~                   |
+| ~SPC s h~ | jump to heading/outline   | ~consult-outline~              |
+| ~SPC s i~ | jump to symbol            | ~consult-imenu~                |
+| ~SPC s I~ | jump to symbol in buffers | ~consult-imenu-multi~          |
+| ~SPC s j~ | jump list                 | ~consult-global-mark~          |
+| ~SPC s k~ | look up docs              | ~devdocs-lookup~               |
+| ~SPC s K~ | install docs              | ~devdocs-install~              |
+| ~SPC s m~ | jump to bookmark          | ~consult-bookmark~             |
+| ~SPC s o~ | look up online            | ~eww-search-words~             |
+| ~SPC s p~ | search project            | ~deus-search-project~          |
+| ~SPC s P~ | search other project      | ~deus-search-other-project~    |
+| ~SPC s r~ | jump to mark              | ~consult-mark~                 |
+| ~SPC s R~ | query replace             | ~query-replace~                |
+| ~SPC s s~ | search buffer             | ~deus-search-buffer~           |
+| ~SPC s S~ | search buffer for symbol  | ~deus-search-buffer-symbol~    |
+| ~SPC s t~ | dictionary                | ~dictionary-lookup-definition~ |
+| ~SPC s v~ | focus matching lines      | ~consult-focus-lines~          |
+
+** ~SPC t~ toggle
+
+| Key       | Action                  | Command                                    |
+|-----------+-------------------------+--------------------------------------------|
+| ~SPC t +~ | zoom in                 | ~text-scale-increase~                      |
+| ~SPC t -~ | zoom out                | ~text-scale-decrease~                      |
+| ~SPC t a~ | table alignment (valign) | ~valign-mode~                             |
+| ~SPC t b~ | big text                | ~global-text-scale-adjust~                 |
+| ~SPC t c~ | fill column indicator   | ~global-display-fill-column-indicator-mode~ |
+| ~SPC t d~ | git gutter              | ~diff-hl-mode~                             |
+| ~SPC t f~ | flymake                 | ~flymake-mode~                             |
+| ~SPC t F~ | fullscreen              | ~toggle-frame-fullscreen~                  |
+| ~SPC t g~ | pulse on jumps          | ~pulsar-global-mode~                       |
+| ~SPC t h~ | inlay hints             | ~eglot-inlay-hints-mode~                   |
+| ~SPC t i~ | indent guides           | ~indent-bars-mode~                         |
+| ~SPC t I~ | indent with tabs        | ~indent-tabs-mode~                         |
+| ~SPC t l~ | line numbers            | ~display-line-numbers-mode~                |
+| ~SPC t o~ | inline diagnostics      | ~sideline-mode~                            |
+| ~SPC t p~ | org property drawers    | ~org-tidy-mode~                            |
+| ~SPC t r~ | read-only               | ~read-only-mode~                           |
+| ~SPC t s~ | spell checker           | ~jinx-mode~                                |
+| ~SPC t T~ | workspace tab bar       | ~tab-bar-mode~                             |
+| ~SPC t v~ | visible mode            | ~visible-mode~                             |
+| ~SPC t w~ | soft line wrapping      | ~visual-line-mode~                         |
+| ~SPC t W~ | whitespace              | ~whitespace-mode~                          |
+| ~SPC t z~ | focus section           | ~logos-focus-mode~                         |
+
+** ~SPC v~ git
+
+| Key       | Action              | Command                       |
+|-----------+---------------------+-------------------------------|
+| ~SPC v .~ | magit file dispatch | ~magit-file-dispatch~         |
+| ~SPC v /~ | magit dispatch      | ~magit-dispatch~              |
+| ~SPC v [~ | previous hunk       | ~diff-hl-previous-hunk~       |
+| ~SPC v ]~ | next hunk           | ~diff-hl-next-hunk~           |
+| ~SPC v b~ | switch branch       | ~magit-branch-checkout~       |
+| ~SPC v B~ | blame               | ~magit-blame-addition~        |
+| ~SPC v c~ | +create             | /menu below/                  |
+| ~SPC v d~ | diff this file      | ~magit-diff-buffer-file~      |
+| ~SPC v D~ | delete file         | ~magit-file-delete~           |
+| ~SPC v f~ | +find               | /menu below/                  |
+| ~SPC v F~ | fetch               | ~magit-fetch~                 |
+| ~SPC v g~ | status              | ~magit-status~                |
+| ~SPC v G~ | status here         | ~magit-status-here~           |
+| ~SPC v h~ | file history        | ~git-timemachine~             |
+| ~SPC v H~ | show hunk           | ~diff-hl-show-hunk~           |
+| ~SPC v l~ | +list               | /menu below/                  |
+| ~SPC v L~ | file log            | ~magit-log-buffer-file~       |
+| ~SPC v p~ | push                | ~magit-push~                  |
+| ~SPC v P~ | pull                | ~magit-pull~                  |
+| ~SPC v r~ | revert hunk         | ~diff-hl-revert-hunk~         |
+| ~SPC v R~ | revert file         | ~vc-revert~                   |
+| ~SPC v s~ | stage hunk          | ~diff-hl-stage-current-hunk~  |
+| ~SPC v S~ | stage file          | ~magit-file-stage~            |
+| ~SPC v t~ | list todos          | ~magit-todos-list~            |
+| ~SPC v U~ | unstage file        | ~magit-file-unstage~          |
+| ~SPC v z~ | stash               | ~magit-stash~                 |
+
+*** ~SPC v c~ create
+
+| Key         | Action          | Command                     |
+|-------------+-----------------+-----------------------------|
+| ~SPC v c b~ | branch          | ~magit-branch-and-checkout~ |
+| ~SPC v c c~ | commit          | ~magit-commit-create~       |
+| ~SPC v c f~ | fixup           | ~magit-commit-fixup~        |
+| ~SPC v c r~ | initialize repo | ~magit-init~                |
+| ~SPC v c R~ | clone repo      | ~magit-clone~               |
+
+*** ~SPC v f~ find
+
+| Key         | Action         | Command                       |
+|-------------+----------------+-------------------------------|
+| ~SPC v f c~ | find commit    | ~magit-show-commit~           |
+| ~SPC v f f~ | find file      | ~magit-find-file~             |
+| ~SPC v f g~ | find gitconfig | ~magit-find-git-config-file~  |
+
+*** ~SPC v l~ list
+
+| Key         | Action            | Command                   |
+|-------------+-------------------+---------------------------|
+| ~SPC v l r~ | list repositories | ~magit-list-repositories~ |
+| ~SPC v l s~ | list submodules   | ~magit-list-submodules~   |
+
+** ~SPC w~ window
+
+| Key       | Action                | Command                      |
+|-----------+-----------------------+------------------------------|
+| ~SPC w =~ | balance windows       | ~balance-windows~            |
+| ~SPC w d~ | close window          | ~delete-window~              |
+| ~SPC w h~ | window left           | ~windmove-left~              |
+| ~SPC w H~ | swap with window left | ~windmove-swap-states-left~  |
+| ~SPC w j~ | window below          | ~windmove-down~              |
+| ~SPC w J~ | swap with window below | ~windmove-swap-states-down~ |
+| ~SPC w k~ | window above          | ~windmove-up~                |
+| ~SPC w K~ | swap with window above | ~windmove-swap-states-up~   |
+| ~SPC w l~ | window right          | ~windmove-right~             |
+| ~SPC w L~ | swap with window right | ~windmove-swap-states-right~ |
+| ~SPC w o~ | close other windows   | ~delete-other-windows~       |
+| ~SPC w p~ | last window           | ~deus-window-last-used~      |
+| ~SPC w q~ | quit window           | ~deus-window-quit~           |
+| ~SPC w s~ | split below           | ~split-window-below~         |
+| ~SPC w T~ | tear off window       | ~tear-off-window~            |
+| ~SPC w u~ | undo layout           | ~winner-undo~                |
+| ~SPC w U~ | redo layout           | ~winner-redo~                |
+| ~SPC w v~ | split right           | ~split-window-right~         |
+| ~SPC w w~ | ace window            | ~ace-window~                 |
+| ~SPC w W~ | previous window       | ~deus-window-previous~       |
+| ~SPC w x~ | close popups          | ~deus-close-popups~          |
+
+** ~SPC z~ folds
+
+| Key       | Action          | Command               |
+|-----------+-----------------+-----------------------|
+| ~SPC z a~ | toggle fold     | ~deus-fold-toggle~    |
+| ~SPC z c~ | close fold      | ~deus-fold-close~     |
+| ~SPC z M~ | close all folds | ~deus-fold-close-all~ |
+| ~SPC z o~ | open fold       | ~deus-fold-open~      |
+| ~SPC z R~ | open all folds  | ~deus-fold-open-all~  |
+| ~SPC z z~ | toggle fold     | ~deus-fold-toggle~    |
