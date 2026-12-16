@@ -7,7 +7,7 @@
     style = import ../../appearance/_style.nix;
     m = import ../../appearance/_modus.nix;
     features = "calt,ss01,ss02,cv01,cv02,cv09,cv11,cv13,cv15";
-    # Noto Sans Math renders all five deus-line mode shapes (`○ △ ◇ ⬠ ⬡`)
+    # Noto Sans Math renders all five geoline mode shapes (`○ △ ◇ ⬠ ⬡`)
     # at uniform stroke weight and cap-height, matching GUI Emacs.
     fallback = "Noto Sans Math:size=${toString style.fontSize}, ${style.iconFont}:size=${toString style.fontSize}";
   in {

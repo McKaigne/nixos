@@ -34,12 +34,12 @@
       '(("\\([^/]+\\)\\.\\(?:c\\|cc\\|cpp\\|cxx\\)\\'" "\\1.\\(?:h\\|hh\\|hpp\\|hxx\\)\\'")
         ("\\([^/]+\\)\\.\\(?:h\\|hh\\|hpp\\|hxx\\)\\'" "\\1.\\(?:c\\|cc\\|cpp\\|cxx\\)\\'")))
 
-(defun deus-go-tab-indent ()
+(defun geo-go-tab-indent ()
   "Indent Go and templ one tab per level, as gofmt does, whatever `tab-width' is."
   (setq-local go-ts-mode-indent-offset tab-width))
 
-(add-hook 'go-ts-mode-hook #'deus-go-tab-indent)
-(add-hook 'templ-ts-mode-hook #'deus-go-tab-indent)
+(add-hook 'go-ts-mode-hook #'geo-go-tab-indent)
+(add-hook 'templ-ts-mode-hook #'geo-go-tab-indent)
 
 (use-package nix-ts-mode
   :mode "\\.nix\\'")
@@ -58,10 +58,10 @@
       (unless (boundp rules)
         (set rules (funcall rules)))))
   :config
-  (defun deus-templ-primary-parser ()
+  (defun geo-templ-primary-parser ()
     "Make templ the primary parser; Emacs 31 can't guess it from a function range rule."
     (setq-local treesit-primary-parser (treesit-parser-create 'templ)))
-  (advice-add 'templ-ts--setup :before #'deus-templ-primary-parser))
+  (advice-add 'templ-ts--setup :before #'geo-templ-primary-parser))
 
 (use-package fish-mode
   :mode ("\\.fish\\'" "/fish_funced\\..*\\'"))
@@ -120,7 +120,7 @@
   ;; `hyperspec.el` defines `common-lisp-hyperspec-root' with `defvar' rather
   ;; than `defcustom'; set it both up front and after `hyperspec' loads so
   ;; `sly-hyperspec-lookup' (`C-c C-d h') always uses the local HyperSpec 7.0.
-  (let ((root (concat "file://" (deus-state-file "hyperspec/HyperSpec/"))))
+  (let ((root (concat "file://" (geo-state-file "hyperspec/HyperSpec/"))))
     (setq common-lisp-hyperspec-root root)
     (with-eval-after-load 'hyperspec
       (setq common-lisp-hyperspec-root root))))
@@ -131,7 +131,7 @@
 (use-package puni
   :hook ((emacs-lisp-mode lisp-mode lisp-interaction-mode) . puni-mode))
 
-(defun deus-eglot-ensure-margin ()
+(defun geo-eglot-ensure-margin ()
   "Keep enough left margin in Eglot buffers for the code-action indicator."
   (when eglot--managed-mode
     (let ((w (max (or left-margin-width 0) 2)))
@@ -146,7 +146,7 @@
           html-ts-mode templ-ts-mode nix-ts-mode
           cmake-ts-mode toml-ts-mode dockerfile-ts-mode)
          . eglot-ensure)
-  :hook (eglot-managed-mode . deus-eglot-ensure-margin)
+  :hook (eglot-managed-mode . geo-eglot-ensure-margin)
   :custom
   (eglot-autoshutdown t)
   (eglot-sync-connect nil)
@@ -194,22 +194,22 @@
                                           left-fringe-width 0
                                           right-fringe-width 0)))
   :config
-  (setf (alist-get 'alpha-background eldoc-box-frame-parameters) deus-popup-alpha
+  (setf (alist-get 'alpha-background eldoc-box-frame-parameters) geo-popup-alpha
         (alist-get 'left-fringe eldoc-box-frame-parameters) 0
         (alist-get 'right-fringe eldoc-box-frame-parameters) 0
         (alist-get 'child-frame-border-width eldoc-box-frame-parameters) 1
         (alist-get 'internal-border-width eldoc-box-frame-parameters) 1))
 
-(defun deus-elisp-flymake-setup ()
+(defun geo-elisp-flymake-setup ()
   "Enable Flymake in Elisp without live `checkdoc' freezes on keystrokes.
 `elisp-flymake-byte-compile' stays live and async; run `M-x checkdoc' on demand."
-  (when (and (boundp 'trusted-content) (boundp 'deus-config-source))
-    (add-to-list 'trusted-content deus-config-source))
+  (when (and (boundp 'trusted-content) (boundp 'geo-config-source))
+    (add-to-list 'trusted-content geo-config-source))
   (flymake-mode 1)
   (remove-hook 'flymake-diagnostic-functions #'elisp-flymake-checkdoc t))
 
 (use-package flymake
-  :hook (emacs-lisp-mode . deus-elisp-flymake-setup)
+  :hook (emacs-lisp-mode . geo-elisp-flymake-setup)
   :custom
   (flymake-fringe-indicator-position 'right-fringe)
   (flymake-suppress-zero-counters t)
@@ -219,13 +219,13 @@
   (flymake-mode-line-format '(" " flymake-mode-line-counters))
   :config
   ;; Replace the default `!` / `!!` exclamation bitmaps with clean minimal bars
-  ;; matching `deus-diff-hl-bar' in height-graded urgency.
-  (define-fringe-bitmap 'deus-flymake-error-bar (make-vector 14 7) nil 3 'center)
-  (define-fringe-bitmap 'deus-flymake-warning-bar (make-vector 10 7) nil 3 'center)
-  (define-fringe-bitmap 'deus-flymake-note-bar (make-vector 6 3) nil 2 'center)
-  (setq flymake-error-bitmap '(deus-flymake-error-bar flymake-error-fringe)
-        flymake-warning-bitmap '(deus-flymake-warning-bar flymake-warning-fringe)
-        flymake-note-bitmap '(deus-flymake-note-bar flymake-note-fringe)
+  ;; matching `geo-diff-hl-bar' in height-graded urgency.
+  (define-fringe-bitmap 'geo-flymake-error-bar (make-vector 14 7) nil 3 'center)
+  (define-fringe-bitmap 'geo-flymake-warning-bar (make-vector 10 7) nil 3 'center)
+  (define-fringe-bitmap 'geo-flymake-note-bar (make-vector 6 3) nil 2 'center)
+  (setq flymake-error-bitmap '(geo-flymake-error-bar flymake-error-fringe)
+        flymake-warning-bitmap '(geo-flymake-warning-bar flymake-warning-fringe)
+        flymake-note-bitmap '(geo-flymake-note-bar flymake-note-fringe)
         flymake-margin-indicators-string
         '((error "▎" compilation-error)
           (warning "▎" compilation-warning)
@@ -246,7 +246,7 @@
   (sideline-flymake-display-mode 'line)
   (sideline-flymake-show-backend-name nil))
 
-(defun deus-rust-edition ()
+(defun geo-rust-edition ()
   "Return the Rust edition from the nearest Cargo.toml, defaulting to \"2024\"."
   (or (when-let* ((dir (locate-dominating-file default-directory "Cargo.toml"))
                   (toml (expand-file-name "Cargo.toml" dir))
@@ -273,7 +273,7 @@
         '("rubocop" "--stdin" filepath "--autocorrect" "--stderr" "--format" "quiet")
         (alist-get 'templ apheleia-formatters) '("templ" "fmt")
         (alist-get 'rustfmt apheleia-formatters)
-        '("rustfmt" "--quiet" "--emit" "stdout" "--edition" (deus-rust-edition)
+        '("rustfmt" "--quiet" "--emit" "stdout" "--edition" (geo-rust-edition)
           "--config" (format "max_width=%d" fill-column))
         (alist-get 'nixfmt apheleia-formatters)
         '("nixfmt" (apheleia-formatters-fill-column "--width") "-")
@@ -282,21 +282,21 @@
           "-o" (format "column_width=%d" fill-column) "-"))
   (apheleia-global-mode 1))
 
-(defvar-local deus-format-deferred nil)
+(defvar-local geo-format-deferred nil)
 
-(defun deus-defer-idle-format (&rest _)
+(defun geo-defer-idle-format (&rest _)
   "Skip formatting a save made while idle in insert state, until insert ends."
   (when (and (current-idle-time) (bound-and-true-p meow-insert-mode))
-    (setq deus-format-deferred t)))
+    (setq geo-format-deferred t)))
 
-(defun deus-format-deferred ()
+(defun geo-format-deferred ()
   "Format and save the buffer if an idle save skipped formatting it."
-  (when deus-format-deferred
-    (setq deus-format-deferred nil)
+  (when geo-format-deferred
+    (setq geo-format-deferred nil)
     (apheleia-format-after-save)))
 
-(advice-add 'apheleia-format-after-save :before-until #'deus-defer-idle-format)
-(add-hook 'meow-insert-exit-hook #'deus-format-deferred)
+(advice-add 'apheleia-format-after-save :before-until #'geo-defer-idle-format)
+(add-hook 'meow-insert-exit-hook #'geo-format-deferred)
 
 (setq auto-save-visited-interval 5)
 (auto-save-visited-mode 1)
@@ -306,7 +306,7 @@
   :config
   (ws-butler-global-mode 1))
 
-(defconst deus-devdocs-mode-alist
+(defconst geo-devdocs-mode-alist
   '((c-ts-mode . ("c"))
     (c-mode . ("c"))
     (c++-ts-mode . ("cpp" "c"))
@@ -328,18 +328,18 @@
     (kotlin-mode . ("kotlin~2")))
   "Offline DevDocs slugs pre-selected for each programming major mode.")
 
-(defun deus-devdocs-set-docs ()
+(defun geo-devdocs-set-docs ()
   "Select the matching offline DevDocs docset(s) for the current mode."
-  (when-let* ((docs (alist-get major-mode deus-devdocs-mode-alist)))
+  (when-let* ((docs (alist-get major-mode geo-devdocs-mode-alist)))
     (setq-local devdocs-current-docs docs)))
 
-(dolist (entry deus-devdocs-mode-alist)
-  (add-hook (intern (format "%s-hook" (car entry))) #'deus-devdocs-set-docs))
+(dolist (entry geo-devdocs-mode-alist)
+  (add-hook (intern (format "%s-hook" (car entry))) #'geo-devdocs-set-docs))
 
 (use-package devdocs
   :commands (devdocs-lookup devdocs-install devdocs-delete)
   :custom
-  (devdocs-data-dir (deus-state-file "devdocs/"))
+  (devdocs-data-dir (geo-state-file "devdocs/"))
   (devdocs-window-select t))
 
 (use-package treesit-fold
@@ -349,13 +349,13 @@
   (set-face-attribute 'treesit-fold-replacement-face nil :inherit 'shadow
                       :foreground 'unspecified :box nil))
 
-(defun deus-treesit-fold-maybe ()
+(defun geo-treesit-fold-maybe ()
   "Turn on folding when this buffer is parsed by tree-sitter."
   (when (and (treesit-available-p) (treesit-parser-list))
     (treesit-fold-mode 1)))
 
-(add-hook 'prog-mode-hook #'deus-treesit-fold-maybe 90)
-(add-hook 'conf-mode-hook #'deus-treesit-fold-maybe 90)
+(add-hook 'prog-mode-hook #'geo-treesit-fold-maybe 90)
+(add-hook 'conf-mode-hook #'geo-treesit-fold-maybe 90)
 
 (use-package outline
   :defer t
@@ -377,16 +377,16 @@
     "Fold Codicon chevron for a closed section."
     :version "31.1"))
 
-(defun deus-outline-maybe ()
+(defun geo-outline-maybe ()
   "Show fold arrows beside the definitions this buffer can outline."
   (when (and buffer-file-name
              (or (bound-and-true-p treesit-outline-predicate)
                  (derived-mode-p 'emacs-lisp-mode)))
     (outline-minor-mode 1)))
 
-(add-hook 'prog-mode-hook #'deus-outline-maybe 95)
+(add-hook 'prog-mode-hook #'geo-outline-maybe 95)
 
-(defun deus-jinx-face (&rest _)
+(defun geo-jinx-face (&rest _)
   "Mark misspellings with a quiet dotted underline."
   (when-let* (((facep 'jinx-misspelled))
               (color (face-foreground 'warning nil t))
@@ -397,15 +397,15 @@
 (use-package jinx
   :hook ((text-mode prog-mode conf-mode) . jinx-mode)
   :custom
-  (jinx-languages "en_US deus")
+  (jinx-languages "en_US geo")
   (jinx-include-faces '((prog-mode font-lock-comment-face font-lock-doc-face)
                         (conf-mode font-lock-comment-face)
                         (yaml-mode . conf-mode)
                         (yaml-ts-mode . conf-mode)
                         (toml-ts-mode . conf-mode)))
   :config
-  (deus-jinx-face)
-  (add-hook 'enable-theme-functions #'deus-jinx-face 90))
+  (geo-jinx-face)
+  (add-hook 'enable-theme-functions #'geo-jinx-face 90))
 
 (use-package magit
   :commands (magit-status magit-dispatch magit-file-dispatch)
@@ -426,11 +426,11 @@
   :config
   (dape-breakpoint-global-mode 1))
 
-(defun deus-diff-hl-bitmap (_type _pos)
+(defun geo-diff-hl-bitmap (_type _pos)
   "Draw every change as the same solid bar."
-  'deus-diff-hl-bar)
+  'geo-diff-hl-bar)
 
-(defun deus-diff-hl-colors (&rest _)
+(defun geo-diff-hl-colors (&rest _)
   "Color the git gutter bars from the theme, on the fringe's background."
   (pcase-dolist (`(,face . ,source) '((diff-hl-insert . success)
                                       (diff-hl-change . warning)
@@ -445,27 +445,27 @@
   :commands (diff-hl-next-hunk diff-hl-previous-hunk)
   :hook (magit-post-refresh . diff-hl-magit-post-refresh)
   :custom
-  (diff-hl-fringe-bmp-function #'deus-diff-hl-bitmap)
+  (diff-hl-fringe-bmp-function #'geo-diff-hl-bitmap)
   (diff-hl-draw-borders nil)
   :config
-  (define-fringe-bitmap 'deus-diff-hl-bar [7] nil 3 '(center repeated))
-  (deus-diff-hl-colors)
-  (add-hook 'enable-theme-functions #'deus-diff-hl-colors 90)
+  (define-fringe-bitmap 'geo-diff-hl-bar [7] nil 3 '(center repeated))
+  (geo-diff-hl-colors)
+  (add-hook 'enable-theme-functions #'geo-diff-hl-colors 90)
   (require 'diff-hl-flydiff)
   (require 'diff-hl-margin)
   (setq diff-hl-margin-symbols-alist
         '((insert . "│") (delete . "▁") (change . "│") (unknown . "│") (ignored . "│")))
-  (defun deus-diff-hl-sync (&optional frame)
+  (defun geo-diff-hl-sync (&optional frame)
     "Use margin indicators in TTY frames (which lack fringes) and fringes in GUI."
     (let* ((frame (if (framep frame) frame (selected-frame)))
            (tty (and (frame-live-p frame) (not (display-graphic-p frame)))))
       (unless (eq (not (null (bound-and-true-p diff-hl-margin-mode)))
                   (not (null tty)))
         (diff-hl-margin-mode (if tty 1 -1)))))
-  (add-hook 'after-make-frame-functions #'deus-diff-hl-sync)
-  (add-hook 'server-after-make-frame-hook #'deus-diff-hl-sync)
-  (add-hook 'window-selection-change-functions #'deus-diff-hl-sync)
-  (deus-diff-hl-sync)
+  (add-hook 'after-make-frame-functions #'geo-diff-hl-sync)
+  (add-hook 'server-after-make-frame-hook #'geo-diff-hl-sync)
+  (add-hook 'window-selection-change-functions #'geo-diff-hl-sync)
+  (geo-diff-hl-sync)
   (global-diff-hl-mode 1)
   (diff-hl-flydiff-mode 1))
 
@@ -477,7 +477,7 @@
 (use-package undo-fu-session
   :defer 0.3
   :custom
-  (undo-fu-session-directory (deus-state-file "undo/"))
+  (undo-fu-session-directory (geo-state-file "undo/"))
   (undo-fu-session-incompatible-files '("/COMMIT_EDITMSG\\'" "/git-rebase-todo\\'"))
   :config
   (undo-fu-session-global-mode 1))
@@ -489,7 +489,7 @@
   :config
   (envrc-global-mode 1))
 
-(defun deus-project-environment-setup ()
+(defun geo-project-environment-setup ()
   "Create and allow a direnv file that loads the project's flake shell."
   (interactive)
   (let* ((project (or (project-current) (user-error "Not in a project")))
@@ -503,10 +503,10 @@
     (envrc-allow)
     (envrc-reload)))
 
-(defvar deus-project-compile-commands (make-hash-table :test #'equal)
+(defvar geo-project-compile-commands (make-hash-table :test #'equal)
   "The last compile command used in each project root.")
 
-(defun deus-project-compile-guess (root)
+(defun geo-project-compile-guess (root)
   "Return a build command for the project at ROOT from its build files."
   (let ((has (lambda (file) (file-exists-p (expand-file-name file root)))))
     (cond ((funcall has "CMakeLists.txt")
@@ -533,11 +533,11 @@
           ((funcall has "flake.nix") "nix build")
           (t compile-command))))
 
-(defun deus-project-compile ()
+(defun geo-project-compile ()
   "Compile the project, offering the last command used there or one fitting its build files."
   (interactive)
   (let* ((root (project-root (project-current t)))
-         (compile-command (or (gethash root deus-project-compile-commands)
-                              (deus-project-compile-guess root))))
+         (compile-command (or (gethash root geo-project-compile-commands)
+                              (geo-project-compile-guess root))))
     (call-interactively #'project-compile)
-    (puthash root compile-command deus-project-compile-commands)))
+    (puthash root compile-command geo-project-compile-commands)))

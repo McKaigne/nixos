@@ -10,7 +10,7 @@
     orgDir = "${config.home.homeDirectory}/notes";
     ghostelDir = "${config.xdg.dataHome}/emacs/ghostel";
     ghostelModule = (pkgs.emacsPackagesFor pkgs.emacs-pgtk).ghostel.module;
-    deusSheet = pkgs.writers.writePython3Bin "deus-sheet" {
+    geoSheet = pkgs.writers.writePython3Bin "geo-sheet" {
       libraries = with pkgs.python3Packages; [openpyxl odfpy xlrd];
       doCheck = false;
     } ''
@@ -166,7 +166,7 @@
               else:
                   raise ValueError(f"Unsupported spreadsheet extension: {ext}")
           except Exception as exc:
-              print(f"deus-sheet: {exc}", file=sys.stderr)
+              print(f"geo-sheet: {exc}", file=sys.stderr)
               sys.exit(1)
 
           if args.list:
@@ -201,7 +201,7 @@
         pandoc
         unzip
         rsync
-        deusSheet
+        geoSheet
       ];
     };
     textTypes = [
@@ -312,15 +312,15 @@
       fi
       exec ${emacs}/bin/emacsclient --create-frame "''${args[@]}"
     '';
-    spellDictionaries = pkgs.runCommand "deus-hunspell" {} ''
+    spellDictionaries = pkgs.runCommand "geo-hunspell" {} ''
       mkdir $out
       ln -s ${pkgs.hunspellDicts.en_US}/share/hunspell/en_US.{aff,dic} $out/
-      printf 'SET UTF-8\nWORDCHARS \x27\n\nSFX M Y 1\nSFX M 0 \x27s .\n' > $out/deus.aff
-      { wc -l < ${./words.txt}; sed 's|$|/M|' ${./words.txt}; } > $out/deus.dic
+      printf 'SET UTF-8\nWORDCHARS \x27\n\nSFX M Y 1\nSFX M 0 \x27s .\n' > $out/geo.aff
+      { wc -l < ${./words.txt}; sed 's|$|/M|' ${./words.txt}; } > $out/geo.dic
     '';
     # Precompile Nix package autoloads once at build time so startup skips
     # scanning 118 ELPA directories (`package-activate-all`, ~248ms -> <5ms).
-    packageQuickstart = pkgs.runCommand "deus-package-quickstart" {} ''
+    packageQuickstart = pkgs.runCommand "geo-package-quickstart" {} ''
       mkdir -p $out
       HOME="$TMPDIR" ${emacs}/bin/emacs -Q --batch --eval '
         (progn
@@ -485,7 +485,7 @@
 
     xdg.desktopEntries = {
       emacs = {
-        name = "DeusEmachina";
+        name = "GeoMacs";
         genericName = "Text Editor";
         exec = "${lib.getExe launcher} %F";
         icon = "emacs";
@@ -493,17 +493,17 @@
         mimeType = textTypes;
       };
       emacsclient = {
-        name = "DeusEmachina (Client)";
+        name = "GeoMacs (Client)";
         exec = "${lib.getExe launcher} %F";
         noDisplay = true;
       };
       emacs-mail = {
-        name = "DeusEmachina (Mail)";
+        name = "GeoMacs (Mail)";
         exec = "${lib.getExe launcher} %u";
         noDisplay = true;
       };
       emacsclient-mail = {
-        name = "DeusEmachina (Mail, Client)";
+        name = "GeoMacs (Mail, Client)";
         exec = "${lib.getExe launcher} %u";
         noDisplay = true;
       };
@@ -538,22 +538,22 @@
       };
       "emacs/paths.el".text = ''
         ;;; paths.el -*- lexical-binding: t -*-
-        (defvar deus-tools-directory "${tools}/bin")
-        (defvar deus-config-source "/etc/nixos/modules/programs/emacs/")
-        (defvar deus-keybindings-file "/etc/nixos/modules/programs/emacs/org/keybindings.org")
-        (defvar deus-org-directory "${orgDir}/")
-        (defvar deus-ghostel-module-directory "${ghostelDir}/")
-        (defvar deus-font "${style.font}")
-        (defvar deus-font-size ${toString style.fontSize})
-        (defvar deus-sans-font "${style.sansFont}")
-        (defvar deus-serif-font "${style.serifFont}")
-        (defvar deus-condensed-font "${style.condensedFont}")
-        (defvar deus-bold-font "${style.boldFont}")
-        (defvar deus-italic-font "${style.italicFont}")
-        (defvar deus-bold-italic-font "${style.boldItalicFont}")
-        (defvar deus-icon-font "${style.iconFont}")
-        (defvar deus-glass ${toString (builtins.floor (style.opacity * 100))})
-        (defvar deus-package-quickstart-file "${packageQuickstart}/package-quickstart.el")
+        (defvar geo-tools-directory "${tools}/bin")
+        (defvar geo-config-source "/etc/nixos/modules/programs/emacs/")
+        (defvar geo-keybindings-file "/etc/nixos/modules/programs/emacs/org/keybindings.org")
+        (defvar geo-org-directory "${orgDir}/")
+        (defvar geo-ghostel-module-directory "${ghostelDir}/")
+        (defvar geo-font "${style.font}")
+        (defvar geo-font-size ${toString style.fontSize})
+        (defvar geo-sans-font "${style.sansFont}")
+        (defvar geo-serif-font "${style.serifFont}")
+        (defvar geo-condensed-font "${style.condensedFont}")
+        (defvar geo-bold-font "${style.boldFont}")
+        (defvar geo-italic-font "${style.italicFont}")
+        (defvar geo-bold-italic-font "${style.boldItalicFont}")
+        (defvar geo-icon-font "${style.iconFont}")
+        (defvar geo-glass ${toString (builtins.floor (style.opacity * 100))})
+        (defvar geo-package-quickstart-file "${packageQuickstart}/package-quickstart.el")
       '';
     };
 

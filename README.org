@@ -4,7 +4,7 @@ Based on [[https://github.com/Ly-sec/nixos][Ly-sec/nixos]]: a dendritic flake-pa
 config built around [[file:modules/desktops/umbriel][Umbriel]] and
 [[file:modules/programs/noctalia][Noctalia]].
 
-#+caption: Live Emacs (Meow modal editing, Eglot/Flymake diagnostics, custom ~deus-line~) solving ~rustlings~ alongside Foot.
+#+caption: Live Emacs (Meow modal editing, Eglot/Flymake diagnostics, custom ~geoline~) solving ~rustlings~ alongside Foot.
 [[file:assets/screenshots/emacs-demo.gif]]
 
 | Host   | User     | Hardware                        |
@@ -26,7 +26,7 @@ config built around [[file:modules/desktops/umbriel][Umbriel]] and
 #+caption: Centered Foot terminal (~microfetch~ and Starship Jetpack prompt) over frosted Modus Vivendi Tinted glass.
 [[file:assets/screenshots/02-terminal.jpg]]
 
-#+caption: Tiled Emacs (~deus-line.el~), Foot (~microfetch~ + Starship Jetpack), Foot (~btop~), and Noctalia bar over frosted Modus Vivendi Tinted glass.
+#+caption: Tiled Emacs, Foot (~microfetch~ + Starship Jetpack), Foot (~btop~), and Noctalia bar over frosted Modus Vivendi Tinted glass.
 [[file:assets/screenshots/03-desktop.jpg]]
 
 #+caption: Emacs Org-mode learning index + Dirvish sidebar alongside Foot (~nix flake metadata~ and ~ls -la~ with Starship Jetpack prompt).
@@ -51,7 +51,7 @@ config built around [[file:modules/desktops/umbriel][Umbriel]] and
 | Color Scheme     | Modus Vivendi Tinted (60% glass, 4-pass blur, 12px radius)                                      |
 | Fonts            | [[file:modules/appearance/_style.nix][Lilex]] (code), IBM Plex Sans / Serif / Condensed, Symbols Nerd Font Mono |
 | Terminal & Shell | [[file:modules/programs/foot][Foot]] + [[file:modules/programs/fish][Fish]] + Starship (Jetpack) + ~microfetch~ |
-| Editor           | [[file:modules/programs/emacs][Emacs]] PGTK + Meow + custom ~deus-line~ + Org-mode + Dirvish      |
+| Editor           | [[file:modules/programs/emacs][Emacs]] PGTK + Meow + custom ~geoline~ + Org-mode + Dirvish      |
 | File Manager     | [[file:modules/programs/pcmanfm][PCManFM]] (~adw-gtk3-dark~ + single-layer glass)                   |
 | Browser          | [[file:modules/programs/librewolf][LibreWolf]] (Modus ~userChrome.css~ + Sidebery) / [[file:modules/programs/helium][Helium]] |
 | GTK / Icons      | [[file:modules/appearance/gtk][adw-gtk3-dark]] / [[file:modules/appearance/icons][Papirus-Dark]] / [[file:modules/appearance/cursor][Posy_Cursor]] |
@@ -64,7 +64,7 @@ A plain PGTK Emacs config (no Doom, no Evil) in
 [[file:modules/programs/emacs][modules/programs/emacs]], every package from Nix.
 Meow handles modal editing with ~SPC~ as the keypad leader (~SPC v~ git,
 ~SPC l~ code, ~SPC n~ notes, ~SPC o~ open), ~Esc~ returns to Normal and closes
-menus/prompts, and custom ~deus-line~ renders the status line over
+menus/prompts, and custom ~geoline~ renders the status line over
 ~modus-vivendi-tinted~ (60% frosted glass). ~SPC o k~ / ~SPC h K~ opens the
 [[file:modules/programs/emacs/org/keybindings.org][key guide]], and ~SPC ?~ opens the Meow cheatsheet.
 

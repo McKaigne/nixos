@@ -17,16 +17,16 @@
   (keymap-set vertico-map "<escape>" #'abort-minibuffers)
   (vertico-mode 1))
 
-(defun deus-prompt-marker ()
+(defun geo-prompt-marker ()
   "Put an accent Codicon chevron before the minibuffer prompt."
   (overlay-put (make-overlay (point-min) (point-min)) 'before-string
                (if (fboundp 'nerd-icons-codicon)
                    (concat (nerd-icons-codicon "nf-cod-chevron_right"
-                                               :face 'deus-salient :v-adjust 0.0)
+                                               :face 'geo-salient :v-adjust 0.0)
                            " ")
-                 (propertize "› " 'face 'deus-salient))))
+                 (propertize "› " 'face 'geo-salient))))
 
-(add-hook 'minibuffer-setup-hook #'deus-prompt-marker)
+(add-hook 'minibuffer-setup-hook #'geo-prompt-marker)
 
 (use-package vertico-directory
   :after vertico
@@ -128,12 +128,12 @@
   (corfu-border-width 1)
   (global-corfu-modes '((not erc-mode circe-mode help-mode gud-mode) t))
   :config
-  (keymap-set corfu-map "<escape>" #'deus-escape-insert)
+  (keymap-set corfu-map "<escape>" #'geo-escape-insert)
   (keymap-set corfu-map "TAB" #'corfu-next)
   (keymap-set corfu-map "<tab>" #'corfu-next)
   (keymap-set corfu-map "S-TAB" #'corfu-previous)
   (keymap-set corfu-map "<backtab>" #'corfu-previous)
-  (defun deus-corfu-move-to-minibuffer ()
+  (defun geo-corfu-move-to-minibuffer ()
     "Move the active Corfu completion list into the minibuffer."
     (interactive)
     (pcase completion-in-region--data
@@ -141,40 +141,40 @@
        (let ((completion-extra-properties extras)
              completion-cycle-threshold completion-cycling)
          (consult-completion-in-region beg end table pred)))))
-  (keymap-set corfu-map "M-m" #'deus-corfu-move-to-minibuffer)
-  (add-to-list 'corfu-continue-commands #'deus-corfu-move-to-minibuffer)
+  (keymap-set corfu-map "M-m" #'geo-corfu-move-to-minibuffer)
+  (add-to-list 'corfu-continue-commands #'geo-corfu-move-to-minibuffer)
   (add-hook 'before-save-hook #'corfu-quit)
   (setq corfu--gtk-resize-child-frames 'resize-mode)
   (setf (alist-get 'inhibit-double-buffering corfu--frame-parameters) nil
-        (alist-get 'alpha-background corfu--frame-parameters) deus-popup-alpha
+        (alist-get 'alpha-background corfu--frame-parameters) geo-popup-alpha
         (alist-get 'internal-border-width corfu--frame-parameters) 1
         (alist-get 'child-frame-border-width corfu--frame-parameters) 1)
-  (defun deus-corfu-pad-width (res)
+  (defun geo-corfu-pad-width (res)
     "Add 2 columns of width headroom for wide Nerd Font icons without growing `corfu--width'."
     (pcase-let ((`(,pw ,width ,lines) res))
       (let ((padded (min (+ width 2) corfu-max-width (- (frame-width) 4))))
         (list pw padded lines))))
-  (defun deus-corfu-on-insert-exit ()
+  (defun geo-corfu-on-insert-exit ()
     "Cancel pending auto-completion and close Corfu when leaving Insert state."
     (when (and (boundp 'corfu-auto--timer) (timerp corfu-auto--timer))
       (cancel-timer corfu-auto--timer))
     (when (bound-and-true-p completion-in-region-mode)
       (corfu-quit)))
-  (add-hook 'meow-insert-exit-hook #'deus-corfu-on-insert-exit)
+  (add-hook 'meow-insert-exit-hook #'geo-corfu-on-insert-exit)
   (with-eval-after-load 'corfu-auto
     (advice-add 'corfu-auto--post-command :before-while
                 (lambda ()
                   (or (not (bound-and-true-p meow-mode))
                       (meow-insert-mode-p)))))
-  (defun deus-corfu-match-fringe (frame)
+  (defun geo-corfu-match-fringe (frame)
     "Keep Corfu child frame fringes blended into `corfu-default'."
     (when (frame-live-p frame)
       (let ((bg (face-attribute 'corfu-default :background nil 'default)))
         (unless (equal (face-attribute 'fringe :background frame 'default) bg)
           (set-face-background 'fringe bg frame))))
     frame)
-  (advice-add 'corfu--format-candidates :filter-return #'deus-corfu-pad-width)
-  (advice-add 'corfu--make-frame :filter-return #'deus-corfu-match-fringe)
+  (advice-add 'corfu--format-candidates :filter-return #'geo-corfu-pad-width)
+  (advice-add 'corfu--make-frame :filter-return #'geo-corfu-match-fringe)
   (global-corfu-mode 1))
 
 (use-package corfu-history
@@ -185,7 +185,7 @@
   (with-eval-after-load 'savehist
     (add-to-list 'savehist-additional-variables 'corfu-history)))
 
-(defun deus-corfu-popupinfo-area (ps)
+(defun geo-corfu-popupinfo-area (ps)
   "Place the info popup flush beside `corfu--frame' with identical outer height.
 PS is the requested (WIDTH . HEIGHT) pixel size."
   (pcase-let* ((border (if (display-graphic-p corfu--frame) corfu-border-width 0))
@@ -226,7 +226,7 @@ PS is the requested (WIDTH . HEIGHT) pixel size."
   :config
   (setf (alist-get 'left-fringe-width corfu-popupinfo--buffer-parameters) 0
         (alist-get 'right-fringe-width corfu-popupinfo--buffer-parameters) 0)
-  (advice-add 'corfu-popupinfo--area :override #'deus-corfu-popupinfo-area)
+  (advice-add 'corfu-popupinfo--area :override #'geo-corfu-popupinfo-area)
   (corfu-popupinfo-mode 1))
 
 (use-package nerd-icons-corfu

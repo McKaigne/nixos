@@ -12,7 +12,7 @@
 
 ;;; Helpers
 
-(defun deus-define-keys (map &rest bindings)
+(defun geo-define-keys (map &rest bindings)
   "Bind BINDINGS in MAP; each is (KEY LABEL DEFINITION)."
   (dolist (binding bindings map)
     (pcase-let ((`(,key ,label ,definition) binding))
@@ -21,81 +21,81 @@
         (setq definition (symbol-value definition)))
       (define-key map (kbd key) (cons label definition)))))
 
-(defmacro deus-define-menu (name &rest bindings)
+(defmacro geo-define-menu (name &rest bindings)
   "Define NAME as a keymap holding BINDINGS, each (KEY LABEL DEFINITION)."
   `(progn
      (defvar ,name (make-sparse-keymap))
-     (deus-define-keys ,name ,@(mapcar (lambda (b) `'(,@b)) bindings))))
+     (geo-define-keys ,name ,@(mapcar (lambda (b) `'(,@b)) bindings))))
 
-(defun deus-code-actions (beg &optional end)
+(defun geo-code-actions (beg &optional end)
   "Pick a code action from a list, even when only one applies."
   (interactive (eglot--code-action-bounds))
   (eglot-server-capable-or-lose :codeActionProvider)
   (eglot--read-execute-code-action (eglot-code-actions beg end)
                                    (eglot--current-server-or-lose)))
 
-(defun deus-doc-at-point ()
+(defun geo-doc-at-point ()
   "Show documentation at point in a floating box (GUI) or the bottom popup (TTY)."
   (interactive)
   (if (display-graphic-p)
       (call-interactively #'eldoc-box-help-at-point)
     (call-interactively #'eldoc-doc-buffer)))
 
-(defun deus-lsp-start ()
+(defun geo-lsp-start ()
   "Start a language server for this buffer, or reconnect the running one."
   (interactive)
   (if (eglot-current-server)
       (call-interactively #'eglot-reconnect)
     (call-interactively #'eglot)))
 
-(defun deus-error-at-point ()
+(defun geo-error-at-point ()
   "Show the full text of the errors at point."
   (interactive)
   (if-let* ((diagnostics (flymake-diagnostics (point))))
       (message "%s" (mapconcat #'flymake-diagnostic-text diagnostics "\n"))
     (message "No error at point")))
 
-(defun deus-search-project ()
+(defun geo-search-project ()
   "Search the project, pre-filling any active single-line Meow selection."
   (interactive)
-  (consult-ripgrep nil (deus-selected-text)))
+  (consult-ripgrep nil (geo-selected-text)))
 
-(defun deus-search-project-symbol ()
+(defun geo-search-project-symbol ()
   "Search the project for the selection, or else the symbol at point."
   (interactive)
-  (consult-ripgrep nil (or (deus-selected-text) (thing-at-point 'symbol t))))
+  (consult-ripgrep nil (or (geo-selected-text) (thing-at-point 'symbol t))))
 
-(defun deus-search-directory ()
+(defun geo-search-directory ()
   "Search the current directory."
   (interactive)
   (consult-ripgrep default-directory))
 
-(defun deus-search-other-directory ()
+(defun geo-search-other-directory ()
   "Search a directory chosen from a prompt."
   (interactive)
   (consult-ripgrep (read-directory-name "Search directory: ")))
 
-(defun deus-search-config ()
+(defun geo-search-config ()
   "Search this Emacs config's source."
   (interactive)
-  (consult-ripgrep deus-config-source))
+  (consult-ripgrep geo-config-source))
 
-(defun deus-search-other-project ()
+(defun geo-search-other-project ()
   "Search a project chosen from a prompt."
   (interactive)
   (consult-ripgrep (project-prompt-project-dir)))
 
-(defun deus-search-buffer ()
+(defun geo-search-buffer ()
   "Search this buffer, pre-filling any active single-line Meow selection."
   (interactive)
-  (consult-line (deus-selected-text)))
+  (consult-line (geo-selected-text)))
 
-(defun deus-search-buffer-symbol ()
+(defun geo-search-buffer-symbol ()
   "Search this buffer for the selection, or else the symbol at point."
   (interactive)
-  (consult-line (or (deus-selected-text) (thing-at-point 'symbol t))))
+  (consult-line (or (geo-selected-text) (thing-at-point 'symbol t))))
 
-(defun deus-align-regexp ()
+(defun geo-align-regexp ()
   "Align the active Meow selection by regexp, or fall back to the current paragraph."
   (interactive)
   (let ((bounds (if (use-region-p)
@@ -107,23 +107,23 @@
       (align-regexp (car bounds) (cdr bounds)
                     (concat "\\(\\s-*\\)" regexp) 1 align-default-spacing nil))))
 
-(defun deus-toggle-narrow ()
+(defun geo-toggle-narrow ()
   "Widen a narrowed buffer, or narrow to the region or the defun."
   (interactive)
   (cond ((buffer-narrowed-p) (widen))
         ((region-active-p) (narrow-to-region (region-beginning) (region-end)))
         (t (narrow-to-defun))))
 
-(defun deus-open-keybindings ()
+(defun geo-open-keybindings ()
   "Open the key reference in another window."
   (interactive)
-  (unless (file-readable-p deus-keybindings-file)
-    (user-error "Key reference is missing: %s" deus-keybindings-file))
-  (pop-to-buffer (find-file-noselect deus-keybindings-file) t)
+  (unless (file-readable-p geo-keybindings-file)
+    (user-error "Key reference is missing: %s" geo-keybindings-file))
+  (pop-to-buffer (find-file-noselect geo-keybindings-file) t)
   (setq buffer-read-only t)
   (goto-char (point-min)))
 
-(defun deus-kill-all-buffers ()
+(defun geo-kill-all-buffers ()
   "Kill every ordinary buffer and switch to `*scratch*'."
   (interactive)
   (when (yes-or-no-p "Kill all buffers? ")
@@ -134,7 +134,7 @@
         (kill-buffer buffer)))
     (scratch-buffer)))
 
-(defun deus-kill-other-buffers ()
+(defun geo-kill-other-buffers ()
   "Kill every buffer except this one."
   (interactive)
   (when (yes-or-no-p "Kill all other buffers? ")
@@ -143,45 +143,45 @@
                   (string-prefix-p " " (buffer-name buffer)))
         (kill-buffer buffer)))))
 
-(defun deus-new-buffer ()
+(defun geo-new-buffer ()
   "Open a new empty buffer."
   (interactive)
   (switch-to-buffer (generate-new-buffer "untitled")))
 
-(defun deus-save-all-buffers ()
+(defun geo-save-all-buffers ()
   "Save every modified file buffer."
   (interactive)
   (save-some-buffers t))
 
-(defun deus-copy-buffer ()
+(defun geo-copy-buffer ()
   "Copy the whole buffer."
   (interactive)
   (kill-new (buffer-substring-no-properties (point-min) (point-max)))
   (message "Copied the buffer"))
 
-(defun deus-sudo-file-name (file)
+(defun geo-sudo-file-name (file)
   "Return FILE opened through sudo."
   (concat "/sudo::" (expand-file-name file)))
 
-(defun deus-sudo-find-file (file)
+(defun geo-sudo-find-file (file)
   "Open FILE as root."
   (interactive "FSudo find file: ")
-  (find-file (deus-sudo-file-name file)))
+  (find-file (geo-sudo-file-name file)))
 
-(defun deus-sudo-this-file ()
+(defun geo-sudo-this-file ()
   "Open this buffer's file again as root."
   (interactive)
   (unless buffer-file-name (user-error "This buffer isn't visiting a file"))
-  (find-alternate-file (deus-sudo-file-name buffer-file-name)))
+  (find-alternate-file (geo-sudo-file-name buffer-file-name)))
 
-(defun deus-copy-this-file (new)
+(defun geo-copy-this-file (new)
   "Copy this buffer's file to NEW and open the copy."
   (interactive (list (read-file-name "Copy to: ")))
   (unless buffer-file-name (user-error "This buffer isn't visiting a file"))
   (copy-file buffer-file-name new 1)
   (find-file new))
 
-(defun deus-delete-this-file ()
+(defun geo-delete-this-file ()
   "Delete this buffer's file and kill the buffer."
   (interactive)
   (let ((file (or buffer-file-name (user-error "This buffer isn't visiting a file"))))
@@ -189,39 +189,39 @@
       (delete-file file t)
       (kill-buffer))))
 
-(defun deus-find-in-emacs-directory ()
+(defun geo-find-in-emacs-directory ()
   "Find a file in the deployed Emacs directory."
   (interactive)
   (consult-fd user-emacs-directory))
 
-(defun deus-browse-emacs-directory ()
+(defun geo-browse-emacs-directory ()
   "Browse the deployed Emacs directory."
   (interactive)
   (dired user-emacs-directory))
 
-(defun deus-find-in-config ()
+(defun geo-find-in-config ()
   "Find a file in this Emacs config's source."
   (interactive)
-  (consult-fd deus-config-source))
+  (consult-fd geo-config-source))
 
-(defun deus-browse-config ()
+(defun geo-browse-config ()
   "Browse this Emacs config's source."
   (interactive)
-  (dired deus-config-source))
+  (dired geo-config-source))
 
-(defun deus-find-file-here ()
+(defun geo-find-file-here ()
   "Find a file under the current directory."
   (interactive)
   (consult-fd default-directory))
 
-(defun deus-copy-file-path ()
+(defun geo-copy-file-path ()
   "Copy this buffer's file path."
   (interactive)
   (let ((path (or buffer-file-name default-directory)))
     (kill-new (abbreviate-file-name path))
     (message "Copied %s" (abbreviate-file-name path))))
 
-(defun deus-copy-project-file-path ()
+(defun geo-copy-project-file-path ()
   "Copy this buffer's file path relative to the project."
   (interactive)
   (let* ((path (or buffer-file-name default-directory))
@@ -230,22 +230,22 @@
     (kill-new relative)
     (message "Copied %s" relative)))
 
-(defun deus-insert-file-name ()
+(defun geo-insert-file-name ()
   "Insert this buffer's file name."
   (interactive)
   (insert (file-name-nondirectory (or buffer-file-name (buffer-name)))))
 
-(defun deus-insert-file-path ()
+(defun geo-insert-file-path ()
   "Insert this buffer's full file path."
   (interactive)
   (insert (abbreviate-file-name (or buffer-file-name default-directory))))
 
-(defun deus-insert-shell-output (command)
+(defun geo-insert-shell-output (command)
   "Insert the output of the shell COMMAND."
   (interactive (list (read-shell-command "Insert output of: ")))
   (insert (string-trim-right (shell-command-to-string command))))
 
-(defun deus-eval-buffer-or-region ()
+(defun geo-eval-buffer-or-region ()
   "Evaluate the region, or the whole buffer, as Emacs Lisp."
   (interactive)
   (if (region-active-p)
@@ -253,18 +253,18 @@
     (eval-buffer))
   (message "Evaluated"))
 
-(defun deus-project-edit-dir-locals ()
+(defun geo-project-edit-dir-locals ()
   "Open the project's .dir-locals.el."
   (interactive)
   (find-file (expand-file-name ".dir-locals.el" (project-root (project-current t)))))
 
-(defun deus-project-find-file-other ()
+(defun geo-project-find-file-other ()
   "Find a file in a project chosen from a prompt."
   (interactive)
   (let ((default-directory (project-prompt-project-dir)))
     (call-interactively #'project-find-file)))
 
-(defun deus-project-save-buffers ()
+(defun geo-project-save-buffers ()
   "Save every modified buffer in the current project."
   (interactive)
   (let ((root (project-root (project-current t))))
@@ -272,39 +272,39 @@
                            (and buffer-file-name
                                 (file-in-directory-p buffer-file-name root))))))
 
-(defun deus-restart-daemon ()
+(defun geo-restart-daemon ()
   "Save, then restart the Emacs daemon through systemd."
   (interactive)
   (save-some-buffers)
   (when (yes-or-no-p "Restart the Emacs daemon? Every frame closes. ")
     (call-process "systemctl" nil 0 nil "--user" "restart" "emacs.service")))
 
-(defun deus-quit-without-saving ()
+(defun geo-quit-without-saving ()
   "Stop Emacs without saving, after asking."
   (interactive)
   (when (yes-or-no-p "Quit Emacs without saving? ")
     (kill-emacs 1)))
 
-(defun deus-window-previous ()
+(defun geo-window-previous ()
   "Select the previous window."
   (interactive)
   (other-window -1))
 
-(defun deus-window-last-used ()
+(defun geo-window-last-used ()
   "Select the window used before this one."
   (interactive)
   (if-let* ((window (get-mru-window nil t t)))
       (select-window window)
     (user-error "No other window")))
 
-(defun deus-window-quit ()
+(defun geo-window-quit ()
   "Close this window, or the frame when it is the last ordinary one."
   (interactive)
   (if (or (one-window-p) (eq (selected-window) (window-main-window)))
       (delete-frame)
     (delete-window)))
 
-(defvar-keymap deus-zoom-repeat-map
+(defvar-keymap geo-zoom-repeat-map
   :repeat t
   "+" #'text-scale-increase
   "=" #'text-scale-increase
@@ -312,67 +312,67 @@
 
 ;;; Leader menus (Layer 2 / 3)
 
-(deus-define-menu deus-buffer-map
-  ("-" "toggle narrowing" deus-toggle-narrow)
+(geo-define-menu geo-buffer-map
+  ("-" "toggle narrowing" geo-toggle-narrow)
   ("b" "switch buffer" consult-buffer)
   ("d" "kill buffer" kill-current-buffer)
   ("i" "ibuffer" ibuffer)
-  ("K" "kill all buffers" deus-kill-all-buffers)
+  ("K" "kill all buffers" geo-kill-all-buffers)
   ("l" "last buffer" meow-last-buffer)
   ("m" "set bookmark" bookmark-set)
   ("M" "delete bookmark" bookmark-delete)
   ("n" "next buffer" next-buffer)
-  ("N" "new empty buffer" deus-new-buffer)
-  ("O" "kill other buffers" deus-kill-other-buffers)
+  ("N" "new empty buffer" geo-new-buffer)
+  ("O" "kill other buffers" geo-kill-other-buffers)
   ("p" "previous buffer" previous-buffer)
   ("r" "revert buffer" revert-buffer)
   ("R" "rename buffer" rename-buffer)
-  ("S" "save all buffers" deus-save-all-buffers)
+  ("S" "save all buffers" geo-save-all-buffers)
   ("x" "scratch buffer" scratch-buffer)
-  ("y" "copy buffer" deus-copy-buffer))
+  ("y" "copy buffer" geo-copy-buffer))
 
-(deus-define-menu deus-errors-map
-  ("e" "error at point" deus-error-at-point)
+(geo-define-menu geo-errors-map
+  ("e" "error at point" geo-error-at-point)
   ("l" "buffer errors" flymake-show-buffer-diagnostics)
   ("L" "project errors" flymake-show-project-diagnostics)
   ("n" "next error" flymake-goto-next-error)
   ("p" "previous error" flymake-goto-prev-error)
   ("s" "search errors" consult-flymake))
 
-(deus-define-menu deus-file-map
+(geo-define-menu geo-file-map
   ("c" "open project editorconfig" editorconfig-find-current-editorconfig)
-  ("C" "copy this file" deus-copy-this-file)
+  ("C" "copy this file" geo-copy-this-file)
   ("d" "find directory" dired)
-  ("D" "delete this file" deus-delete-this-file)
-  ("e" "find file in emacs.d" deus-find-in-emacs-directory)
-  ("E" "browse emacs.d" deus-browse-emacs-directory)
+  ("D" "delete this file" geo-delete-this-file)
+  ("e" "find file in emacs.d" geo-find-in-emacs-directory)
+  ("E" "browse emacs.d" geo-browse-emacs-directory)
   ("f" "find file" find-file)
-  ("F" "find file from here" deus-find-file-here)
+  ("F" "find file from here" geo-find-file-here)
   ("j" "jump to directory" consult-dir)
   ("l" "locate file" consult-locate)
-  ("p" "find file in config" deus-find-in-config)
-  ("P" "browse config" deus-browse-config)
+  ("p" "find file in config" geo-find-in-config)
+  ("P" "browse config" geo-browse-config)
   ("q" "quick access directory" dirvish-quick-access)
   ("r" "recent files" consult-recent-file)
   ("R" "rename/move file" rename-visited-file)
   ("s" "save file" save-buffer)
   ("S" "save file as" write-file)
-  ("u" "sudo find file" deus-sudo-find-file)
-  ("U" "sudo this file" deus-sudo-this-file)
-  ("y" "copy file path" deus-copy-file-path)
-  ("Y" "copy project file path" deus-copy-project-file-path))
+  ("u" "sudo find file" geo-sudo-find-file)
+  ("U" "sudo this file" geo-sudo-this-file)
+  ("y" "copy file path" geo-copy-file-path)
+  ("Y" "copy project file path" geo-copy-project-file-path))
 
-(deus-define-menu deus-insert-map
+(geo-define-menu geo-insert-map
   ("e" "emoji" emoji-search)
-  ("f" "file name" deus-insert-file-name)
-  ("F" "file path" deus-insert-file-path)
-  ("p" "shell command output" deus-insert-shell-output)
+  ("f" "file name" geo-insert-file-name)
+  ("F" "file path" geo-insert-file-path)
+  ("p" "shell command output" geo-insert-shell-output)
   ("r" "from register" consult-register)
   ("s" "snippet" yas-insert-snippet)
   ("u" "unicode" insert-char)
   ("y" "from kill ring" consult-yank-pop))
 
-(deus-define-menu deus-debug-map
+(geo-define-menu geo-debug-map
   ("b" "toggle breakpoint" dape-breakpoint-toggle)
   ("B" "remove all breakpoints" dape-breakpoint-remove-all)
   ("c" "continue" dape-continue)
@@ -384,44 +384,44 @@
   ("w" "watch expression" dape-watch-dwim)
   ("x" "start dape" dape))
 
-(deus-define-menu deus-code-map
-  ("=" "align regexp" deus-align-regexp)
-  ("a" "code actions" deus-code-actions)
+(geo-define-menu geo-code-map
+  ("=" "align regexp" geo-align-regexp)
+  ("a" "code actions" geo-code-actions)
   ("b" "go back" xref-go-back)
   ("c" "compile" compile)
   ("C" "recompile" recompile)
   ("d" "find definition" xref-find-definitions)
   ("D" "find references" xref-find-references)
-  ("e" "evaluate buffer/region" deus-eval-buffer-or-region)
+  ("e" "evaluate buffer/region" geo-eval-buffer-or-region)
   ("f" "format buffer" apheleia-format-buffer)
   ("i" "find implementations" eglot-find-implementation)
   ("j" "find workspace symbol" xref-find-apropos)
-  ("k" "documentation at point" deus-doc-at-point)
-  ("l" "start or restart LSP" deus-lsp-start)
+  ("k" "documentation at point" geo-doc-at-point)
+  ("l" "start or restart LSP" geo-lsp-start)
   ("o" "organize imports" eglot-code-action-organize-imports)
   ("r" "rename" eglot-rename)
   ("t" "find type definition" eglot-find-typeDefinition)
-  ("u" "iedit occurrences" deus-iedit-dwim)
-  ("U" "iedit in defun" deus-iedit-defun)
+  ("u" "iedit occurrences" geo-iedit-dwim)
+  ("U" "iedit in defun" geo-iedit-defun)
   ("w" "delete trailing whitespace" delete-trailing-whitespace)
-  ("x" "debug" deus-debug-map))
+  ("x" "debug" geo-debug-map))
 
-(deus-define-menu deus-novel-map
+(geo-define-menu geo-novel-map
   ("[" "previous section" logos-backward-page-dwim)
   ("]" "next section" logos-forward-page-dwim)
   ("a" "add chapter" binder-add-file)
   ("b" "chapter sidebar" binder-toggle-sidebar)
-  ("c" "compile and export" deus-novel-compile)
+  ("c" "compile and export" geo-novel-compile)
   ("f" "focus section" logos-focus-mode)
-  ("g" "session word goal" deus-writing-goal)
+  ("g" "session word goal" geo-writing-goal)
   ("i" "chapter notes" binder-toggle-notes)
-  ("k" "prose lint (harper)" deus-prose-lint-mode)
+  ("k" "prose lint (harper)" geo-prose-lint-mode)
   ("n" "next chapter" binder-next)
   ("p" "previous chapter" binder-previous)
-  ("t" "typewriter centering" deus-typewriter-mode)
-  ("w" "writing mode" deus-writing-mode))
+  ("t" "typewriter centering" geo-typewriter-mode)
+  ("w" "writing mode" geo-writing-mode))
 
-(deus-define-menu deus-org-table-map
+(geo-define-menu geo-org-table-map
   ("-" "insert hline" org-table-insert-hline)
   ("=" "recalculate" org-table-recalculate)
   ("a" "align table" org-table-align)
@@ -435,8 +435,8 @@
   ("s" "sort lines" org-table-sort-lines)
   ("w" "wrap region" org-table-wrap-region))
 
-(deus-define-menu deus-notes-map
-  ("a" "agenda" deus-agenda)
+(geo-define-menu geo-notes-map
+  ("a" "agenda" geo-agenda)
   ("c" "calendar" nano-agenda)
   ("d" "today's daily note" org-roam-dailies-goto-today)
   ("D" "daily note for a date" org-roam-dailies-goto-date)
@@ -446,16 +446,16 @@
   ("i" "insert note link" org-roam-node-insert)
   ("I" "toggle inline images" org-toggle-inline-images)
   ("l" "backlinks" org-roam-buffer-toggle)
-  ("n" "capture to inbox" deus-capture)
-  ("p" "process inbox item" deus-process-item)
-  ("r" "weekly review" deus-weekly-review)
-  ("s" "search notes" deus-notes-search)
-  ("t" "table" deus-org-table-map)
+  ("n" "capture to inbox" geo-capture)
+  ("p" "process inbox item" geo-process-item)
+  ("r" "weekly review" geo-weekly-review)
+  ("s" "search notes" geo-notes-search)
+  ("t" "table" geo-org-table-map)
   ("T" "tangle code blocks" org-babel-tangle)
-  ("w" "writing" deus-novel-map)
-  ("W" "writing mode" deus-writing-mode))
+  ("w" "writing" geo-novel-map)
+  ("W" "writing mode" geo-writing-mode))
 
-(deus-define-menu deus-agent-map
+(geo-define-menu geo-agent-map
   ("a" "antigravity" agent-shell)
   ("A" "new antigravity shell" agent-shell-new-shell)
   ("c" "compose prompt" agent-shell-prompt-compose)
@@ -472,42 +472,42 @@
   ("T" "thinking level" agent-shell-set-session-thought-level)
   ("w" "gptel rewrite" gptel-rewrite))
 
-(deus-define-menu deus-open-map
+(geo-define-menu geo-open-map
   ("-" "directory of this file" dired-jump)
-  ("a" "agenda" deus-agenda)
+  ("a" "agenda" geo-agenda)
   ("b" "default browser" browse-url-of-file)
   ("c" "calendar" nano-agenda)
   ("d" "docker" docker)
   ("e" "file explorer (3-pane)" dirvish)
   ("f" "new frame" make-frame)
   ("F" "select frame" select-frame-by-name)
-  ("k" "keybindings guide" deus-open-keybindings)
-  ("m" "markdown preview" deus-markdown-preview)
+  ("k" "keybindings guide" geo-open-keybindings)
+  ("m" "markdown preview" geo-markdown-preview)
   ("p" "project sidebar" dirvish-side)
   ("s" "eshell" eshell)
-  ("t" "toggle terminal popup" deus-terminal-toggle)
-  ("T" "terminal here" deus-terminal-here)
+  ("t" "toggle terminal popup" geo-terminal-toggle)
+  ("T" "terminal here" geo-terminal-here)
   ("w" "web browser (eww)" eww))
 
-(deus-define-menu deus-project-map
+(geo-define-menu geo-project-map
   ("." "browse project" project-find-dir)
   ("!" "run command in root" project-shell-command)
   ("&" "async command in root" project-async-shell-command)
   ("b" "switch project buffer" consult-project-buffer)
-  ("c" "compile project" deus-project-compile)
+  ("c" "compile project" geo-project-compile)
   ("C" "recompile project" project-recompile)
   ("d" "forget project" project-forget-project)
   ("D" "discover projects" project-remember-projects-under)
-  ("e" "edit .dir-locals" deus-project-edit-dir-locals)
+  ("e" "edit .dir-locals" geo-project-edit-dir-locals)
   ("f" "find file in project" project-find-file)
-  ("F" "find file in other project" deus-project-find-file-other)
+  ("F" "find file in other project" geo-project-find-file-other)
   ("k" "kill project buffers" project-kill-buffers)
-  ("n" "set up nix shell" deus-project-environment-setup)
+  ("n" "set up nix shell" geo-project-environment-setup)
   ("o" "find sibling file" find-sibling-file)
   ("p" "switch project" tabspaces-open-or-create-project-and-workspace)
-  ("s" "save project buffers" deus-project-save-buffers))
+  ("s" "save project buffers" geo-project-save-buffers))
 
-(deus-define-menu deus-workspace-map
+(geo-define-menu geo-workspace-map
   ("TAB" "switch/create workspace" tabspaces-switch-or-create-workspace)
   ("n" "new workspace" tab-bar-new-tab)
   ("d" "kill buffers & workspace" tabspaces-kill-buffers-close-workspace)
@@ -523,24 +523,24 @@
   ("[" "previous workspace" tab-bar-switch-to-prev-tab)
   ("`" "recent workspace" tab-bar-switch-to-recent-tab))
 
-(deus-define-menu deus-quit-map
-  ("d" "restart daemon" deus-restart-daemon)
+(geo-define-menu geo-quit-map
+  ("d" "restart daemon" geo-restart-daemon)
   ("f" "delete frame" delete-frame)
   ("K" "kill Emacs" save-buffers-kill-emacs)
   ("l" "restore session" tabspaces-restore-session)
   ("L" "restore desktop" desktop-read)
   ("q" "quit Emacs" save-buffers-kill-terminal)
-  ("Q" "quit without saving" deus-quit-without-saving)
+  ("Q" "quit without saving" geo-quit-without-saving)
   ("r" "restart Emacs" restart-emacs)
   ("s" "save session" tabspaces-save-session)
   ("S" "save project session" tabspaces-save-current-project-session))
 
-(deus-define-menu deus-search-map
+(geo-define-menu geo-search-map
   ("a" "resume avy jump" avy-resume)
   ("B" "search open buffers" consult-line-multi)
-  ("d" "search directory" deus-search-directory)
-  ("D" "search other directory" deus-search-other-directory)
-  ("e" "search config" deus-search-config)
+  ("d" "search directory" geo-search-directory)
+  ("D" "search other directory" geo-search-other-directory)
+  ("e" "search config" geo-search-config)
   ("f" "find files" consult-fd)
   ("h" "jump to heading/outline" consult-outline)
   ("i" "jump to symbol" consult-imenu)
@@ -550,16 +550,16 @@
   ("K" "install docs" devdocs-install)
   ("m" "jump to bookmark" consult-bookmark)
   ("o" "look up online" eww-search-words)
-  ("p" "search project" deus-search-project)
-  ("P" "search other project" deus-search-other-project)
+  ("p" "search project" geo-search-project)
+  ("P" "search other project" geo-search-other-project)
   ("r" "jump to mark" consult-mark)
   ("R" "query replace" query-replace)
-  ("s" "search buffer" deus-search-buffer)
-  ("S" "search buffer for symbol" deus-search-buffer-symbol)
+  ("s" "search buffer" geo-search-buffer)
+  ("S" "search buffer for symbol" geo-search-buffer-symbol)
   ("t" "dictionary" dictionary-lookup-definition)
   ("v" "focus matching lines" consult-focus-lines))
 
-(deus-define-menu deus-toggle-map
+(geo-define-menu geo-toggle-map
   ("+" "zoom in" text-scale-increase)
   ("-" "zoom out" text-scale-decrease)
   ("a" "table alignment (valign)" valign-mode)
@@ -583,38 +583,38 @@
   ("W" "whitespace" whitespace-mode)
   ("z" "focus section" logos-focus-mode))
 
-(deus-define-menu deus-git-find-map
+(geo-define-menu geo-git-find-map
   ("c" "find commit" magit-show-commit)
   ("f" "find file" magit-find-file)
   ("g" "find gitconfig" magit-find-git-config-file))
 
-(deus-define-menu deus-git-list-map
+(geo-define-menu geo-git-list-map
   ("r" "list repositories" magit-list-repositories)
   ("s" "list submodules" magit-list-submodules))
 
-(deus-define-menu deus-git-create-map
+(geo-define-menu geo-git-create-map
   ("b" "branch" magit-branch-and-checkout)
   ("c" "commit" magit-commit-create)
   ("f" "fixup" magit-commit-fixup)
   ("r" "initialize repo" magit-init)
   ("R" "clone repo" magit-clone))
 
-(deus-define-menu deus-git-map
+(geo-define-menu geo-git-map
   ("." "magit file dispatch" magit-file-dispatch)
   ("/" "magit dispatch" magit-dispatch)
   ("[" "previous hunk" diff-hl-previous-hunk)
   ("]" "next hunk" diff-hl-next-hunk)
   ("b" "switch branch" magit-branch-checkout)
   ("B" "blame" magit-blame-addition)
-  ("c" "create" deus-git-create-map)
+  ("c" "create" geo-git-create-map)
   ("D" "delete file" magit-file-delete)
-  ("f" "find" deus-git-find-map)
+  ("f" "find" geo-git-find-map)
   ("F" "fetch" magit-fetch)
   ("g" "status" magit-status)
   ("G" "status here" magit-status-here)
   ("h" "file history" git-timemachine)
   ("H" "show hunk" diff-hl-show-hunk)
-  ("l" "list" deus-git-list-map)
+  ("l" "list" geo-git-list-map)
   ("d" "diff this file" magit-diff-buffer-file)
   ("L" "file log" magit-log-buffer-file)
   ("p" "push" magit-push)
@@ -627,7 +627,7 @@
   ("U" "unstage file" magit-file-unstage)
   ("z" "stash" magit-stash))
 
-(deus-define-menu deus-window-map
+(geo-define-menu geo-window-map
   ("=" "balance windows" balance-windows)
   ("d" "close window" delete-window)
   ("h" "window left" windmove-left)
@@ -639,39 +639,39 @@
   ("l" "window right" windmove-right)
   ("L" "swap with window right" windmove-swap-states-right)
   ("o" "close other windows" delete-other-windows)
-  ("p" "last window" deus-window-last-used)
-  ("q" "quit window" deus-window-quit)
+  ("p" "last window" geo-window-last-used)
+  ("q" "quit window" geo-window-quit)
   ("s" "split below" split-window-below)
   ("T" "tear off window" tear-off-window)
   ("u" "undo layout" winner-undo)
   ("U" "redo layout" winner-redo)
   ("v" "split right" split-window-right)
   ("w" "ace window" ace-window)
-  ("W" "previous window" deus-window-previous)
-  ("x" "close popups" deus-close-popups))
+  ("W" "previous window" geo-window-previous)
+  ("x" "close popups" geo-close-popups))
 
-(deus-define-menu deus-surround-map
-  ("a" "add pair" deus-embrace-add)
-  ("s" "add pair" deus-embrace-add)
-  ("d" "delete pair" deus-embrace-delete)
-  ("c" "change pair" deus-embrace-change)
+(geo-define-menu geo-surround-map
+  ("a" "add pair" geo-embrace-add)
+  ("s" "add pair" geo-embrace-add)
+  ("d" "delete pair" geo-embrace-delete)
+  ("c" "change pair" geo-embrace-change)
   ("?" "embrace menu" embrace-commander))
 
-(deus-define-menu deus-next-map
+(geo-define-menu geo-next-map
   ("d" "next error" flymake-goto-next-error)
   ("e" "next edit" goto-last-change-reverse)
   ("g" "next hunk" diff-hl-next-hunk)
   ("b" "next buffer" next-buffer)
-  ("f" "next function" deus-next-defun)
+  ("f" "next function" geo-next-defun)
   ("j" "next jump" better-jumper-jump-forward)
   ("t" "next TODO" hl-todo-next))
 
-(deus-define-menu deus-prev-map
+(geo-define-menu geo-prev-map
   ("d" "prev error" flymake-goto-prev-error)
   ("e" "prev edit" goto-last-change)
   ("g" "prev hunk" diff-hl-previous-hunk)
   ("b" "prev buffer" previous-buffer)
-  ("f" "prev function" deus-prev-defun)
+  ("f" "prev function" geo-prev-defun)
   ("j" "prev jump" better-jumper-jump-backward)
   ("t" "prev TODO" hl-todo-previous))
 
@@ -683,7 +683,7 @@
 ;; and `kmacro-end-or-call-macro` lets Meow automatically remap both in Normal
 ;; and Beacon multi-cursor states. Secondary macro tools live under `SPC r`.
 
-(deus-define-menu deus-macro-map
+(geo-define-menu geo-macro-map
   ("a" "name last macro" kmacro-name-last-macro)
   ("c" "set counter" kmacro-set-counter)
   ("e" "edit last macro" kmacro-edit-macro)
@@ -694,53 +694,53 @@
   ("n" "next macro in ring" kmacro-cycle-ring-next)
   ("p" "previous macro in ring" kmacro-cycle-ring-previous))
 
-(deus-define-keys meow-normal-state-keymap
-  '("V" "expand AST region" deus-expreg-expand)
-  '("C" "contract AST region" deus-expreg-contract)
+(geo-define-keys meow-normal-state-keymap
+  '("V" "expand AST region" geo-expreg-expand)
+  '("C" "contract AST region" geo-expreg-contract)
   '("N" "goto last change" goto-last-change)
   '("M" "record macro / counter" kmacro-start-macro-or-insert-counter)
   '("F" "end or call macro" kmacro-end-or-call-macro)
-  '("S" "surround" deus-surround-map)
-  '("M-j" "move down" deus-move-down)
-  '("M-k" "move up" deus-move-up)
-  '("TAB" "toggle fold" deus-fold-toggle)
-  '("<tab>" "toggle fold" deus-fold-toggle)
-  '("<backtab>" "toggle all folds" deus-fold-toggle-all)
-  '(">" "indent right" deus-indent-right)
-  '("<" "indent left" deus-indent-left)
-  '("}" "next" deus-next-map)
-  '("{" "prev" deus-prev-map))
+  '("S" "surround" geo-surround-map)
+  '("M-j" "move down" geo-move-down)
+  '("M-k" "move up" geo-move-up)
+  '("TAB" "toggle fold" geo-fold-toggle)
+  '("<tab>" "toggle fold" geo-fold-toggle)
+  '("<backtab>" "toggle all folds" geo-fold-toggle-all)
+  '(">" "indent right" geo-indent-right)
+  '("<" "indent left" geo-indent-left)
+  '("}" "next" geo-next-map)
+  '("{" "prev" geo-prev-map))
 
-(deus-define-keys help-map
-  '("." "documentation at point" deus-doc-at-point)
+(geo-define-keys help-map
+  '("." "documentation at point" geo-doc-at-point)
   '("?" "meow cheatsheet" meow-cheatsheet)
-  '("K" "keybindings guide" deus-open-keybindings)
+  '("K" "keybindings guide" geo-open-keybindings)
   '("C-f" "describe function" helpful-callable))
 
-(deus-define-menu deus-fold-map
-  ("a" "toggle fold" deus-fold-toggle)
-  ("c" "close fold" deus-fold-close)
-  ("M" "close all folds" deus-fold-close-all)
-  ("o" "open fold" deus-fold-open)
-  ("R" "open all folds" deus-fold-open-all)
-  ("z" "toggle fold" deus-fold-toggle))
+(geo-define-menu geo-fold-map
+  ("a" "toggle fold" geo-fold-toggle)
+  ("c" "close fold" geo-fold-close)
+  ("M" "close all folds" geo-fold-close-all)
+  ("o" "open fold" geo-fold-open)
+  ("R" "open all folds" geo-fold-open-all)
+  ("z" "toggle fold" geo-fold-toggle))
 
 ;;; Leader Layer 1 (mode-specific-map)
 
-(deus-define-keys
+(geo-define-keys
  mode-specific-map
  '("SPC" "project file" project-find-file)
- '("/" "search project" deus-search-project)
+ '("/" "search project" geo-search-project)
  '("," "switch buffer" consult-buffer)
  '("." "find file" find-file)
- '("*" "project symbol" deus-search-project-symbol)
+ '("*" "project symbol" geo-search-project-symbol)
  '("`" "last buffer" meow-last-buffer)
  '("'" "resume search" vertico-repeat)
  '(";" "eval expr" pp-eval-expression)
  '(":" "M-x" execute-extended-command)
  '("~" "side windows" window-toggle-side-windows)
  '("?" "meow cheatsheet" meow-cheatsheet)
- '("a" "code actions" deus-code-actions)
+ '("a" "code actions" geo-code-actions)
  '("j" "jump chars" avy-goto-char-timer)
  '("J" "jump line" avy-goto-line)
  '("k" "embark act" embark-act)
@@ -750,28 +750,28 @@
  '("u" "universal arg" meow-universal-argument)
  '("U" "undo tree" vundo))
 
-(deus-define-keys
+(geo-define-keys
  mode-specific-map
- '("TAB" "workspace" deus-workspace-map)
- '("A" "agent" deus-agent-map)
- '("b" "buffer" deus-buffer-map)
- '("e" "errors" deus-errors-map)
- '("f" "file" deus-file-map)
- '("i" "insert" deus-insert-map)
- '("l" "code" deus-code-map)
- '("n" "notes" deus-notes-map)
- '("o" "open" deus-open-map)
- '("p" "project" deus-project-map)
- '("q" "quit" deus-quit-map)
- '("r" "macros" deus-macro-map)
- '("s" "search" deus-search-map)
- '("t" "toggle" deus-toggle-map)
- '("v" "git" deus-git-map)
- '("w" "window" deus-window-map)
- '("z" "folds" deus-fold-map))
+ '("TAB" "workspace" geo-workspace-map)
+ '("A" "agent" geo-agent-map)
+ '("b" "buffer" geo-buffer-map)
+ '("e" "errors" geo-errors-map)
+ '("f" "file" geo-file-map)
+ '("i" "insert" geo-insert-map)
+ '("l" "code" geo-code-map)
+ '("n" "notes" geo-notes-map)
+ '("o" "open" geo-open-map)
+ '("p" "project" geo-project-map)
+ '("q" "quit" geo-quit-map)
+ '("r" "macros" geo-macro-map)
+ '("s" "search" geo-search-map)
+ '("t" "toggle" geo-toggle-map)
+ '("v" "git" geo-git-map)
+ '("w" "window" geo-window-map)
+ '("z" "folds" geo-fold-map))
 
 (keymap-global-set "C-." #'embark-act)
-(keymap-global-set "C-;" #'deus-iedit-dwim)
+(keymap-global-set "C-;" #'geo-iedit-dwim)
 (keymap-global-set "C-o" #'better-jumper-jump-backward)
 (keymap-global-set "M-o" #'better-jumper-jump-forward)
 (keymap-global-set "<remap> <describe-function>" #'helpful-callable)
@@ -787,11 +787,11 @@
 (keymap-global-set "M-<down>" #'windmove-down)
 
 
-(defvar deus-keypad-hints nil)
+(defvar geo-keypad-hints nil)
 
 ;; `meow-keypad' filters `meow-keypad-literal-prefix' (`SPC') from the top-level
 ;; leader popup even though literal prefix only applies after a first key is typed.
-(defun deus-keypad-show-leader-spc (km)
+(defun geo-keypad-show-leader-spc (km)
   "Restore top-level `SPC' (with its label) in `meow-keypad' popup KM."
   (when (and (keymapp km)
              (null meow--keypad-keys)
@@ -813,18 +813,18 @@
          leader))))
   km)
 
-(advice-add 'meow--keypad-get-keymap-for-describe :filter-return #'deus-keypad-show-leader-spc)
+(advice-add 'meow--keypad-get-keymap-for-describe :filter-return #'geo-keypad-show-leader-spc)
 
-(defun deus-keypad-lookup ()
+(defun geo-keypad-lookup ()
   "Return what Meow's keypad finds for its keys, trying the literal key last."
   (let ((def (meow--keypad-lookup-key (kbd (meow--keypad-format-keys nil)))))
     (if (and (not (keymapp def)) (not (commandp def t))
              (eq 'control (caar meow--keypad-keys)))
         (progn (setcar meow--keypad-keys (cons 'literal (cdar meow--keypad-keys)))
-               (deus-keypad-lookup))
+               (geo-keypad-lookup))
       def)))
 
-(defun deus-keypad-run (typed)
+(defun geo-keypad-run (typed)
   "Return the command Meow's keypad runs after SPC and TYPED, a list of keys."
   (let ((meow--keypad-keys nil) (meow--keypad-base-keymap nil)
         (meow--use-literal nil) (meow--use-meta nil) (meow--use-both nil))
@@ -857,12 +857,12 @@
                                               meow-keypad-leader-dispatch)))
                    (push (cons 'literal key) meow--keypad-keys)))
           (unless (or meow--use-literal meow--use-meta meow--use-both)
-            (let ((def (deus-keypad-lookup)))
+            (let ((def (geo-keypad-lookup)))
               (cond ((keymapp def))
                     ((commandp def t) (throw 'done (and (null typed) def)))
                     (t (throw 'done nil))))))))))
 
-(defun deus-keypad-key-options (event)
+(defun geo-keypad-key-options (event)
   "Return the ways to type EVENT after a keypad prefix, as lists of keys."
   (let ((mods (event-modifiers event))
         (base (single-key-description (event-basic-type event))))
@@ -872,7 +872,7 @@
           ((equal mods '(meta)) (list (list "m" base)))
           ((seq-set-equal-p mods '(control meta)) (list (list "g" base))))))
 
-(defun deus-keypad-candidates (keys)
+(defun geo-keypad-candidates (keys)
   "Return the keypad key lists that might type KEYS, shortest first."
   (let* ((events (append keys nil))
          (first (car events))
@@ -885,13 +885,13 @@
                   (?\C-h (list (cons (list "h") (cdr events))))
                   (_ (let ((mods (event-modifiers first)))
                        (when (or (equal mods '(meta)) (seq-set-equal-p mods '(control meta)))
-                         (list (cons (car (deus-keypad-key-options first))
+                         (list (cons (car (geo-keypad-key-options first))
                                      (cdr events)))))))))
     (sort (seq-mapcat
            (pcase-lambda (`(,head . ,rest))
              (let ((tails (list nil)))
                (dolist (event rest)
-                 (let ((options (deus-keypad-key-options event)))
+                 (let ((options (geo-keypad-key-options event)))
                    (setq tails (and options
                                     (seq-mapcat (lambda (tail)
                                                   (mapcar (lambda (o) (append tail o)) options))
@@ -900,10 +900,10 @@
            heads)
           (lambda (a b) (< (length a) (length b))))))
 
-(defun deus-keypad-description (keys)
+(defun geo-keypad-description (keys)
   "Return KEYS as typed with SPC in Meow, or nil if the keypad can't type them."
   (when (and (bound-and-true-p meow-global-mode) (> (length keys) 0))
-    (let ((deus-keypad-hints nil)
+    (let ((geo-keypad-hints nil)
           (keys (vconcat keys)))
       (with-current-buffer (if-let* (((minibufferp))
                                      (window (minibuffer-selected-window)))
@@ -912,32 +912,32 @@
         (when-let* ((target (key-binding keys))
                     ((commandp target t)))
           (seq-some (lambda (typed)
-                      (and (eq (deus-keypad-run typed) target)
+                      (and (eq (geo-keypad-run typed) target)
                            (string-join (cons "SPC" typed) " ")))
-                    (deus-keypad-candidates keys)))))))
+                    (geo-keypad-candidates keys)))))))
 
-(defun deus-keypad-key-description (describe keys &optional prefix)
+(defun geo-keypad-key-description (describe keys &optional prefix)
   "Call DESCRIBE on KEYS and PREFIX, using Meow keys inside hints."
-  (or (and deus-keypad-hints (null prefix)
-           (ignore-errors (deus-keypad-description keys)))
+  (or (and geo-keypad-hints (null prefix)
+           (ignore-errors (geo-keypad-description keys)))
       (funcall describe keys prefix)))
 
-(defun deus-with-keypad-hints (function &rest args)
+(defun geo-with-keypad-hints (function &rest args)
   "Call FUNCTION with ARGS, describing keys the Meow way."
-  (let ((deus-keypad-hints t))
+  (let ((geo-keypad-hints t))
     (apply function args)))
 
-(defun deus-helpful-global-keypad-hints (function command keymap &rest args)
+(defun geo-helpful-global-keypad-hints (function command keymap &rest args)
   "Call FUNCTION on COMMAND, KEYMAP and ARGS, using Meow keys for `global-map'."
-  (let ((deus-keypad-hints (eq keymap global-map)))
+  (let ((geo-keypad-hints (eq keymap global-map)))
     (apply function command keymap args)))
 
-(advice-add 'key-description :around #'deus-keypad-key-description)
-(advice-add 'execute-extended-command--describe-binding-msg :around #'deus-with-keypad-hints)
+(advice-add 'key-description :around #'geo-keypad-key-description)
+(advice-add 'execute-extended-command--describe-binding-msg :around #'geo-with-keypad-hints)
 (with-eval-after-load 'marginalia
-  (advice-add 'marginalia-annotate-binding :around #'deus-with-keypad-hints))
+  (advice-add 'marginalia-annotate-binding :around #'geo-with-keypad-hints))
 (with-eval-after-load 'helpful
-  (advice-add 'helpful--key-sequences :around #'deus-helpful-global-keypad-hints)
-  (advice-add 'helpful--format-commands :around #'deus-with-keypad-hints))
+  (advice-add 'helpful--key-sequences :around #'geo-helpful-global-keypad-hints)
+  (advice-add 'helpful--format-commands :around #'geo-with-keypad-hints))
 (with-eval-after-load 'embark
-  (advice-add 'embark-bindings :around #'deus-with-keypad-hints))
+  (advice-add 'embark-bindings :around #'geo-with-keypad-hints))

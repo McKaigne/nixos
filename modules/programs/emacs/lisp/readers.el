@@ -1,6 +1,6 @@
 ;;; readers.el -*- lexical-binding: t -*-
 
-(defun deus-pdf-setup ()
+(defun geo-pdf-setup ()
   "Configure clean dark rendering inside `pdf-view-mode'."
   (setq-local cursor-type nil)
   (pdf-view-midnight-minor-mode 1))
@@ -13,7 +13,7 @@
   (pdf-view-use-scaling t)
   (pdf-view-use-imagemagick nil)
   (pdf-annot-activate-created-annotations t)
-  :hook (pdf-view-mode . deus-pdf-setup)
+  :hook (pdf-view-mode . geo-pdf-setup)
   :config
   (pdf-tools-install-noverify)
   (keymap-set pdf-view-mode-map "C-s" #'isearch-forward))
@@ -22,21 +22,21 @@
   :after pdf-tools
   :demand t)
 
-(defun deus-nov-setup ()
-  "Render EPUB prose in `deus-font' (Lilex) at slightly larger reading scale."
-  (face-remap-add-relative 'variable-pitch :family deus-font :height 1.08))
+(defun geo-nov-setup ()
+  "Render EPUB prose in `geo-font' (Lilex) at slightly larger reading scale."
+  (face-remap-add-relative 'variable-pitch :family geo-font :height 1.08))
 
 (use-package nov
   :mode ("\\.epub\\'" . nov-mode)
   :custom
   (nov-text-width 80)
-  (nov-save-place-file (deus-state-file "nov-places"))
-  :hook (nov-mode . deus-nov-setup))
+  (nov-save-place-file (geo-state-file "nov-places"))
+  :hook (nov-mode . geo-nov-setup))
 
-(defun deus-csv-setup ()
+(defun geo-csv-setup ()
   "Align columns cleanly in CSV/TSV buffers under 2 MiB."
   (when (and (derived-mode-p 'csv-mode)
-             (not (derived-mode-p 'deus-sheet-mode)))
+             (not (derived-mode-p 'geo-sheet-mode)))
     (setq-local truncate-lines t)
     (csv-guess-set-separator)
     (when (< (buffer-size) (* 2 1024 1024))
@@ -46,124 +46,124 @@
   :mode ("\\.[CcTt][Ss][Vv]\\'" . csv-mode)
   :custom
   (csv-align-padding 2)
-  :hook (csv-mode . deus-csv-setup))
+  :hook (csv-mode . geo-csv-setup))
 
-(defvar-local deus-sheet-file nil
-  "Path to the spreadsheet file backing this `deus-sheet-mode' buffer.")
-(defvar-local deus-sheet-names nil
-  "List of sheet names in `deus-sheet-file'.")
-(defvar-local deus-sheet-current nil
-  "Currently displayed sheet name in this `deus-sheet-mode' buffer.")
-(defvar-local deus-sheet-header-overlay nil
-  "Header row highlight overlay in this `deus-sheet-mode' buffer.")
+(defvar-local geo-sheet-file nil
+  "Path to the spreadsheet file backing this `geo-sheet-mode' buffer.")
+(defvar-local geo-sheet-names nil
+  "List of sheet names in `geo-sheet-file'.")
+(defvar-local geo-sheet-current nil
+  "Currently displayed sheet name in this `geo-sheet-mode' buffer.")
+(defvar-local geo-sheet-header-overlay nil
+  "Header row highlight overlay in this `geo-sheet-mode' buffer.")
 
-(defun deus-sheet--list-sheets (file)
-  "Return the list of sheet names in FILE via `deus-sheet'."
+(defun geo-sheet--list-sheets (file)
+  "Return the list of sheet names in FILE via `geo-sheet'."
   (with-temp-buffer
-    (let ((status (call-process "deus-sheet" nil (list (current-buffer) nil) nil
+    (let ((status (call-process "geo-sheet" nil (list (current-buffer) nil) nil
                                 "--list" (expand-file-name file))))
       (when (zerop status)
         (split-string (buffer-string) "\n" t)))))
 
-(defun deus-sheet--render (&optional sheet)
-  "Render SHEET (or the current/first sheet) from `deus-sheet-file'."
-  (unless (and deus-sheet-file (file-readable-p deus-sheet-file))
+(defun geo-sheet--render (&optional sheet)
+  "Render SHEET (or the current/first sheet) from `geo-sheet-file'."
+  (unless (and geo-sheet-file (file-readable-p geo-sheet-file))
     (user-error "Spreadsheet file is missing or unreadable"))
-  (unless deus-sheet-names
-    (setq deus-sheet-names (deus-sheet--list-sheets deus-sheet-file)))
-  (let* ((target (or sheet deus-sheet-current (car deus-sheet-names)))
+  (unless geo-sheet-names
+    (setq geo-sheet-names (geo-sheet--list-sheets geo-sheet-file)))
+  (let* ((target (or sheet geo-sheet-current (car geo-sheet-names)))
          (inhibit-read-only t)
-         (errfile (make-temp-file "deus-sheet-err"))
+         (errfile (make-temp-file "geo-sheet-err"))
          status)
     (unless target
       (delete-file errfile)
-      (user-error "No sheets found in %s" (file-name-nondirectory deus-sheet-file)))
+      (user-error "No sheets found in %s" (file-name-nondirectory geo-sheet-file)))
     (unwind-protect
         (progn
           (when (bound-and-true-p csv-align-mode)
             (csv-align-mode -1))
           (erase-buffer)
           (set-buffer-multibyte t)
-          (setq status (call-process "deus-sheet" nil (list t errfile) nil
-                                     "--sheet" target (expand-file-name deus-sheet-file)))
+          (setq status (call-process "geo-sheet" nil (list t errfile) nil
+                                     "--sheet" target (expand-file-name geo-sheet-file)))
           (unless (zerop status)
             (let ((err (with-temp-buffer
                          (insert-file-contents errfile)
                          (string-trim (buffer-string)))))
-              (error "%s" (if (string-empty-p err) "deus-sheet failed" err)))))
+              (error "%s" (if (string-empty-p err) "geo-sheet failed" err)))))
       (ignore-errors (delete-file errfile)))
-    (setq deus-sheet-current target)
+    (setq geo-sheet-current target)
     (setq-local csv-separators '(",")
                 truncate-lines t)
     (when (< (buffer-size) (* 2 1024 1024))
       (csv-align-mode 1))
-    (when (overlayp deus-sheet-header-overlay)
-      (delete-overlay deus-sheet-header-overlay))
+    (when (overlayp geo-sheet-header-overlay)
+      (delete-overlay geo-sheet-header-overlay))
     (unless (= (point-min) (point-max))
       (let ((ov (make-overlay (point-min) (save-excursion (goto-char (point-min)) (line-end-position)))))
-        (overlay-put ov 'face 'deus-strong)
-        (setq deus-sheet-header-overlay ov)))
+        (overlay-put ov 'face 'geo-strong)
+        (setq geo-sheet-header-overlay ov)))
     (goto-char (point-min))
     (set-buffer-modified-p nil)
     (force-mode-line-update)))
 
-(defun deus-sheet-select-sheet (sheet)
+(defun geo-sheet-select-sheet (sheet)
   "Switch the displayed spreadsheet to SHEET."
   (interactive
-   (let ((sheets (or deus-sheet-names
-                     (and deus-sheet-file (deus-sheet--list-sheets deus-sheet-file)))))
+   (let ((sheets (or geo-sheet-names
+                     (and geo-sheet-file (geo-sheet--list-sheets geo-sheet-file)))))
      (unless sheets
        (user-error "No sheets available"))
      (list (completing-read "Sheet: " sheets nil t))))
-  (deus-sheet--render sheet))
+  (geo-sheet--render sheet))
 
-(defun deus-sheet-next-sheet (&optional step)
+(defun geo-sheet-next-sheet (&optional step)
   "Switch to the next sheet (or STEP sheets forward) in this workbook."
   (interactive "p")
-  (when (> (length deus-sheet-names) 1)
-    (let* ((idx (or (cl-position deus-sheet-current deus-sheet-names :test #'equal) 0))
-           (next (mod (+ idx (or step 1)) (length deus-sheet-names))))
-      (deus-sheet--render (nth next deus-sheet-names)))))
+  (when (> (length geo-sheet-names) 1)
+    (let* ((idx (or (cl-position geo-sheet-current geo-sheet-names :test #'equal) 0))
+           (next (mod (+ idx (or step 1)) (length geo-sheet-names))))
+      (geo-sheet--render (nth next geo-sheet-names)))))
 
-(defun deus-sheet-prev-sheet (&optional step)
+(defun geo-sheet-prev-sheet (&optional step)
   "Switch to the previous sheet (or STEP sheets backward) in this workbook."
   (interactive "p")
-  (deus-sheet-next-sheet (- (or step 1))))
+  (geo-sheet-next-sheet (- (or step 1))))
 
-(defun deus-sheet-refresh (&rest _)
+(defun geo-sheet-refresh (&rest _)
   "Reload sheet names and re-render the current sheet from disk."
   (interactive)
-  (when deus-sheet-file
-    (setq deus-sheet-names (deus-sheet--list-sheets deus-sheet-file))
-    (deus-sheet--render deus-sheet-current)))
+  (when geo-sheet-file
+    (setq geo-sheet-names (geo-sheet--list-sheets geo-sheet-file))
+    (geo-sheet--render geo-sheet-current)))
 
-(defvar deus-sheet-mode-map
+(defvar geo-sheet-mode-map
   (let ((map (make-sparse-keymap)))
-    (keymap-set map "s" #'deus-sheet-select-sheet)
-    (keymap-set map "]" #'deus-sheet-next-sheet)
-    (keymap-set map "[" #'deus-sheet-prev-sheet)
-    (keymap-set map "g" #'deus-sheet-refresh)
+    (keymap-set map "s" #'geo-sheet-select-sheet)
+    (keymap-set map "]" #'geo-sheet-next-sheet)
+    (keymap-set map "[" #'geo-sheet-prev-sheet)
+    (keymap-set map "g" #'geo-sheet-refresh)
     (keymap-set map "q" #'quit-window)
     map)
-  "Keymap for `deus-sheet-mode'.")
+  "Keymap for `geo-sheet-mode'.")
 
-(define-derived-mode deus-sheet-mode csv-mode "Sheet"
+(define-derived-mode geo-sheet-mode csv-mode "Sheet"
   "Read-only aligned table viewer for `.xlsx', `.xlsm', `.xls', and `.ods' files."
   :interactive nil
-  (let ((file (or deus-sheet-file buffer-file-name)))
+  (let ((file (or geo-sheet-file buffer-file-name)))
     (when file
-      (setq deus-sheet-file file
+      (setq geo-sheet-file file
             buffer-file-name nil))
     (auto-save-mode -1)
-    (setq-local revert-buffer-function #'deus-sheet-refresh)
-    (when deus-sheet-file
-      (deus-sheet--render))
+    (setq-local revert-buffer-function #'geo-sheet-refresh)
+    (when geo-sheet-file
+      (geo-sheet--render))
     (read-only-mode 1)
     (set-buffer-modified-p nil)))
 
-(add-to-list 'auto-mode-alist '("\\.\\(?:xlsx\\|xlsm\\|xls\\|ods\\)\\'" . deus-sheet-mode))
+(add-to-list 'auto-mode-alist '("\\.\\(?:xlsx\\|xlsm\\|xls\\|ods\\)\\'" . geo-sheet-mode))
 
-(defun deus-sqlite-view-file ()
+(defun geo-sqlite-view-file ()
   "Open a SQLite 3 database file directly in `sqlite-mode'."
   (require 'sqlite-mode)
   (if (and buffer-file-name (sqlite-available-p) (not (file-remote-p buffer-file-name)))
@@ -188,7 +188,7 @@
         (goto-char (point-min)))
     (normal-mode)))
 
-(add-to-list 'magic-mode-alist '("\\`SQLite format 3\000" . deus-sqlite-view-file))
+(add-to-list 'magic-mode-alist '("\\`SQLite format 3\000" . geo-sqlite-view-file))
 
 (use-package sqlite-mode-extras
   :after sqlite-mode

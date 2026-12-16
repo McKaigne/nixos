@@ -78,8 +78,6 @@ dereferences
 dereferencing
 destructure
 destructuring
-deus
-DeusEmachina
 dev
 DevDocs
 devShell
@@ -133,6 +131,9 @@ fullscreen
 func
 fzf
 gamescope
+geo
+geoline
+GeoMacs
 getter
 getters
 ghostel

@@ -75,7 +75,7 @@ in {
 
           # Drop Lilex's undersized U+25CB ('○', 0.525 em, zero GSUB refs) so
           # terminals fall back uniformly to Noto Sans Math for all five
-          # deus-line geometric mode symbols (`○ △ ◇ ⬠ ⬡`).
+          # geoline geometric mode symbols (`○ △ ◇ ⬠ ⬡`).
           if "cmap" in font:
               for table in font["cmap"].tables:
                   table.cmap.pop(0x25CB, None)

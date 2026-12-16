@@ -1,8 +1,8 @@
 ;;; init.el -*- lexical-binding: t -*-
 
-(defvar deus-config-directory
+(defvar geo-config-directory
   (file-name-directory (or load-file-name user-init-file)))
-(load (expand-file-name "paths.el" deus-config-directory) nil t)
+(load (expand-file-name "paths.el" geo-config-directory) nil t)
 
-(dolist (file '(core ui deus-line editing completion dev notes writing tools readers keys))
-  (load (expand-file-name (format "lisp/%s.el" file) deus-config-directory) nil t))
+(dolist (file '(core ui geoline editing completion dev notes writing tools readers keys))
+  (load (expand-file-name (format "lisp/%s.el" file) geo-config-directory) nil t))

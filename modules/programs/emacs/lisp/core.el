@@ -4,17 +4,17 @@
 (require 'subr-x)
 (require 'use-package)
 
-(defvar deus-state-directory
+(defvar geo-state-directory
   (expand-file-name "emacs/" (or (getenv "XDG_STATE_HOME")
                                  (expand-file-name "~/.local/state/"))))
-(make-directory deus-state-directory t)
+(make-directory geo-state-directory t)
 
-(defun deus-state-file (name)
+(defun geo-state-file (name)
   "Return the path of NAME inside the state directory."
-  (expand-file-name name deus-state-directory))
+  (expand-file-name name geo-state-directory))
 
-(add-to-list 'exec-path deus-tools-directory t)
-(setenv "PATH" (concat (getenv "PATH") path-separator deus-tools-directory))
+(add-to-list 'exec-path geo-tools-directory t)
+(setenv "PATH" (concat (getenv "PATH") path-separator geo-tools-directory))
 (setenv "EMACS_DAEMON_CHILD" "1")
 
 (defvar gnutls-verify-error)
@@ -22,22 +22,22 @@
 
 (setq gnutls-verify-error t
       auth-sources '("~/.authinfo.gpg")
-      custom-file (deus-state-file "custom.el")
-      url-history-file (deus-state-file "url-history")
-      url-configuration-directory (deus-state-file "url/")
-      tramp-persistency-file-name (deus-state-file "tramp")
-      recentf-save-file (deus-state-file "recentf")
-      savehist-file (deus-state-file "history")
-      save-place-file (deus-state-file "places")
-      bookmark-default-file (deus-state-file "bookmarks")
-      project-list-file (deus-state-file "projects")
-      transient-history-file (deus-state-file "transient/history.el")
-      transient-levels-file (deus-state-file "transient/levels.el")
-      transient-values-file (deus-state-file "transient/values.el")
-      desktop-dirname (deus-state-file "desktop/")
-      desktop-path (list (deus-state-file "desktop/"))
-      auto-save-list-file-prefix (deus-state-file "auto-save/sessions-")
-      backup-directory-alist `(("." . ,(deus-state-file "backup/")))
+      custom-file (geo-state-file "custom.el")
+      url-history-file (geo-state-file "url-history")
+      url-configuration-directory (geo-state-file "url/")
+      tramp-persistency-file-name (geo-state-file "tramp")
+      recentf-save-file (geo-state-file "recentf")
+      savehist-file (geo-state-file "history")
+      save-place-file (geo-state-file "places")
+      bookmark-default-file (geo-state-file "bookmarks")
+      project-list-file (geo-state-file "projects")
+      transient-history-file (geo-state-file "transient/history.el")
+      transient-levels-file (geo-state-file "transient/levels.el")
+      transient-values-file (geo-state-file "transient/values.el")
+      desktop-dirname (geo-state-file "desktop/")
+      desktop-path (list (geo-state-file "desktop/"))
+      auto-save-list-file-prefix (geo-state-file "auto-save/sessions-")
+      backup-directory-alist `(("." . ,(geo-state-file "backup/")))
       create-lockfiles nil
       read-process-output-max (* 1024 1024)
       use-short-answers t
@@ -51,11 +51,11 @@
       tab-bar-show nil
       tab-bar-new-tab-choice "*scratch*"
       sentence-end-double-space nil)
-(make-directory (deus-state-file "desktop/") t)
-(make-directory (deus-state-file "tabspaces/") t)
+(make-directory (geo-state-file "desktop/") t)
+(make-directory (geo-state-file "tabspaces/") t)
 ;; Keep backup and auto-save directories owner-only regardless of umask.
 (dolist (dir '("auto-save/" "backup/"))
-  (let ((path (deus-state-file dir)))
+  (let ((path (geo-state-file dir)))
     (make-directory path t)
     (set-file-modes path #o700)))
 (load custom-file t t)
@@ -67,11 +67,11 @@
 (setq select-enable-clipboard t
       select-enable-primary t)
 
-(defvar deus-clipboard-last nil)
+(defvar geo-clipboard-last nil)
 
-(defun deus-copy-to-clipboard (text)
+(defun geo-copy-to-clipboard (text)
   "Send TEXT to the Wayland clipboard without blocking Emacs."
-  (setq deus-clipboard-last text)
+  (setq geo-clipboard-last text)
   (let ((process-environment (append (frame-parameter nil 'environment)
                                      process-environment)))
     (if (and (getenv "WAYLAND_DISPLAY") (executable-find "wl-copy"))
@@ -89,7 +89,7 @@
            (frame-terminal))
         (gui-select-text text)))))
 
-(defun deus-paste-from-clipboard ()
+(defun geo-paste-from-clipboard ()
   "Return the Wayland clipboard's text when another program set it."
   (let* ((process-environment (append (frame-parameter nil 'environment)
                                       process-environment))
@@ -98,18 +98,18 @@
                      (when (zerop (call-process "wl-paste" nil t nil "--no-newline" "--type" "text"))
                        (buffer-string)))
                  (gui-selection-value))))
-    (unless (or (null text) (string-empty-p text) (equal text deus-clipboard-last))
-      (setq deus-clipboard-last text))))
+    (unless (or (null text) (string-empty-p text) (equal text geo-clipboard-last))
+      (setq geo-clipboard-last text))))
 
-(setq interprogram-cut-function #'deus-copy-to-clipboard
-      interprogram-paste-function #'deus-paste-from-clipboard)
+(setq interprogram-cut-function #'geo-copy-to-clipboard
+      interprogram-paste-function #'geo-paste-from-clipboard)
 
-(defun deus-gc-on-blur ()
+(defun geo-gc-on-blur ()
   "Collect garbage once no Emacs frame has focus."
   (unless (seq-some #'frame-focus-state (frame-list))
     (garbage-collect)))
 
-(add-function :after after-focus-change-function #'deus-gc-on-blur)
+(add-function :after after-focus-change-function #'geo-gc-on-blur)
 
 (add-hook 'emacs-startup-hook
           (lambda ()
@@ -137,8 +137,8 @@
   (tabspaces-project-switch-opens-workspace t)
   (tabspaces-session t)
   (tabspaces-session-auto-restore t)
-  (tabspaces-session-file (deus-state-file "tabspaces/tabsession.el"))
-  (tabspaces-session-project-session-store (deus-state-file "tabspaces/"))
+  (tabspaces-session-file (geo-state-file "tabspaces/tabsession.el"))
+  (tabspaces-session-project-session-store (geo-state-file "tabspaces/"))
   (tabspaces-session-auto-save-delay 120)
   (tabspaces-keymap-prefix nil)
   :config
