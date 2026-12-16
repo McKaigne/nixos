@@ -4,6 +4,9 @@ Based on [[https://github.com/Ly-sec/nixos][Ly-sec/nixos]]: a dendritic flake-pa
 config built around [[file:modules/desktops/umbriel][Umbriel]] and
 [[file:modules/programs/noctalia][Noctalia]].
 
+#+caption: Live Emacs (Meow modal editing, Eglot/Flymake diagnostics, custom ~deus-line~) solving ~rustlings~ alongside Foot.
+[[file:assets/screenshots/emacs-demo.gif]]
+
 | Host   | User     | Hardware                        |
 |--------+----------+---------------------------------|
 | [[file:modules/hosts/hyde][hyde]]   | =jekyll= | AMD desktop, DP-1 1920x1080@240 |
@@ -25,9 +28,6 @@ config built around [[file:modules/desktops/umbriel][Umbriel]] and
 
 #+caption: Tiled Emacs (~deus-line.el~), Foot (~microfetch~ + Starship Jetpack), Foot (~btop~), and Noctalia bar over frosted Modus Vivendi Tinted glass.
 [[file:assets/screenshots/03-desktop.jpg]]
-
-#+caption: Live Emacs (Meow modal editing, Eglot/Flymake diagnostics, custom ~deus-line~) solving ~rustlings~ alongside Foot.
-[[file:assets/screenshots/emacs-demo.gif]]
 
 #+caption: Emacs Org-mode learning index + Dirvish sidebar alongside Foot (~nix flake metadata~ and ~ls -la~ with Starship Jetpack prompt).
 [[file:assets/screenshots/05-emacs-org.jpg]]
