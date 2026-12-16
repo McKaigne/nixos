@@ -1,13 +1,16 @@
 {
   flake.modules.nixos.openrgb = {pkgs, ...}: let
+    # Run OpenRGB directly with --noautoconnect instead of hosting a resident
+    # root SDK server on 127.0.0.1:6742.
     setSpectrumScript = pkgs.writeShellScript "openrgb-colorspectrum" ''
       set -euo pipefail
       openrgb="${pkgs.openrgb}/bin/openrgb"
+      cfg_dir="''${RUNTIME_DIRECTORY:-/tmp/openrgb-colorspectrum}"
 
       sleep 1
       devices_out=""
-      for _ in $(seq 1 30); do
-        if devices_out="$("$openrgb" --client 127.0.0.1:6742 -ld 2>/dev/null)" && [ -n "$devices_out" ]; then
+      for _ in $(seq 1 10); do
+        if devices_out="$("$openrgb" --noautoconnect --config "$cfg_dir" -ld 2>/dev/null)" && [ -n "$devices_out" ]; then
           break
         fi
         sleep 1
@@ -22,10 +25,10 @@
       apply_dev() {
         [ -n "$cur_id" ] && [ -n "$cur_mode" ] || return 0
         if [ "$has_dled" -eq 1 ]; then
-          "$openrgb" --client 127.0.0.1:6742 -d "$cur_id" \
+          "$openrgb" --noautoconnect --config "$cfg_dir" -d "$cur_id" \
             -z 0 -sz 60 -z 1 -sz 60 -m "$cur_mode" || true
         else
-          "$openrgb" --client 127.0.0.1:6742 -d "$cur_id" \
+          "$openrgb" --noautoconnect --config "$cfg_dir" -d "$cur_id" \
             -m "$cur_mode" || true
         fi
       }
@@ -61,23 +64,27 @@
     resumeScript = pkgs.writeShellScript "openrgb-resume" ''
       set -euo pipefail
       sleep 2
-      ${pkgs.systemd}/bin/systemctl restart openrgb.service
-      ${pkgs.systemd}/bin/systemctl start openrgb-colorspectrum.service
+      ${pkgs.systemd}/bin/systemctl restart openrgb-colorspectrum.service
     '';
   in {
-    services.hardware.openrgb = {
-      enable = true;
-      package = pkgs.openrgb;
-      motherboard = "amd";
-    };
+    # Replace services.hardware.openrgb's hardware plumbing without enabling its
+    # unauthenticated root --server daemon; udev rules preserve uaccess on /dev/i2c-*.
+    boot.kernelModules = ["i2c-dev" "i2c-piix4"];
+    environment.systemPackages = [pkgs.openrgb];
+    services.udev.packages = [pkgs.openrgb];
 
     systemd.services.openrgb-colorspectrum = {
       description = "Set all OpenRGB devices to Color Cycle / Spectrum";
-      after = ["openrgb.service"];
-      requires = ["openrgb.service"];
+      after = ["systemd-modules-load.service"];
       wantedBy = ["multi-user.target"];
       serviceConfig = {
         Type = "oneshot";
+        RuntimeDirectory = "openrgb-colorspectrum";
+        Environment = ["HOME=/run/openrgb-colorspectrum"];
+        PrivateNetwork = true;
+        ProtectHome = true;
+        ProtectSystem = "strict";
+        NoNewPrivileges = true;
         ExecStart = setSpectrumScript;
       };
     };
@@ -88,6 +95,10 @@
       wantedBy = ["post-resume.target"];
       serviceConfig = {
         Type = "oneshot";
+        PrivateNetwork = true;
+        ProtectHome = true;
+        ProtectSystem = "strict";
+        NoNewPrivileges = true;
         ExecStart = resumeScript;
       };
     };

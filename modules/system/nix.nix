@@ -15,7 +15,7 @@
         "nix-command"
         "flakes"
       ];
-      warn-dirty = false;
+      warn-dirty = true;
       auto-optimise-store = true;
       max-jobs = "auto";
       cores = 0;
@@ -34,9 +34,6 @@
     };
 
     nixpkgs.config.allowUnfree = true;
-    nixpkgs.config.permittedInsecurePackages = [
-      "pnpm-10.29.2"
-    ];
 
     programs.nh = {
       enable = true;

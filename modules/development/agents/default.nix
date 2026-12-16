@@ -49,11 +49,8 @@
       theme = "dark-daltonized";
       autoMode.allow = [
         "$defaults"
-        "Bash(cmake:*)"
         "Bash(ctest:*)"
         "Bash(clang-format:*)"
-        "Bash(nix flake check:*)"
-        "Bash(nr:*)"
       ];
     });
     settingsPath = "${config.home.homeDirectory}/.claude/settings.json";
@@ -87,7 +84,7 @@
 
         if [ -f "$settings" ] && ${pkgs.jq}/bin/jq -e . "$settings" >/dev/null 2>&1; then
           ${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$settings" ${claudeSettings} > "$temporary"
-          ${pkgs.coreutils}/bin/chmod --reference="$settings" "$temporary"
+          ${pkgs.coreutils}/bin/chmod 600 "$temporary"
         else
           ${pkgs.jq}/bin/jq . ${claudeSettings} > "$temporary"
           ${pkgs.coreutils}/bin/chmod 600 "$temporary"

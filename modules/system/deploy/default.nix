@@ -6,11 +6,17 @@
   }: let
     keys = import ./_keys.nix;
     tailscaleCidr = "100.64.0.0/10,fd7a:115c:a1e0::/48";
+    # Authorize only peer deploy keys (never a host's own key, which would allow
+    # local root escalation via ssh root@<self>) and pin each key to its peer's
+    # exact tailnet IPs. Keep from= first to satisfy the root-key assertion.
+    peerDeployKeys = lib.removeAttrs keys.deployKeys [config.workstation.hostname];
     deployKeyLines =
       lib.mapAttrsToList (
-        _name: key: ''from="${tailscaleCidr}" ${key}''
+        name: key: let
+          fromIps = lib.concatStringsSep "," (keys.tailscaleIps.${name} or [tailscaleCidr]);
+        in ''from="${fromIps}",no-port-forwarding,no-agent-forwarding,no-X11-forwarding ${key}''
       )
-      keys.deployKeys;
+      peerDeployKeys;
   in {
     assertions = [
       {
@@ -41,6 +47,9 @@
       enable = true;
       openFirewall = true;
       useRoutingFeatures = "none";
+      # Keep nixos-fw authoritative on tailscale0 instead of letting ts-input
+      # accept all inbound tailnet traffic ahead of the NixOS firewall.
+      extraSetFlags = ["--netfilter-mode=nodivert"];
     };
 
     services.openssh = {
@@ -51,6 +60,8 @@
         KbdInteractiveAuthentication = false;
         PermitRootLogin = "prohibit-password";
         AllowUsers = ["root"];
+        AllowTcpForwarding = false;
+        AllowAgentForwarding = false;
         X11Forwarding = false;
       };
     };

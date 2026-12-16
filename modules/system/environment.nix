@@ -9,8 +9,9 @@
 
     hardware.keyboard.qmk.enable = true;
 
+    # Rely on active-seat uaccess ACLs rather than exposing raw HID to all users.
     services.udev.extraRules = ''
-      KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="369b", MODE="0660", GROUP="users", TAG+="uaccess"
+      KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="369b", MODE="0660", GROUP="root", TAG+="uaccess"
     '';
 
     # No EDITOR here: the user session's is Emacs (users/workstation); root

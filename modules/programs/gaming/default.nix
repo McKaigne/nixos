@@ -17,7 +17,8 @@ in {
       enable = true;
       extest.enable = true; # Steam Input translation on Wayland
       protontricks.enable = true;
-      localNetworkGameTransfers.openFirewall = true;
+      # Avoid opening Steam LAN game-transfer ports on untrusted local networks.
+      localNetworkGameTransfers.openFirewall = false;
       # Declaratively managed Proton runners: `nix flake update` updates them
       # and weekly `nh clean --keep-since 14d` prunes old versions automatically.
       extraCompatPackages = with pkgs; [
@@ -58,9 +59,9 @@ in {
       "tcp_bbr"
     ];
 
-    # Allow unprivileged Proton/Wine/umu processes to open /dev/ntsync.
+    # Allow active-seat users (via uaccess ACL) to open /dev/ntsync without world-writable 0666.
     services.udev.extraRules = ''
-      KERNEL=="ntsync", MODE="0666"
+      KERNEL=="ntsync", MODE="0660", TAG+="uaccess"
     '';
 
     # sched_ext user-space scheduler (`services.scx` was removed in this nixpkgs).

@@ -54,10 +54,21 @@ in {
       "vm.dirty_background_ratio" = 5;
     };
 
-    networking.networkmanager.wifi.powersave = true;
+    networking.networkmanager.wifi = {
+      powersave = true;
+      # Stable hashed MAC per connection rather than leaking the hardware BSSID/MAC.
+      macAddress = "stable";
+    };
 
     services.thermald.enable = true;
     services.upower.enable = true;
+
+    # Suspend on lid-close when on battery, but only lock on AC so overnight
+    # agents, nrc deploys, and Syncthing keep running with the lid shut.
+    services.logind.settings.Login = {
+      HandleLidSwitch = "suspend";
+      HandleLidSwitchExternalPower = "lock";
+    };
 
     hardware.graphics = {
       enable = true;

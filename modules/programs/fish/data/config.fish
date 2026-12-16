@@ -27,12 +27,13 @@ if status is-interactive
         set -g fish_handle_reflow 0
     end
 
+    # Append user-writable bins after Nix system paths so they cannot shadow system tools.
     if test -d "$HOME/.bun"
         set -gx BUN_INSTALL "$HOME/.bun"
-        fish_add_path $BUN_INSTALL/bin
+        fish_add_path -a $BUN_INSTALL/bin
     end
 
     if test -d "$HOME/.opencode/bin"
-        fish_add_path "$HOME/.opencode/bin"
+        fish_add_path -a "$HOME/.opencode/bin"
     end
 end

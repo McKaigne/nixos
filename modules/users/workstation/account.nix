@@ -3,18 +3,17 @@
     user = config.workstation.username;
     avatar = ../../../assets/avatar.jpg;
   in {
-    users.groups.i2c = {};
-
     users.users.${user} = {
       isNormalUser = true;
       description = user;
+      # ddcutil uses active-seat uaccess ACLs from hardware.i2c / openrgb udev
+      # rules rather than persistent i2c group membership.
       extraGroups = [
         "networkmanager"
         "wheel"
         "video"
         "audio"
         "render"
-        "i2c"
         "bluetooth"
       ];
     };

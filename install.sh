@@ -7,13 +7,16 @@
 #
 # Either way it picks a host (hyde, castor, or a new one it scaffolds),
 # regenerates that host's hardware.nix for this machine, and sets the user's
-# password. Run as root, straight from GitHub:
+# password. Inspect before running as root (pass --luks for LUKS2 root encryption):
 #
-#   sudo bash <(curl -fsSL https://raw.githubusercontent.com/McKaigne/nixos/main/install.sh)
+#   curl -fsSLO https://raw.githubusercontent.com/McKaigne/nixos/main/install.sh
+#   less install.sh
+#   sudo bash install.sh [--luks]
 set -euo pipefail
 
 repo=https://github.com/McKaigne/nixos
-work=/tmp/nixos-install-config
+work=""
+use_luks=false
 export NIX_CONFIG="experimental-features = nix-command flakes"
 
 say() { printf '\n\033[1;34m==>\033[0m %s\n' "$*"; }
@@ -21,12 +24,34 @@ die() {
   printf '\033[1;31merror:\033[0m %s\n' "$*" >&2
   exit 1
 }
+cleanup() {
+  [[ -n "$work" && -d "$work" ]] && rm -rf "$work"
+}
+trap cleanup EXIT
+
+for arg in "$@"; do
+  case "$arg" in
+    --luks) use_luks=true ;;
+    -h|--help)
+      echo "Usage: sudo bash $0 [--luks]"
+      exit 0
+      ;;
+    *) die "unknown argument: $arg" ;;
+  esac
+done
+
 ask() {
   local reply
   read -rp "$1${2:+ [$2]}: " reply </dev/tty
   printf '%s' "${reply:-${2:-}}"
 }
 confirm() { [[ "$(ask "$1 (y/N)")" == [yY]* ]]; }
+validate_nix_str() {
+  local label=$1 val=$2
+  [[ -n "$val" ]] || die "$label cannot be empty"
+  [[ "$val" != *\"* && "$val" != *\\* && "$val" != *'${'* && "$val" != *$'\n'* && "$val" != *$'\r'* ]] ||
+    die "$label contains unsupported characters (\", \\, \${, or newline)"
+}
 
 [[ $EUID -eq 0 ]] || die "run as root (sudo)"
 [[ -e /etc/NIXOS ]] || die "this is not NixOS"
@@ -44,13 +69,17 @@ else
   say "Running on an installed system: replacing /etc/nixos"
 fi
 
+if $use_luks && [[ $mode != iso ]]; then
+  die "--luks applies only to live ISO disk partitioning"
+fi
+
 if ! command -v git >/dev/null; then
   say "Fetching git"
   PATH="$(nix build --no-link --print-out-paths nixpkgs#git)/bin:$PATH"
 fi
 
+work="$(mktemp -d /tmp/nixos-install-config.XXXXXX)"
 say "Cloning $repo"
-rm -rf "$work"
 git clone -q "$repo" "$work"
 cd "$work"
 
@@ -65,8 +94,11 @@ if ! grep -qx "$host" <<<"$hosts"; then
   user=$(ask "Username")
   [[ "$user" =~ ^[a-z_][a-z0-9_-]*$ ]] || die "invalid username"
   width=$(ask "Screen width in logical pixels (blank if unknown)" "")
+  [[ -z "$width" || "$width" =~ ^[0-9]+$ ]] || die "screen width must be a non-negative integer"
   gitName=$(ask "Git name" "McKaigne")
+  validate_nix_str "Git name" "$gitName"
   gitEmail=$(ask "Git email" "abellorchristian2007@gmail.com")
+  validate_nix_str "Git email" "$gitEmail"
   state=$(nixos-version | cut -d. -f1,2)
   mkdir -p "modules/hosts/$host/displays"
   cat >"modules/hosts/$host/default.nix" <<EOF
@@ -109,6 +141,7 @@ EOF
 fi
 
 # --- Disk (live ISO only)
+luks_uuid=""
 if [[ $mode == iso ]]; then
   if mountpoint -q /mnt && confirm "Use the filesystems already mounted on /mnt?"; then
     mountpoint -q /mnt/boot || die "/mnt/boot isn't mounted; mount the EFI partition there"
@@ -116,11 +149,17 @@ if [[ $mode == iso ]]; then
     lsblk -dpno NAME,SIZE,MODEL,TYPE | awk '$NF == "disk"' | grep -v '/dev/loop'
     disk=$(ask "Disk to ERASE and install on (e.g. /dev/nvme0n1)")
     [[ -b "$disk" ]] || die "$disk is not a block device"
+    if ! $use_luks && confirm "Encrypt root partition with LUKS2?"; then
+      use_luks=true
+    fi
     [[ "$(ask "Everything on $disk will be lost. Type the disk again to confirm")" == "$disk" ]] ||
       die "not confirmed; nothing was touched"
 
-    say "Partitioning $disk: 1 GiB EFI, the rest ext4"
-    umount -R /mnt 2>/dev/null || true
+    say "Partitioning $disk: 1 GiB EFI, the rest $($use_luks && echo 'LUKS2 ext4' || echo 'ext4')"
+    if findmnt -R /mnt >/dev/null 2>&1; then
+      umount -R /mnt || die "failed to unmount /mnt; unmount manually before partitioning"
+    fi
+    findmnt -R /mnt >/dev/null 2>&1 && die "/mnt still has active mounts; refusing to wipe $disk"
     wipefs -af "$disk"
     parted -s "$disk" -- mklabel gpt \
       mkpart ESP fat32 1MiB 1GiB set 1 esp on \
@@ -130,9 +169,23 @@ if [[ $mode == iso ]]; then
     p=$disk
     [[ "$disk" =~ [0-9]$ ]] && p=${disk}p
     mkfs.fat -F 32 -n BOOT "${p}1"
-    mkfs.ext4 -F -L nixos "${p}2"
+    if $use_luks; then
+      if ! command -v cryptsetup >/dev/null; then
+        say "Fetching cryptsetup"
+        PATH="$(nix build --no-link --print-out-paths nixpkgs#cryptsetup)/bin:$PATH"
+      fi
+      say "Formatting ${p}2 with LUKS2"
+      cryptsetup luksFormat --type luks2 --label nixos-crypt "${p}2" </dev/tty
+      cryptsetup open "${p}2" cryptroot </dev/tty
+      luks_uuid=$(blkid -s UUID -o value "${p}2")
+      [[ -n "$luks_uuid" ]] || die "failed to read LUKS UUID for ${p}2"
+      root_dev=/dev/mapper/cryptroot
+    else
+      root_dev="${p}2"
+    fi
+    mkfs.ext4 -F -L nixos "$root_dev"
     udevadm settle
-    mount -o noatime "${p}2" /mnt
+    mount -o noatime "$root_dev" /mnt
     mkdir -p /mnt/boot
     mount -o fmask=0077,dmask=0077 "${p}1" /mnt/boot
   fi
@@ -141,6 +194,16 @@ fi
 # --- Hardware: this machine's disks, kernel modules and firmware
 say "Generating modules/hosts/$host/hardware.nix"
 hardware=$(nixos-generate-config ${root:+--root "$root"} --show-hardware-config)
+if $use_luks && [[ -n "$luks_uuid" ]] && ! grep -q 'boot\.initrd\.luks\.devices' <<<"$hardware"; then
+  hardware=$(awk -v uuid="$luks_uuid" '
+    { lines[NR] = $0 }
+    END {
+      for (i = 1; i < NR; i++) print lines[i]
+      print "  boot.initrd.luks.devices.\"cryptroot\".device = \"/dev/disk/by-uuid/" uuid "\";"
+      print lines[NR]
+    }
+  ' <<<"$hardware")
+fi
 {
   echo "{"
   echo "  flake.modules.nixos.$host-hardware ="
@@ -185,7 +248,6 @@ else
   chown -R "$user:wheel" /etc/nixos
 fi
 
-rm -rf "$work"
 say "Done. Reboot into the greeter, then:"
 cat <<EOF
   - sudo tailscale up            join the tailnet (ssh and Syncthing ride on it)

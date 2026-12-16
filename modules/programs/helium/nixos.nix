@@ -29,6 +29,14 @@
         RestoreOnStartup = 1;
         # Nothing typed in the address bar leaves the machine before Enter.
         SearchSuggestEnabled = false;
+        # Harden WebRTC IP leakage, enforce Quad9 DoH, and disable built-in
+        # credential/autofill storage (Bitwarden is used instead).
+        WebRtcIPHandling = "disable_non_proxied_udp";
+        DnsOverHttpsMode = "secure";
+        DnsOverHttpsTemplates = "https://dns.quad9.net/dns-query";
+        PasswordManagerEnabled = false;
+        AutofillAddressEnabled = false;
+        AutofillCreditCardEnabled = false;
         DefaultSearchProviderName = "Google";
         DefaultSearchProviderKeyword = "google";
 

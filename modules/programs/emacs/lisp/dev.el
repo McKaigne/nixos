@@ -76,7 +76,7 @@
   (markdown-asymmetric-header t)
   (markdown-make-gfm-checkboxes-buttons t)
   (markdown-gfm-uppercase-checkbox t)
-  (markdown-command '("cmark-gfm" "--unsafe" "--extension" "table"
+  (markdown-command '("cmark-gfm" "--extension" "table"
                       "--extension" "strikethrough" "--extension" "autolink"
                       "--extension" "tasklist")))
 

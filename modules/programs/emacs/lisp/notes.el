@@ -34,12 +34,21 @@
                                '((emacs-lisp . t) (python . t) (C . t) (shell . t)))
   (setq org-confirm-babel-evaluate #'deus-org-confirm-babel-evaluate))
 
-(defun deus-org-confirm-babel-evaluate (_language _body)
-  "Ask before running code blocks outside the notes directory."
-  (not (and buffer-file-name
-            (not (file-remote-p buffer-file-name))
-            (file-in-directory-p (file-truename buffer-file-name)
-                                 (file-truename org-directory)))))
+;; Auto-evaluate only `emacs-lisp' inside `org-directory' (excluding Syncthing
+;; attachments under `files/'); external languages (`shell', `python', `C',
+;; etc.) and remote/external buffers always prompt.
+(defun deus-org-confirm-babel-evaluate (language _body)
+  "Confirm Babel evaluation unless LANGUAGE is `emacs-lisp' in trusted notes."
+  (let* ((file (and buffer-file-name
+                    (not (file-remote-p buffer-file-name))
+                    (file-truename buffer-file-name)))
+         (notes-dir (file-truename org-directory))
+         (files-dir (file-truename (expand-file-name "files" notes-dir))))
+    (not (and file
+              (string= language "emacs-lisp")
+              (file-in-directory-p file notes-dir)
+              (not (file-in-directory-p file files-dir))
+              (not (string-prefix-p (file-name-as-directory files-dir) file))))))
 
 (defface deus-org-faded
   '((t :inherit deus-faded :weight light))

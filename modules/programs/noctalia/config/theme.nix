@@ -9,7 +9,11 @@
         "source" = "custom";
         "custom_palette" = "modus-vivendi-tinted";
         "templates" = {
+          # Disable builtin/community templates so Noctalia neither writes app
+          # files nor fetches the remote catalog from api.noctalia.dev.
+          "enable_builtin_templates" = false;
           "builtin_ids" = [];
+          "enable_community_templates" = false;
           "community_ids" = [];
         };
       };

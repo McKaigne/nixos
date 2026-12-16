@@ -26,7 +26,11 @@
           gamma-correct-blending = "yes";
           pad = "12x12";
           initial-color-theme = "dark";
+          # Prevent untrusted terminal programs from spoofing window titles.
+          locked-title = "yes";
         };
+        # Allow OSC 52 writes (e.g. TTY Emacs copy) while blocking clipboard reads.
+        security.osc52 = "copy-enabled";
         scrollback.lines = 10000;
         # Modus Vivendi. Glass only where nothing set a color: the default
         # background. Colors an app picks on purpose (Tide's segments, status

@@ -53,6 +53,9 @@ in {
     hardware.i2c.enable = true;
     environment.systemPackages = [pkgs.ddcutil];
 
+    # Desktop host keeps Bluetooth off until explicitly enabled.
+    hardware.bluetooth.powerOnBoot = false;
+
     environment.sessionVariables.XFT_DPI = "96";
 
     services.displayManager.noctalia-greeter.settings.output.name = "DP-1";

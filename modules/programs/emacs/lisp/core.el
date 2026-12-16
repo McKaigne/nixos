@@ -17,7 +17,12 @@
 (setenv "PATH" (concat (getenv "PATH") path-separator deus-tools-directory))
 (setenv "EMACS_DAEMON_CHILD" "1")
 
-(setq custom-file (deus-state-file "custom.el")
+(defvar gnutls-verify-error)
+(defvar auth-sources)
+
+(setq gnutls-verify-error t
+      auth-sources '("~/.authinfo.gpg")
+      custom-file (deus-state-file "custom.el")
       url-history-file (deus-state-file "url-history")
       url-configuration-directory (deus-state-file "url/")
       tramp-persistency-file-name (deus-state-file "tramp")
@@ -48,6 +53,11 @@
       sentence-end-double-space nil)
 (make-directory (deus-state-file "desktop/") t)
 (make-directory (deus-state-file "tabspaces/") t)
+;; Keep backup and auto-save directories owner-only regardless of umask.
+(dolist (dir '("auto-save/" "backup/"))
+  (let ((path (deus-state-file dir)))
+    (make-directory path t)
+    (set-file-modes path #o700)))
 (load custom-file t t)
 
 (setq-default indent-tabs-mode nil

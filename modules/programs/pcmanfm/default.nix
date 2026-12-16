@@ -242,10 +242,30 @@ in {
       '';
     };
     # libfm's thumbnailer for PDFs: the first page, through pdftoppm (which
-    # adds .png to the name it's given).
+    # adds .png to the name it's given), sandboxed via bubblewrap so untrusted
+    # PDFs only see /nix/store, /etc/fonts, the single input file, and a temp out dir.
     pdfThumbnail = pkgs.writeShellScript "pdf-thumbnail" ''
-      ${pkgs.poppler-utils}/bin/pdftoppm -png -singlefile -f 1 -l 1 -scale-to "$1" "$2" "$3.page"
-      mv "$3.page.png" "$3"
+      set -euo pipefail
+      size="$1"
+      src="$(${pkgs.coreutils}/bin/realpath -e -- "$2")"
+      dst="$3"
+      work="$(${pkgs.coreutils}/bin/mktemp -d)"
+      trap '${pkgs.coreutils}/bin/rm -rf -- "$work"' EXIT
+      ${pkgs.bubblewrap}/bin/bwrap \
+        --unshare-all \
+        --new-session \
+        --die-with-parent \
+        --cap-drop ALL \
+        --clearenv \
+        --ro-bind /nix/store /nix/store \
+        --ro-bind-try /etc/fonts /etc/fonts \
+        --dev /dev \
+        --proc /proc \
+        --tmpfs /tmp \
+        --ro-bind "$src" /tmp/input.pdf \
+        --bind "$work" /tmp/out \
+        ${pkgs.poppler-utils}/bin/pdftoppm -png -singlefile -f 1 -l 1 -scale-to "$size" /tmp/input.pdf /tmp/out/page
+      ${pkgs.coreutils}/bin/mv -- "$work/page.png" "$dst"
     '';
   in {
     home.packages = [wrapped];
@@ -304,7 +324,8 @@ in {
         [volume]
         mount_on_removable=1
         mount_removable=1
-        autorun=1
+        # Never auto-execute programs/autorun scripts on removable media.
+        autorun=0
 
         [ui]
         always_show_tabs=0

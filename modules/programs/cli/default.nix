@@ -162,7 +162,8 @@ in {
     xdg.configFile."repomix/repomix.config.json" = {
       text = builtins.toJSON {
         output = {
-          filePath = "/tmp/repomix-output.xml";
+          # Relative to CWD so output never lands in world-writable /tmp.
+          filePath = "repomix-output.xml";
           style = "xml";
           copyToClipboard = true;
           showLineNumbers = false;

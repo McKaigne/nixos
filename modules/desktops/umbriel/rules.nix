@@ -51,9 +51,13 @@ in {
         # that opens over windows would show the wallpaper instead of them. Blur
         # the live content behind panels, notifications and OSDs; the bar only
         # ever covers the wallpaper and keeps the cheap path.
+        # Block capture on notification, clipboard/launcher panel, and OSD
+        # overlays so screen shares and screenshots never leak transient secrets
+        # or toast contents while keeping noctalia-bar-* visible.
         {
           match.namespace = "^noctalia-(notification|panel|attached-panel|osd)$";
           blur_optimized = false;
+          block_capture = true;
         }
       ];
 

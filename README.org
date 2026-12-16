@@ -75,10 +75,14 @@ YAML, JSON, TOML, and Dockerfile.
 
 ** Install
 
-From the NixOS minimal ISO, or a fresh install without a desktop, as root:
+From the NixOS minimal ISO, or a fresh install without a desktop, download and
+inspect [[file:install.sh][install.sh]] before running as root (pass =--luks=
+for LUKS2 root encryption on the ISO):
 
 #+begin_src sh
-sudo bash <(curl -fsSL https://raw.githubusercontent.com/McKaigne/nixos/main/install.sh)
+curl -fsSLO https://raw.githubusercontent.com/McKaigne/nixos/main/install.sh
+less install.sh
+sudo bash install.sh          # or: sudo bash install.sh --luks
 #+end_src
 
 [[file:install.sh][install.sh]] picks a host (or scaffolds a new one), erases

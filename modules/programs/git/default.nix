@@ -65,7 +65,13 @@
           algorithm = "histogram";
         };
         push.autoSetupRemote = true;
-        fetch.prune = true;
+        fetch = {
+          prune = true;
+          fsckObjects = true;
+        };
+        transfer.fsckObjects = true;
+        receive.fsckObjects = true;
+        protocol.ext.allow = "never";
         rerere.enabled = true;
         rebase = {
           autoStash = true;

@@ -103,9 +103,16 @@ in {
           natEnabled = false;
           urAccepted = -1;
         };
+        # Keep GUI TLS disabled on 127.0.0.1 (relying on local GUI password auth):
+        # nixpkgs syncthing-init.service builds curl URLs as `${cfg.guiAddress}${path}`
+        # without an https:// scheme, so gui.tls = true breaks syncthing-init.
+        gui.tls = false;
       };
     };
-    networking.firewall.interfaces."tailscale0".allowedTCPPorts = [22000];
+    networking.firewall.interfaces."tailscale0" = {
+      allowedTCPPorts = [22000];
+      allowedUDPPorts = [22000];
+    };
 
     home-manager.sharedModules = [
       {
