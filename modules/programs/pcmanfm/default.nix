@@ -290,7 +290,7 @@ in {
       '';
     };
 
-    # As PCManFM was set up before Thunar: directory tree, icon view (1.4
+    # As PCManFM was set up before Thunar: places sidebar, icon view (1.4
     # has no "detailed" mode, so it falls back to icons), hidden files shown,
     # no status bar and no tab bar for a single tab.
     # libfm.conf is left to PCManFM's own preferences.
@@ -312,7 +312,7 @@ in {
         win_width=900
         win_height=600
         splitter_pos=180
-        side_pane_mode=dirtree
+        side_pane_mode=places
         view_mode=detailed
         show_hidden=1
         show_statusbar=0
