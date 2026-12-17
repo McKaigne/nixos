@@ -10,6 +10,48 @@
     orgDir = "${config.home.homeDirectory}/notes";
     ghostelDir = "${config.xdg.dataHome}/emacs/ghostel";
     ghostelModule = (pkgs.emacsPackagesFor pkgs.emacs-pgtk).ghostel.module;
+    # Minimal TeX Live environment (scheme-basic + math, quantum circuits,
+    # algorithms, biblatex/biber, and dvisvgm/dvipng) for Org previews and AUCTeX.
+    geoTexlive = pkgs.texliveBasic.withPackages (ps:
+      with ps; [
+        dvisvgm
+        dvipng
+        preview
+        standalone
+        xetex
+        luatex
+        latexmk
+        amsmath
+        amsfonts
+        mathtools
+        thmtools
+        physics
+        braket
+        qcircuit
+        quantikz
+        algorithm2e
+        algorithms
+        biblatex
+        biber
+        csquotes
+        booktabs
+        geometry
+        hyperref
+        cleveref
+        fancyhdr
+        enumitem
+        microtype
+        setspace
+        siunitx
+        listings
+        tcolorbox
+        xcolor
+        wrapfig
+        ulem
+        capt-of
+        collection-fontsrecommended
+        collection-latexrecommended
+      ]);
     geoSheet = pkgs.writers.writePython3Bin "geo-sheet" {
       libraries = with pkgs.python3Packages; [openpyxl odfpy xlrd];
       doCheck = false;
@@ -182,6 +224,84 @@
       if __name__ == "__main__":
           main()
     '';
+    # Default D2 to the G1 (Modus Minimal) dark palette, rounded thin strokes,
+    # and transparent canvas unless the block specifies its own `d2-config'.
+    geoD2 = pkgs.writeShellScriptBin "geo-d2" ''
+      if [ "$#" -lt 2 ]; then
+        exec ${pkgs.d2}/bin/d2 "$@"
+      fi
+      argc=$#
+      flags=("''${@:1:$((argc - 2))}")
+      in="''${@:$((argc - 1)):1}"
+      out="''${@:$argc:1}"
+      if [ -r "$in" ] && [ "$in" != "-" ] && ! ${pkgs.gnugrep}/bin/grep -q 'd2-config' "$in"; then
+        tmp=$(${pkgs.coreutils}/bin/mktemp --suffix=.d2)
+        trap 'rm -f "$tmp"' EXIT
+        cat >"$tmp" <<'EOF'
+      vars: {
+        d2-config: {
+          theme-id: 201
+          pad: 14
+          theme-overrides: {
+            N1: "#e8ecff"
+            N2: "#c6daff"
+            N3: "#989898"
+            N4: "#4a4f69"
+            N5: "#2b3045"
+            N6: "#171a2b"
+            N7: "transparent"
+            B1: "#79a8ff"
+            B2: "#79a8ff"
+            B3: "#1d2235"
+            B4: "#171a2b"
+            B5: "#171a2b"
+            B6: "#171a2b"
+            AA2: "#6ae4b9"
+            AA4: "#171a2b"
+            AA5: "#171a2b"
+            AB4: "#171a2b"
+            AB5: "#171a2b"
+          }
+        }
+      }
+      style.fill: transparent
+      *.style.border-radius: 6
+      *.style.stroke-width: 1
+      (* -> *)[*].style.stroke-width: 1
+      EOF
+        cat "$in" >>"$tmp"
+        ${pkgs.d2}/bin/d2 "''${flags[@]}" "$tmp" "$out"
+        exit $?
+      fi
+      exec ${pkgs.d2}/bin/d2 "$@"
+    '';
+    # Post-process Mermaid SVG <text> nodes with xml:space="preserve" so Emacs's
+    # librsvg keeps spaces across split <tspan> elements.
+    geoMmdc = pkgs.writeShellScriptBin "geo-mmdc" ''
+      ${pkgs.mermaid-cli}/bin/mmdc "$@"
+      out=""
+      prev=""
+      for arg in "$@"; do
+        case "$prev" in
+          -o|--output)
+            out="$arg"
+            prev=""
+            continue
+            ;;
+        esac
+        case "$arg" in
+          --output=*) out="''${arg#*=}" ;;
+          -o|--output) prev="$arg" ;;
+        esac
+      done
+      if [ -n "$out" ] && [ -f "$out" ]; then
+        case "$out" in
+          *.svg)
+            ${pkgs.gnused}/bin/sed -i '/xml:space=/!s/<text /<text xml:space="preserve" /g' "$out"
+            ;;
+        esac
+      fi
+    '';
     tools = pkgs.buildEnv {
       name = "emacs-tools";
       pathsToLink = ["/bin"];
@@ -201,7 +321,13 @@
         pandoc
         unzip
         rsync
+        d2
+        geoD2
+        mermaid-cli
+        geoMmdc
         geoSheet
+        typst
+        geoTexlive
       ];
     };
     textTypes = [
@@ -319,17 +445,72 @@
       { wc -l < ${./words.txt}; sed 's|$|/M|' ${./words.txt}; } > $out/geo.dic
     '';
     # Precompile Nix package autoloads once at build time so startup skips
-    # scanning 118 ELPA directories (`package-activate-all`, ~248ms -> <5ms).
+    # scanning ELPA directories (`package-activate-all`, ~248ms -> <5ms).
+    # Rewrite typst-ts-mode's unexpanded `(define-compilation-mode ...)` autoload
+    # into a plain `autoload` so startup doesn't fail or eagerly load `compile`.
     packageQuickstart = pkgs.runCommand "geo-package-quickstart" {} ''
       mkdir -p $out
       HOME="$TMPDIR" ${emacs}/bin/emacs -Q --batch --eval '
-        (progn
+        (let ((qs "'"$out"'/package-quickstart.el"))
           (require (quote package))
           (setq package-quickstart t
-                package-quickstart-file "'"$out"'/package-quickstart.el"
+                package-quickstart-file qs
                 package-archives nil)
-          (package-quickstart-refresh))'
+          (package-quickstart-refresh)
+          (with-temp-buffer
+            (insert-file-contents qs)
+            (goto-char (point-min))
+            (while (re-search-forward "^(define-compilation-mode typst-ts-compilation-mode\\b" nil t)
+              (let ((beg (match-beginning 0)))
+                (goto-char beg)
+                (forward-sexp 1)
+                (delete-region beg (point))
+                (insert "(autoload \x27typst-ts-compilation-mode \"typst-ts-compile\" \"Customized major mode for typst watch compilation.\" t)")))
+            (write-region (point-min) (point-max) qs))
+          (byte-compile-file qs))'
     '';
+    # Disable HTML foreignObject labels so Emacs's librsvg renders Mermaid SVG
+    # text cleanly inline, and theme shapes to G1 Modus Minimal without shadows.
+    mermaidConfig = pkgs.writeText "geo-mermaid.json" (builtins.toJSON {
+      theme = "base";
+      look = "classic";
+      htmlLabels = false;
+      flowchart = {
+        htmlLabels = false;
+        curve = "basis";
+        nodeSpacing = 36;
+        rankSpacing = 44;
+        padding = 12;
+      };
+      themeVariables = {
+        darkMode = true;
+        background = "transparent";
+        fontFamily = "${style.sansFont}, sans-serif";
+        fontSize = "13px";
+        primaryColor = "#171a2b";
+        primaryTextColor = "#e8ecff";
+        primaryBorderColor = "#4a4f69";
+        secondaryColor = "#1d2235";
+        secondaryTextColor = "#e8ecff";
+        secondaryBorderColor = "#79a8ff";
+        tertiaryColor = "#141726";
+        tertiaryTextColor = "#c6daff";
+        tertiaryBorderColor = "#4a4f69";
+        lineColor = "#79a8ff";
+        textColor = "#e8ecff";
+        mainBkg = "#171a2b";
+        nodeBorder = "#4a4f69";
+        clusterBkg = "#111322";
+        clusterBorder = "#383b4f";
+        edgeLabelBackground = "#0d0e1c";
+        actorBkg = "#171a2b";
+        actorBorder = "#4a4f69";
+        actorTextColor = "#e8ecff";
+        signalColor = "#79a8ff";
+        signalTextColor = "#e8ecff";
+      };
+      themeCSS = "text, tspan { white-space: pre; } .node rect, .node polygon, .node circle { rx: 6px; ry: 6px; stroke-width: 1.2px; filter: none !important; } .edgePath .path { stroke-width: 1.3px; } * { filter: none !important; }";
+    });
   in {
     programs.emacs = {
       enable = true;
@@ -402,9 +583,17 @@
           logos
           typo
           focus
+          olivetti
           binder
           ox-pandoc
           ox-epub
+          ox-gfm
+          ox-typst
+          typst-ts-mode
+          d2-mode
+          ob-d2
+          mermaid-mode
+          ob-mermaid
           ws-butler
           devdocs
           move-text
@@ -413,14 +602,25 @@
           org-modern
           valign
           org-fragtog
+          org-super-agenda
+          org-transclusion
+          org-cliplink
           auctex
           cdlatex
-          nano-agenda
           org-tidy
           org-roam
           consult-org-roam
           org-roam-ui
-          org-super-agenda
+          citar
+          citar-org-roam
+          citar-embark
+          citeproc
+          biblio
+          org-noter
+          elfeed
+          elfeed-org
+          elfeed-tube
+          elfeed-tube-mpv
           nix-ts-mode
           markdown-mode
           fish-mode
@@ -465,6 +665,7 @@
               tree-sitter-json
               tree-sitter-cmake
               tree-sitter-dockerfile
+              tree-sitter-typst
             ]))
         ];
     };
@@ -554,14 +755,57 @@
         (defvar geo-icon-font "${style.iconFont}")
         (defvar geo-glass ${toString (builtins.floor (style.opacity * 100))})
         (defvar geo-package-quickstart-file "${packageQuickstart}/package-quickstart.el")
+        (defvar geo-mermaid-config-file "${mermaidConfig}")
       '';
     };
 
     home.activation.seedEmacsOrg = lib.hm.dag.entryAfter ["writeBoundary"] ''
       orgDir=${lib.escapeShellArg orgDir}
+      papersDir=${lib.escapeShellArg "${config.home.homeDirectory}/library/papers"}
       if [ -z "''${DRY_RUN_CMD:-}" ]; then
-        mkdir -p "$orgDir/roam" "$orgDir/files"
-        [ -f "$orgDir/gtd.org" ] || install -m 0644 ${./org/gtd.org} "$orgDir/gtd.org"
+        mkdir -p "$orgDir/roam" "$orgDir/roam/daily" "$orgDir/files" "$papersDir"
+        # Seed starter files only when absent so user edits and Syncthing state are never overwritten.
+        if [ ! -e "$orgDir/gtd.org" ]; then
+          cat > "$orgDir/gtd.org" <<'EOF'
+      #+title: GTD
+
+      * Inbox
+      :PROPERTIES:
+      :CATEGORY: inbox
+      :END:
+
+      * Next
+      :PROPERTIES:
+      :CATEGORY: next
+      :END:
+
+      * Projects
+      :PROPERTIES:
+      :CATEGORY: projects
+      :END:
+
+      * Waiting
+      :PROPERTIES:
+      :CATEGORY: waiting
+      :END:
+
+      * Tickler
+      :PROPERTIES:
+      :CATEGORY: tickler
+      :END:
+
+      * Someday :someday:
+      :PROPERTIES:
+      :CATEGORY: someday
+      :END:
+      EOF
+        fi
+        if [ ! -e "$orgDir/references.bib" ]; then
+          printf '%s\n' '% GeoMacs BibTeX Library — managed with citar & biblio' > "$orgDir/references.bib"
+        fi
+        if [ ! -e "$orgDir/elfeed.org" ]; then
+          install -m 644 ${./org/elfeed.org} "$orgDir/elfeed.org"
+        fi
       fi
     '';
   };

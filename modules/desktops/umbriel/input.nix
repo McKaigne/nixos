@@ -25,8 +25,11 @@
         theme = config.workstation.cursor.theme;
         size = 24;
         hardware_cursor = true;
-        hide_when_typing = false;
-        hide_timeout_ms = 30000;
+        # Warp pointer to newly focused windows on keyboard navigation and hide
+        # it while typing or after brief idle (shows again on pointer motion).
+        follows_focus = true;
+        hide_when_typing = true;
+        hide_timeout_ms = 2000;
       };
 
       focus.follows_mouse = "sloppy";

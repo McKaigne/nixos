@@ -6,13 +6,9 @@
   "Return the path of NAME inside the notes directory."
   (expand-file-name name org-directory))
 
-(defvar geo-gtd-file (geo-org-file "gtd.org"))
-
 (use-package org
   :defer t
   :custom
-  (org-default-notes-file geo-gtd-file)
-  (org-agenda-files (list geo-gtd-file))
   (org-id-locations-file (geo-state-file "org-id-locations"))
   (org-persist-directory (geo-state-file "org-persist/"))
   (org-todo-keywords '((sequence "TODO(t)" "NEXT(n)" "WAIT(w@)" "|" "DONE(d!)" "CANCELLED(c@)")))
@@ -21,34 +17,61 @@
   (org-catch-invisible-edits 'show-and-error)
   (org-special-ctrl-a/e t)
   (org-insert-heading-respect-content t)
-  (org-refile-targets `((,geo-gtd-file :maxlevel . 2)))
-  (org-refile-use-outline-path 'file)
-  (org-outline-path-complete-in-steps nil)
-  (org-tags-exclude-from-inheritance '("project"))
-  (org-stuck-projects '("+project" ("NEXT" "WAIT") nil ""))
-  (org-capture-templates
-   `(("i" "Inbox" entry (file+headline ,geo-gtd-file "Inbox")
-      "* %?\n:PROPERTIES:\n:CREATED: %U\n:END:\n")))
   :config
   (org-babel-do-load-languages 'org-babel-load-languages
-                               '((emacs-lisp . t) (python . t) (C . t) (shell . t)))
+                               '((emacs-lisp . t) (python . t) (C . t) (shell . t)
+                                 (d2 . t) (mermaid . t)))
+  (add-to-list 'org-src-lang-modes '("d2" . d2))
+  (add-to-list 'org-src-lang-modes '("mermaid" . mermaid))
+  (add-hook 'org-babel-after-execute-hook #'org-redisplay-inline-images)
   (setq org-confirm-babel-evaluate #'geo-org-confirm-babel-evaluate))
 
-;; Auto-evaluate only `emacs-lisp' inside `org-directory' (excluding Syncthing
-;; attachments under `files/'); external languages (`shell', `python', `C',
-;; etc.) and remote/external buffers always prompt.
+;; Auto-evaluate only `emacs-lisp', `d2', and `mermaid' inside `org-directory'
+;; (excluding Syncthing attachments under `files/'); executable languages
+;; (`shell', `python', `C', etc.) and external/remote buffers always prompt.
 (defun geo-org-confirm-babel-evaluate (language _body)
-  "Confirm Babel evaluation unless LANGUAGE is `emacs-lisp' in trusted notes."
+  "Confirm Babel evaluation unless LANGUAGE is a safe notes block."
   (let* ((file (and buffer-file-name
                     (not (file-remote-p buffer-file-name))
                     (file-truename buffer-file-name)))
          (notes-dir (file-truename org-directory))
          (files-dir (file-truename (expand-file-name "files" notes-dir))))
     (not (and file
-              (string= language "emacs-lisp")
+              (member language '("emacs-lisp" "d2" "mermaid"))
               (file-in-directory-p file notes-dir)
               (not (file-in-directory-p file files-dir))
               (not (string-prefix-p (file-name-as-directory files-dir) file))))))
+
+(use-package d2-mode
+  :mode "\\.d2\\'")
+
+(use-package mermaid-mode
+  :mode "\\.mmd\\'"
+  :config
+  ;; `mermaid-mode' defines its own `org-babel-execute:mermaid' that ignores
+  ;; `ob-mermaid-default-config-file'; pass `geo-mermaid.json' to standalone
+  ;; `.mmd' compiles and restore `ob-mermaid' as the Org Babel executor.
+  (when (boundp 'geo-mermaid-config-file)
+    (setq mermaid-flags (concat "-c " (shell-quote-argument geo-mermaid-config-file))))
+  (setq mermaid-mmdc-location "geo-mmdc")
+  (when-let* ((lib (locate-library "ob-mermaid")))
+    (load lib nil t)))
+
+(with-eval-after-load 'ob-d2
+  ;; Route D2 blocks through `geo-d2' for unified G1 Modus Minimal dark styling.
+  (setq ob-d2-command "geo-d2"
+        org-babel-default-header-args:d2
+        '((:results . "file")
+          (:exports . "results"))))
+
+(with-eval-after-load 'ob-mermaid
+  (setq ob-mermaid-cli-path "geo-mmdc")
+  (when (boundp 'geo-mermaid-config-file)
+    (setq ob-mermaid-default-config-file geo-mermaid-config-file))
+  (setq org-babel-default-header-args:mermaid
+        '((:results . "file")
+          (:exports . "results")
+          (:background-color . "transparent"))))
 
 (defface geo-org-faded
   '((t :inherit geo-faded :weight light))
@@ -72,26 +95,101 @@
      org-list-dt org-macro org-meta-line org-mode-line-clock org-mode-line-clock-overrun
      org-priority org-property-value org-quote org-scheduled org-scheduled-previously
      org-sexp-date org-special-keyword org-table org-tag-group org-target org-time-grid
-     org-verse org-agenda-clocking org-agenda-column-dateline org-agenda-date-weekend
-     org-agenda-diary org-agenda-dimmed-todo-face org-agenda-done
-     org-agenda-filter-category org-agenda-filter-effort org-agenda-filter-regexp
-     org-agenda-filter-tags org-agenda-restriction-lock)
-    (geo-org-strong org-agenda-current-time org-agenda-structure)
-    (geo-org-salient org-link org-todo org-agenda-calendar-sexp org-agenda-date)
+     org-verse)
+    (geo-org-salient org-link org-todo)
     (geo-popout org-tag org-verbatim org-warning)
-    (default org-done org-upcoming-deadline org-agenda-calendar-event)
-    ((geo-org-salient geo-org-strong) org-scheduled-today org-agenda-date-today))
-  "Org and agenda faces with the NANO role each one inherits.")
+    (default org-done org-upcoming-deadline)
+    ((geo-org-salient geo-org-strong) org-scheduled-today))
+  "Org faces with the NANO role each one inherits.")
+
+(defface geo-org-example
+  '((t :inherit geo-faded))
+  "Face for published-book example block body text.")
+
+(defface geo-org-example-bar
+  '((t :inherit geo-faded))
+  "Face for the 1px vertical bar on the left of example blocks.")
+
+(defface geo-org-quote-mark
+  '((t :inherit nil))
+  "Face for oversized serif opening and closing quote marks.")
+
+(defface geo-org-quote-attribution
+  '((t :inherit geo-faded))
+  "Face for attribution lines at the bottom of Org quote blocks.")
+
+(defface geo-org-transclusion-bar
+  '((t :inherit geo-salient))
+  "Face for the 1px inline vertical hairline on transcluded prose.")
+
+(defface geo-org-transclusion-source-bar
+  '((t :inherit geo-faded))
+  "Face for the 1px inline vertical hairline on transclusion source prose.")
+
+(defface geo-org-code-odd
+  '((t :extend t))
+  "Face for odd lines inside Org `#+begin_src' blocks.")
+
+(defface geo-org-code-even
+  '((t :extend t))
+  "Face for even lines inside Org `#+begin_src' blocks.")
+
+(defface geo-org-code-lineno-odd
+  '((t :inherit geo-faded))
+  "Face for line numbers on odd lines inside Org `#+begin_src' blocks.")
+
+(defface geo-org-code-lineno-even
+  '((t :inherit geo-faded))
+  "Face for line numbers on even lines inside Org `#+begin_src' blocks.")
 
 (defun geo-org-faces (&rest _)
-  "Derive Org and agenda faces from the NANO roles, as NANO Emacs does."
+  "Derive Org faces from the NANO roles, as NANO Emacs does."
   (pcase-dolist (`(,role . ,faces) geo-org-face-roles)
     (dolist (face faces)
       (geo-reset-face face role)))
-  (dolist (face '(org-block org-block-begin-line org-block-end-line))
-    (geo-set-face face :family geo-font
-                   :background (or (modus-themes-get-color-value 'bg-dim) (geo-shade 0.05))
-                   :extend t))
+  (let* ((bg-main (or (modus-themes-get-color-value 'bg-main) "#0d0e1c"))
+         (bg-dim (or (modus-themes-get-color-value 'bg-dim) (geo-shade 0.05)))
+         (faded (or (geo-faded-color) (modus-themes-get-color-value 'fg-dim)))
+         (salient (or (modus-themes-get-color-value 'blue-warmer) "#79a8ff"))
+         (green (or (modus-themes-get-color-value 'green-cooler) "#11c777"))
+         (text (or (modus-themes-get-color-value 'fg-main)
+                   (geo-hex-color (face-foreground 'default nil t) 'fg-main)))
+         ;; Published-book subtle code-block lift; headers/footers float cleanly without boxes.
+         (block-bg (geo-mix-colors bg-dim bg-main 0.32)))
+    (geo-set-face 'org-block :family geo-font :background block-bg :extend t
+                  :box nil :overline nil :underline nil)
+    (geo-set-face 'org-block-begin-line :inherit nil :family geo-italic-font
+                  :slant 'italic :weight 'regular :background 'unspecified
+                  :foreground faded :height 0.85 :extend nil
+                  :box nil :overline nil :underline nil)
+    (geo-set-face 'org-block-end-line :inherit nil :family geo-font
+                  :background 'unspecified :foreground bg-main :height 0.35 :extend nil
+                  :box nil :overline nil :underline nil)
+    (geo-set-face 'org-quote :inherit nil :family geo-italic-font :slant 'italic
+                  :weight 'regular :height 1.0 :foreground text
+                  :background 'unspecified :extend nil)
+    (geo-set-face 'geo-org-quote-mark :inherit nil :family geo-font
+                  :slant 'normal :weight 'bold :height 1.5
+                  :foreground faded :background 'unspecified)
+    (geo-set-face 'geo-org-quote-attribution :inherit nil :family geo-font
+                  :slant 'normal :weight 'regular :height 0.92
+                  :foreground faded :background 'unspecified)
+    (geo-set-face 'geo-org-example :inherit nil :family geo-font :weight 'regular
+                  :foreground faded :background 'unspecified :extend nil)
+    (geo-set-face 'geo-org-example-bar :inherit nil :background (geo-shade 0.30))
+    (geo-set-face 'geo-org-transclusion-bar :inherit nil
+                  :background (geo-mix-colors salient bg-main 0.45))
+    (geo-set-face 'geo-org-transclusion-source-bar :inherit nil
+                  :background (geo-mix-colors green bg-main 0.45))
+    (let ((odd-bg (geo-mix-colors bg-dim bg-main 0.24))
+          (even-bg (geo-mix-colors bg-dim bg-main 0.48))
+          (lineno-fg (geo-mix-colors faded bg-main 0.55)))
+      (geo-set-face 'geo-org-code-odd :inherit nil :background odd-bg :extend t)
+      (geo-set-face 'geo-org-code-even :inherit nil :background even-bg :extend t)
+      (geo-set-face 'geo-org-code-lineno-odd :inherit nil :family geo-font :height 0.90
+                    :foreground lineno-fg :background odd-bg)
+      (geo-set-face 'geo-org-code-lineno-even :inherit nil :family geo-font :height 0.90
+                    :foreground lineno-fg :background even-bg)))
   (dolist (face '(org-code org-verbatim org-table org-formula
                   org-checkbox org-checkbox-statistics-todo
                   org-checkbox-statistics-done org-meta-line
@@ -109,13 +207,7 @@
   (dolist (face '(org-document-title
                   org-level-1 org-level-2 org-level-3 org-level-4
                   org-level-5 org-level-6 org-level-7 org-level-8))
-    (geo-set-face face :family geo-font))
-  (geo-set-face 'org-agenda-structure :inherit 'geo-strong :family geo-font
-                 :weight 'bold :height 1.12)
-  (dolist (face '(org-agenda-date org-agenda-date-today))
-    (geo-set-face face :family geo-font))
-  (geo-set-face 'org-super-agenda-header :inherit 'geo-strong :family geo-font
-                 :weight 'semibold :height 1.0))
+    (geo-set-face face :family geo-font)))
 
 (add-hook 'enable-theme-functions #'geo-org-faces 95)
 
@@ -137,18 +229,15 @@
         org-src-preserve-indentation t
         org-src-tab-acts-natively t
         org-src-window-setup 'current-window
-        org-highlight-latex-and-related '(native)
+        org-highlight-latex-and-related '(latex)
         org-blank-before-new-entry '((heading . t) (plain-list-item . auto)))
-  (geo-org-faces))
-
-(with-eval-after-load 'org-agenda
   (geo-org-faces))
 
 (with-eval-after-load 'org-modern
   (geo-org-faces))
 
 (defun geo-org-setup-buffer ()
-  "Wrap lines cleanly and keep Org tables/cookies tidy in Lilex."
+  "Wrap lines cleanly and keep Org tables and cookies tidy in Lilex."
   (visual-line-mode 1)
   (visual-wrap-prefix-mode 1)
   (add-hook 'before-save-hook #'geo-org-format-buffer nil t))
@@ -162,8 +251,7 @@
 (add-hook 'org-mode-hook #'geo-org-setup-buffer)
 
 (use-package org-modern
-  :hook ((org-mode . org-modern-mode)
-         (org-agenda-finalize . org-modern-agenda))
+  :hook (org-mode . org-modern-mode)
   :custom
   (org-modern-star 'fold)
   (org-modern-fold-stars
@@ -180,7 +268,11 @@
   (org-modern-table t)
   (org-modern-table-vertical 1)
   (org-modern-table-horizontal 0.2)
-  (org-modern-block-name t)
+  (org-modern-block-name '(("src" "" "")
+                           ("quote" "" "")
+                           ("example" "" "")
+                           ("verse" "" "")
+                           (t . t)))
   (org-modern-block-fringe nil)
   (org-modern-horizontal-rule t)
   (org-modern-keyword t)
@@ -370,6 +462,17 @@ Use `S-TAB' for global cycling."
   (when (display-graphic-p)
     (geo-svg-tag label (geo-faded-color) t)))
 
+(defun geo-org-checkbox-tag (box)
+  "Return a minimal SVG checkbox for list marker BOX (`[ ]', `[-]', `[X]')."
+  (when (and (display-graphic-p)
+             (fboundp 'geo-svg-checkbox)
+             (not (get-text-property (match-beginning 1) 'src-block)))
+    (geo-svg-checkbox
+     (pcase box
+       ("[ ]" 'empty)
+       ("[-]" 'partial)
+       ("[X]" 'done)))))
+
 (defun geo-org-noexport-tag (_) (geo-org-split-tag "NO" "EXPORT" 'geo-faded))
 (defun geo-org-pdf-tag (_) (geo-org-plain-tag "PDF"))
 (defun geo-org-doi-tag (_) (geo-org-plain-tag "DOI"))
@@ -391,9 +494,354 @@ Use `S-TAB' for global cycling."
      ("\\(\\[#[A-Z0-9]\\]\\)" geo-org-priority-tag)
      ("\\(\\[[0-9]+/[0-9]+\\]\\)" geo-org-progress-tag)
      ("\\(\\[[0-9]\\{1,3\\}%\\]\\)" geo-org-progress-tag)
+     ("^[ \t]*[0-9]+[.)] \\(\\[ \\]\\)" geo-org-checkbox-tag)
+     ("^[ \t]*[0-9]+[.)] \\(\\[-\\]\\)" geo-org-checkbox-tag)
+     ("^[ \t]*[0-9]+[.)] \\(\\[X\\]\\)" geo-org-checkbox-tag)
      ("^\\*+ \\(TODO\\|NEXT\\|WAIT\\|DONE\\|CANCELLED\\)\\_>" geo-org-todo-tag))))
 
 (add-hook 'org-mode-hook #'geo-org-svg-tags)
+
+;;; Published-Book Blocks
+
+(defvar-local geo-org--revealed-delimiter nil
+  "Cons (BEG . END) of a book-block delimiter line currently revealed for editing.")
+
+(defun geo-org--delimiter-should-reveal-p (bol eol)
+  "Return non-nil when point is on [BOL, EOL] in Meow insert state."
+  (and (bound-and-true-p meow-insert-mode)
+       (<= bol (point) eol)))
+
+(defun geo-org--strip-block-face (beg end replacement)
+  "Remove `org-block' from `face' text properties between BEG and END.
+Replace cleared or empty faces with REPLACEMENT."
+  (let ((pos beg))
+    (while (< pos end)
+      (let* ((next (next-single-property-change pos 'face nil end))
+             (face (get-text-property pos 'face))
+             (cleaned
+              (cond
+               ((eq face 'org-block) replacement)
+               ((and (listp face) (not (keywordp (car face))) (memq 'org-block face))
+                (let ((rest (remq 'org-block face)))
+                  (cond ((null rest) replacement)
+                        ((null (cdr rest)) (car rest))
+                        (t rest))))
+               ((null face) replacement)
+               (t face))))
+        (unless (equal cleaned face)
+          (with-silent-modifications
+            (put-text-property pos next 'face cleaned)))
+        (setq pos next)))))
+
+(defun geo-org--make-book-overlay (beg end &rest props)
+  "Create an evaporating `geo-book-block' overlay over BEG..END with PROPS."
+  (let ((ov (make-overlay beg end)))
+    (overlay-put ov 'geo-book-block t)
+    (overlay-put ov 'evaporate t)
+    (while props
+      (overlay-put ov (pop props) (pop props)))
+    ov))
+
+(defun geo-org--fontify-book-blocks (beg end)
+  "Apply published-book styling to quote/example blocks, checklists, and filetags.
+Uses overlays for `line-prefix' and `wrap-prefix' so `visual-wrap-prefix-mode'
+text-property resets cannot erase them, and respects Meow insert reveal."
+  (when (derived-mode-p 'org-mode)
+    (save-match-data
+      (save-excursion
+        (let* ((case-fold-search t)
+               (faded (or (geo-faded-color) "#86868e"))
+               (col-w (max 48
+                           (min 88
+                                (min (or (and (bound-and-true-p olivetti-mode)
+                                              (bound-and-true-p olivetti-body-width))
+                                         80)
+                                     (window-text-width)))))
+               (region-beg
+                (progn
+                  (goto-char beg)
+                  (forward-line 0)
+                  (or (save-excursion
+                        (when (re-search-backward
+                               "^[ \t]*#\\+\\(?:begin\\|end\\)_\\(?:quote\\|example\\|src\\)\\_>\\|^\\*+ "
+                               nil t)
+                          (when (looking-at-p "^[ \t]*#\\+begin_")
+                            (point))))
+                      (point))))
+               (region-end
+                (progn
+                  (goto-char end)
+                  (unless (bolp) (forward-line 1))
+                  (or (save-excursion
+                        (when (re-search-forward
+                               "^[ \t]*#\\+\\(?:begin\\|end\\)_\\(?:quote\\|example\\|src\\)\\_>\\|^\\*+ "
+                               nil t)
+                          (if (save-excursion
+                                (goto-char (match-beginning 0))
+                                (looking-at-p "^[ \t]*#\\+end_"))
+                              (line-end-position)
+                            (match-beginning 0))))
+                      (point)))))
+          (dolist (ov (overlays-in region-beg (min (point-max) (1+ region-end))))
+            (when (overlay-get ov 'geo-book-block)
+              (delete-overlay ov)))
+          ;; 1. Quote, example, and src blocks
+          (goto-char region-beg)
+          (while (re-search-forward
+                  "^[ \t]*#\\+begin_\\(quote\\|example\\|src\\)\\(?:[ \t].*\\)?$"
+                  region-end t)
+            (let ((begin-bol (match-beginning 0))
+                  (begin-eol (match-end 0))
+                  (kind (downcase (match-string-no-properties 1)))
+                  (body-beg (line-beginning-position 2)))
+              (when (and (re-search-forward
+                          (format "^\\*+ \\|^[ \t]*#\\+end_%s\\(?:[ \t].*\\)?$" kind)
+                          nil t)
+                         (save-excursion
+                           (goto-char (match-beginning 0))
+                           (looking-at-p "^[ \t]*#\\+end_")))
+                (let ((end-bol (match-beginning 0))
+                      (end-eol (match-end 0)))
+                  (when (> end-eol region-end)
+                    (setq region-end end-eol))
+                  (pcase kind
+                    ("quote"
+                     (when (< body-beg end-bol)
+                       (let (non-empty quote-lines attrib-line)
+                         (save-excursion
+                           (goto-char body-beg)
+                           (while (< (point) end-bol)
+                             (let* ((lbol (line-beginning-position))
+                                    (leol (line-end-position))
+                                    (trimmed (string-trim (buffer-substring-no-properties lbol leol))))
+                               (when (> (length trimmed) 0)
+                                 (push (list lbol leol trimmed) non-empty)))
+                             (forward-line 1)))
+                         (setq non-empty (nreverse non-empty))
+                         (if (and (>= (length non-empty) 2)
+                                  (string-match-p
+                                   "^[ \t]*\\(?:—\\|–\\|--\\|-\\)[ \t]+.+"
+                                   (nth 2 (car (last non-empty)))))
+                             (setq attrib-line (car (last non-empty))
+                                   quote-lines (butlast non-empty))
+                           (setq quote-lines non-empty))
+                         (geo-org--strip-block-face
+                          body-beg (if attrib-line (car attrib-line) end-bol) 'org-quote)
+                         (dolist (ql quote-lines)
+                           (pcase-let ((`(,lbol ,leol ,trimmed) ql))
+                             (let* ((pad (max 6 (/ (- col-w (min (length trimmed) (- col-w 12))) 2)))
+                                    (prefix (propertize " " 'display `(space :width ,pad))))
+                               (geo-org--make-book-overlay
+                                lbol leol
+                                'line-prefix prefix
+                                'wrap-prefix prefix))))
+                         (when quote-lines
+                           (pcase-let ((`(,fbol ,feol ,ftrimmed) (car quote-lines))
+                                       (`(,lbol ,leol ,ltrimmed) (car (last quote-lines))))
+                             (unless (string-match-p "\\`[\"“]" ftrimmed)
+                               (let ((fpos (save-excursion
+                                             (goto-char fbol)
+                                             (skip-chars-forward " \t" feol)
+                                             (point))))
+                                 (geo-org--make-book-overlay
+                                  fpos (min feol (1+ fpos))
+                                  'before-string (propertize "“ " 'face 'geo-org-quote-mark))))
+                             (unless (string-match-p "[\"”]\\'" ltrimmed)
+                               (let ((lpos (save-excursion
+                                             (goto-char leol)
+                                             (skip-chars-backward " \t" lbol)
+                                             (point))))
+                                 (geo-org--make-book-overlay
+                                  (max lbol (1- lpos)) lpos
+                                  'after-string (propertize " ”" 'face 'geo-org-quote-mark))))))
+                         (when attrib-line
+                           (pcase-let ((`(,abol ,aeol ,atrimmed) attrib-line))
+                             (with-silent-modifications
+                               (put-text-property abol aeol 'face 'geo-org-quote-attribution))
+                             (let* ((pad (max 6 (/ (- col-w (min (length atrimmed) (- col-w 12))) 2)))
+                                    (prefix (propertize " " 'display `(space :width ,pad))))
+                               (geo-org--make-book-overlay
+                                abol aeol
+                                'line-prefix prefix
+                                'wrap-prefix prefix))
+                             (unless (geo-org--delimiter-should-reveal-p abol aeol)
+                               (save-excursion
+                                 (goto-char abol)
+                                 (when (re-search-forward "^[ \t]*\\(--\\|-\\)[ \t]+" aeol t)
+                                   (geo-org--make-book-overlay
+                                    (match-beginning 1) (match-end 1)
+                                    'display "—"))))))))
+                     (if (geo-org--delimiter-should-reveal-p begin-bol begin-eol)
+                         (with-silent-modifications
+                           (remove-text-properties begin-bol begin-eol '(display nil)))
+                       (geo-org--make-book-overlay
+                        begin-bol (min (point-max) (1+ begin-eol))
+                        'face 'org-block-end-line)
+                       (geo-org--make-book-overlay
+                        begin-bol begin-eol
+                        'display ""))
+                     (if (geo-org--delimiter-should-reveal-p end-bol end-eol)
+                         (with-silent-modifications
+                           (remove-text-properties end-bol end-eol '(display nil)))
+                       (geo-org--make-book-overlay
+                        end-bol (min (point-max) (1+ end-eol))
+                        'face 'org-block-end-line)
+                       (geo-org--make-book-overlay
+                        end-bol end-eol
+                        'display "")))
+                    ("example"
+                     (when (< body-beg end-bol)
+                       (geo-org--strip-block-face body-beg end-bol 'geo-org-example)
+                       (let ((prefix (concat "  "
+                                             (propertize " "
+                                                         'display '(space :width (1))
+                                                         'face 'geo-org-example-bar)
+                                             "  ")))
+                         (geo-org--make-book-overlay
+                          body-beg end-bol
+                          'line-prefix prefix
+                          'wrap-prefix prefix)))
+                     (if (geo-org--delimiter-should-reveal-p begin-bol begin-eol)
+                         (with-silent-modifications
+                           (remove-text-properties begin-bol begin-eol '(display nil)))
+                       (geo-org--make-book-overlay
+                        begin-bol (min (point-max) (1+ begin-eol))
+                        'face 'org-block-end-line)
+                       (geo-org--make-book-overlay
+                        begin-bol begin-eol
+                        'display ""))
+                     (if (geo-org--delimiter-should-reveal-p end-bol end-eol)
+                         (with-silent-modifications
+                           (remove-text-properties end-bol end-eol '(display nil)))
+                       (geo-org--make-book-overlay
+                        end-bol end-eol
+                        'display "")))
+                    ("src"
+                     (when (< body-beg end-bol)
+                       (geo-org--strip-block-face body-beg end-bol nil)
+                       (let* ((nlines (max 1 (count-lines body-beg end-bol)))
+                              (num-w (max 2 (length (number-to-string nlines))))
+                              (num-fmt (format " %%%dd  " num-w))
+                              (wrap-str (make-string (+ num-w 3) ?\s))
+                              (i 1))
+                         (save-excursion
+                           (goto-char body-beg)
+                           (while (< (point) end-bol)
+                             (let* ((lbol (line-beginning-position))
+                                    (lend (min end-bol (line-beginning-position 2)))
+                                    (odd-p (cl-oddp i))
+                                    (bg-face (if odd-p 'geo-org-code-odd 'geo-org-code-even))
+                                    (lineno-face (if odd-p 'geo-org-code-lineno-odd 'geo-org-code-lineno-even)))
+                               (geo-org--make-book-overlay
+                                lbol lend
+                                'face bg-face
+                                'line-prefix (propertize (format num-fmt i) 'face lineno-face)
+                                'wrap-prefix (propertize wrap-str 'face lineno-face)))
+                             (setq i (1+ i))
+                             (forward-line 1)))))))))))
+          ;; 2. Unordered checklists: replace `- [X]' bullet + box with SVG checkbox
+          (when (and (display-graphic-p) (fboundp 'geo-svg-checkbox))
+            (goto-char region-beg)
+            (while (re-search-forward
+                    "^[ \t]*\\([-+*] \\(\\[[ X-]\\]\\)\\)\\(?: \\|$\\)"
+                    region-end t)
+              (let ((lbol (line-beginning-position))
+                    (leol (line-end-position))
+                    (mb (match-beginning 1))
+                    (me (match-end 1))
+                    (box (match-string-no-properties 2)))
+                (unless (or (get-text-property mb 'src-block)
+                            (geo-org--delimiter-should-reveal-p lbol leol))
+                  (when-let* ((state (pcase box
+                                       ("[ ]" 'empty)
+                                       ("[-]" 'partial)
+                                       ("[X]" 'done))))
+                    (geo-org--make-book-overlay
+                     mb me
+                     'display (geo-svg-checkbox state)))))))
+          ;; 3. Org `#+filetags:' as hollow monochrome SVG pills
+          (when (and (display-graphic-p) (fboundp 'geo-svg-tag))
+            (goto-char region-beg)
+            (while (re-search-forward "^[ \t]*#\\+filetags:[ \t]*\\(.*\\)$" region-end t)
+              (let ((lbol (match-beginning 0))
+                    (leol (match-end 0))
+                    (raw (match-string-no-properties 1)))
+                (unless (or (get-text-property lbol 'src-block)
+                            (geo-org--delimiter-should-reveal-p lbol leol))
+                  (when-let* ((tags (split-string raw ":" t "[ \t]+")))
+                    (let ((pills-str
+                           (mapconcat
+                            (lambda (tag)
+                              (propertize tag 'display (geo-svg-tag tag faded t)))
+                            tags
+                            (propertize " " 'display '(space :width (5))))))
+                      (geo-org--make-book-overlay
+                       lbol leol
+                       'display ""
+                       'after-string pills-str)))))))
+          ;; 4. Org `#+bibliography:' as quiet Nerd Icon + muted filename
+          (when (display-graphic-p)
+            (goto-char region-beg)
+            (while (re-search-forward "^[ \t]*#\\+bibliography:[ \t]*\\(.*\\)$" region-end t)
+              (let ((lbol (match-beginning 0))
+                    (leol (match-end 0))
+                    (basename (file-name-nondirectory
+                               (string-trim (match-string-no-properties 1)))))
+                (unless (or (string-empty-p basename)
+                            (get-text-property lbol 'src-block)
+                            (geo-org--delimiter-should-reveal-p lbol leol))
+                  (let ((icon (if (fboundp 'nerd-icons-codicon)
+                                  (nerd-icons-codicon "nf-cod-book" :face 'geo-org-faded :v-adjust 0.0)
+                                (propertize "bib" 'face 'geo-org-faded))))
+                    (geo-org--make-book-overlay
+                     lbol leol
+                     'display ""
+                     'after-string
+                     (concat icon " " (propertize basename 'face 'geo-org-faded))))))))
+          (cons 'jit-lock-bounds (cons region-beg region-end)))))))
+
+(defun geo-org--book-blocks-sync-reveal ()
+  "Reveal book-block delimiters, checklists, or filetags while editing in Meow insert state."
+  (when (derived-mode-p 'org-mode)
+    (let* ((case-fold-search t)
+           (cur (when (and (bound-and-true-p meow-insert-mode)
+                           (save-excursion
+                             (forward-line 0)
+                             (or (eq (get-text-property (point) 'face) 'geo-org-quote-attribution)
+                                 (looking-at-p
+                                  (concat "^[ \t]*#\\+\\(?:begin\\|end\\)_\\(?:quote\\|example\\)\\_>"
+                                          "\\|^[ \t]*#\\+\\(?:filetags\\|bibliography\\):"
+                                          "\\|^[ \t]*[-+*] \\[[ X-]\\]\\(?: \\|$\\)")))))
+                  (cons (line-beginning-position) (line-end-position)))))
+      (when (and geo-org--revealed-delimiter
+                 (not (equal geo-org--revealed-delimiter cur)))
+        (let ((old geo-org--revealed-delimiter))
+          (setq geo-org--revealed-delimiter nil)
+          (jit-lock-refontify (car old) (min (point-max) (1+ (cdr old))))))
+      (when (and cur (not (equal geo-org--revealed-delimiter cur)))
+        (setq geo-org--revealed-delimiter cur)
+        (dolist (ov (overlays-in (car cur) (min (point-max) (1+ (cdr cur)))))
+          (when (and (overlay-get ov 'geo-book-block)
+                     (>= (overlay-start ov) (car cur))
+                     (<= (overlay-end ov) (min (point-max) (1+ (cdr cur)))))
+            (delete-overlay ov)))
+        (with-silent-modifications
+          (remove-text-properties (car cur) (cdr cur) '(display nil)))))))
+
+(defun geo-org--book-blocks-post-command ()
+  "Keep delimiter reveal synchronized while moving in Meow insert state."
+  (when (or geo-org--revealed-delimiter (bound-and-true-p meow-insert-mode))
+    (geo-org--book-blocks-sync-reveal)))
+
+(defun geo-org-book-blocks ()
+  "Enable published-book styling for Org quote and example blocks."
+  (add-hook 'jit-lock-functions #'geo-org--fontify-book-blocks 'append t)
+  (jit-lock-register #'geo-org--fontify-book-blocks)
+  (add-hook 'meow-insert-enter-hook #'geo-org--book-blocks-sync-reveal nil t)
+  (add-hook 'meow-insert-exit-hook #'geo-org--book-blocks-sync-reveal nil t)
+  (add-hook 'post-command-hook #'geo-org--book-blocks-post-command nil t))
+
+(add-hook 'org-mode-hook #'geo-org-book-blocks)
 
 (use-package org-appear
   :hook (org-mode . org-appear-mode)
@@ -425,100 +873,19 @@ Use `S-TAB' for global cycling."
   (org-tidy-properties-style 'invisible)
   (org-tidy-general-drawer-flag nil))
 
-(with-eval-after-load 'org-agenda
-  (setq org-agenda-tags-column 0
-        org-agenda-block-separator (propertize (make-string 72 ?─) 'face 'geo-faded)
-        org-agenda-start-with-log-mode nil
-        org-agenda-skip-scheduled-if-done t
-        org-agenda-skip-deadline-if-done t
-        org-agenda-include-deadlines t
-        org-agenda-compact-blocks nil
-        org-agenda-time-grid '((daily today require-timed)
-                               (800 1000 1200 1400 1600 1800 2000)
-                               " ───── " "───────────────")
-        org-agenda-current-time-string
-        (concat (nerd-icons-codicon "nf-cod-chevron_left" :face 'geo-salient :v-adjust 0.0)
-                "── now ─────────────────────────────")
-        org-agenda-prefix-format '((agenda . "  %?-12t% s")
-                                   (todo . "  %-10:c ")
-                                   (tags . "  %-10:c ")
-                                   (search . "  %-10:c "))
-        org-agenda-scheduled-leaders '("" "%2d× ")
-        org-agenda-deadline-leaders
-        (list (concat (nerd-icons-codicon "nf-cod-bell" :face 'geo-popout :v-adjust 0.0) " ")
-              "in %2dd " "%2dd ago ")))
+;;; Zettelkasten (Org-roam)
 
-(defun geo-org-agenda-flush-rules ()
-  "Replace `─' runs in GUI Org Agenda with seamless 1px vector hairlines.
-Lilex's `─' overlaps adjacent cells (`lb=-1, rb=11`), causing bright stitch
-beads every 10px; `org-agenda' also reapplies `face' over string properties."
-  (when (display-graphic-p)
-    (let ((inhibit-read-only t))
-      (save-excursion
-        (goto-char (point-min))
-        (while (re-search-forward "─\\{2,\\}" nil t)
-          (let* ((beg (match-beginning 0))
-                 (end (match-end 0))
-                 (rule-face (if (eq (get-text-property beg 'face) 'org-agenda-current-time)
-                                'geo-agenda-now-rule
-                              'geo-agenda-rule))
-                 (ov (make-overlay beg end)))
-            (overlay-put ov 'evaporate t)
-            (overlay-put ov 'display
-                         (propertize (make-string (- end beg) ?\s) 'face rule-face))))))))
-
-(add-hook 'org-agenda-finalize-hook #'hl-line-mode)
-(add-hook 'org-agenda-finalize-hook #'geo-org-agenda-flush-rules 90)
-
-(use-package org-super-agenda
-  :after org-agenda
-  :demand t
-  :custom
-  (org-super-agenda-header-separator "")
-  (org-super-agenda-header-prefix "  ")
-  (org-super-agenda-groups nil)
-  :config
-  (set-face-attribute 'org-super-agenda-header nil :inherit 'geo-strong
-                      :family geo-font :weight 'semibold :height 1.0)
-  (org-super-agenda-mode 1))
-
-(defvar geo-agenda-inbox-block
-  '(tags "LEVEL=2+CATEGORY=\"inbox\""
-         ((org-agenda-overriding-header "Inbox · SPC n p sorts it"))))
-
-(with-eval-after-load 'org-agenda
-  (setq org-agenda-custom-commands
-        `(("d" "Today"
-           ((agenda "" ((org-agenda-span 'day)
-                        (org-super-agenda-groups
-                         '((:name "Today" :time-grid t :date today
-                                  :scheduled today :deadline today)
-                           (:name "Overdue" :scheduled past :deadline past)
-                           (:name "Coming up" :anything t)))))
-            (todo "NEXT" ((org-agenda-overriding-header "Next actions")
-                          (org-super-agenda-groups '((:auto-parent t)))))
-            (todo "WAIT" ((org-agenda-overriding-header "Waiting")))
-            ,geo-agenda-inbox-block
-            (stuck "" ((org-agenda-overriding-header "Projects without a next action")))))
-          ("w" "Week in review"
-           ((agenda "" ((org-agenda-span 7)
-                        (org-agenda-start-day "-6d")
-                        (org-agenda-start-on-weekday nil)
-                        (org-agenda-show-log 'only)
-                        (org-agenda-log-mode-items '(closed))
-                        (org-agenda-archives-mode t)
-                        (org-agenda-overriding-header "Done this week")))
-            ,geo-agenda-inbox-block
-            (stuck "" ((org-agenda-overriding-header "Projects without a next action")))
-            (todo "WAIT" ((org-agenda-overriding-header "Waiting")))
-            (tags "someday+LEVEL=2" ((org-agenda-overriding-header "Someday"))))))))
-
-(defun geo-roam-template (key type &optional body)
-  "Return an org-roam capture template for notes of TYPE under KEY."
-  `(,key ,type plain ,(concat (or body "") "%?")
-         :target (file+head "${slug}.org"
-                            ,(format "#+title: ${title}\n#+filetags: :%s:\n#+startup: content\n\n" type))
-         :unnarrowed t))
+(defun geo-roam-template (key type &optional body immediate)
+  "Return an Org-roam capture template for TYPE under KEY.
+With BODY, seed the note body; with IMMEDIATE, finish capture at once."
+  (let ((template (if (and body (string-search "%?" body))
+                      body
+                    (concat (or body "") "%?"))))
+    `(,key ,type plain ,template
+           :target (file+head "${slug}.org"
+                              ,(format "#+title: ${title}\n#+filetags: :%s:\n#+startup: content\n\n" type))
+           ,@(when immediate '(:immediate-finish t))
+           :unnarrowed t)))
 
 (use-package org-roam
   :after org
@@ -532,9 +899,19 @@ beads every 10px; `org-agenda' also reapplies `face' over string properties."
    (concat "${title:*} " (propertize "${tags:30}" 'face 'shadow)))
   (org-roam-capture-templates
    (list (geo-roam-template "p" "permanent")
-         (geo-roam-template "l" "literature" "source: ")
-         (geo-roam-template "h" "hub")))
+         (geo-roam-template "l" "literature" "- Source :: %?\n\n")
+         (geo-roam-template "c" "course"
+                            "- Course :: %?\n- Topic :: \n\n* Key Ideas\n\n* Examples\n\n* Questions\n")
+         (geo-roam-template "d" "doc"
+                            "#+options: toc:2 num:nil\n\n* Overview\n%?\n\n* Architecture\n\n* References\n")
+         (geo-roam-template "i" "index")))
   :config
+  ;; Surface explicit backlinks, ROAM_REFS links, and plain-text mentions so
+  ;; connections emerge naturally without manual upkeep.
+  (setq org-roam-mode-sections
+        (list #'org-roam-backlinks-section
+              #'org-roam-reflinks-section
+              #'org-roam-unlinked-references-section))
   (add-to-list 'display-buffer-alist
                '("\\`\\*org-roam\\*\\'"
                  (display-buffer-in-side-window)
@@ -543,17 +920,63 @@ beads every 10px; `org-agenda' also reapplies `face' over string properties."
                  (window-width . 0.3)))
   (org-roam-db-autosync-mode 1))
 
+(defun geo-roam-insert-immediate ()
+  "Insert an `id:' link to a note, creating a permanent stub silently if needed."
+  (interactive)
+  (org-roam-node-insert nil :templates (list (geo-roam-template "p" "permanent" nil t))))
+
+(defun geo-roam-find-index ()
+  "Open or create an `:index:' MOC note."
+  (interactive)
+  (org-roam-node-find
+   nil nil
+   (lambda (node) (member "index" (org-roam-node-tags node)))
+   nil
+   :templates (list (geo-roam-template "i" "index"))))
+
+(defun geo-org-paste-image ()
+  "Save a PNG image from the Wayland clipboard to `files/' and insert a link."
+  (interactive)
+  (let ((has-png (with-temp-buffer
+                   (and (zerop (call-process "wl-paste" nil t nil "--list-types"))
+                        (progn (goto-char (point-min))
+                               (re-search-forward "^image/png$" nil t))))))
+    (unless has-png
+      (user-error "No PNG image in clipboard"))
+    (let* ((files-dir (geo-org-file "files/"))
+           (slug (replace-regexp-in-string
+                  "[^[:alnum:]_-]+" "-"
+                  (downcase (file-name-base (or buffer-file-name "note")))))
+           (dest (expand-file-name
+                  (format "%s-%s.png" slug (format-time-string "%Y%m%d-%H%M%S"))
+                  files-dir)))
+      (make-directory files-dir t)
+      (let ((status (with-temp-file dest
+                      (set-buffer-multibyte nil)
+                      (let ((coding-system-for-read 'no-conversion))
+                        (call-process "wl-paste" nil t nil "--type" "image/png")))))
+        (unless (and (zerop status)
+                     (file-exists-p dest)
+                     (> (file-attribute-size (file-attributes dest)) 0))
+          (ignore-errors (delete-file dest))
+          (error "Failed to save clipboard image via wl-paste")))
+      (insert (format "[[file:%s]]" (file-relative-name dest)))
+      (when (fboundp 'org-display-inline-images)
+        (org-display-inline-images nil t)))))
+
 (use-package org-roam-dailies
   :after org-roam
-  :commands (org-roam-dailies-goto-today org-roam-dailies-goto-date)
+  :commands (org-roam-dailies-goto-today
+             org-roam-dailies-goto-date
+             org-roam-dailies-capture-today)
   :custom
   (org-roam-dailies-directory "daily/")
   (org-roam-dailies-capture-templates
    '(("d" "default" entry
       "* %<%H:%M> %?"
       :target (file+head+olp "%<%Y-%m-%d>.org"
-                             "#+title: %<%Y-%m-%d %a>\n#+filetags: :daily:\n#+startup: content\n\n* Log\n\n* Notes\n"
-                             ("Log")))))
+                             "#+title: %<%Y-%m-%d %a>\n#+filetags: :daily:\n#+startup: content\n\n* Fleeting\n"
+                             ("Fleeting")))))
   :config
   (make-directory (expand-file-name org-roam-dailies-directory org-roam-directory) t))
 
@@ -570,112 +993,104 @@ beads every 10px; `org-agenda' also reapplies `face' over string properties."
   :custom
   (org-roam-ui-open-on-start t))
 
-(defun geo-capture ()
-  "Capture a thought or task into the inbox."
-  (interactive)
-  (org-capture nil "i"))
-
-(defun geo-agenda ()
-  "Show today's agenda, next actions and the inbox."
-  (interactive)
-  (org-agenda nil "d"))
-
-(defun geo-weekly-review ()
-  "Show the week in review."
-  (interactive)
-  (org-agenda nil "w"))
-
-(defun geo-inbox-item-p ()
-  "Return non-nil when point is on an item under the GTD inbox heading."
-  (and buffer-file-name
-       (file-equal-p buffer-file-name geo-gtd-file)
-       (not (org-before-first-heading-p))
-       (save-excursion
-         (org-back-to-heading t)
-         (and (> (org-outline-level) 1)
-              (equal (org-get-category) "inbox")))))
-
-(defun geo-goto-first-inbox-item ()
-  "Move to the first inbox item and return non-nil if there is one."
-  (let ((inbox (org-find-exact-headline-in-buffer "Inbox")))
-    (when inbox
-      (goto-char inbox)
-      (org-goto-first-child))))
-
-(defun geo-process-heading ()
-  "Ask what the inbox heading at point becomes, then file it."
-  (org-back-to-heading t)
-  (pcase (read-char-choice "Item: [t]ask  [n]ote  [d]elete " '(?t ?n ?d))
-    (?t (require 'org-refile)
-        (let ((state (or (org-get-todo-state)
-                         (pcase (read-char-choice "[n]ext  [t]odo  [w]ait " '(?n ?t ?w))
-                           (?n "NEXT") (?t "TODO") (?w "WAIT"))))
-              (target (org-refile-get-location "Refile to")))
-          (org-refile nil nil target)
-          (save-window-excursion
-            (save-excursion
-              (org-refile-goto-last-stored)
-              (unless (equal state (org-get-todo-state))
-                (org-todo state))))))
-    (?n (org-set-tags
-         (pcase (read-char-choice "[p]ermanent  [l]iterature  [h]ub " '(?p ?l ?h))
-           (?p "permanent") (?l "literature") (?h "hub")))
-        (org-id-get-create)
-        (org-roam-extract-subtree))
-    (?d (org-cut-subtree))))
-
-(defun geo-process-item ()
-  "Turn the inbox item at point into a task or a note, or delete it."
-  (interactive)
-  (let ((marker (and (derived-mode-p 'org-agenda-mode) (org-get-at-bol 'org-hd-marker))))
-    (when marker
-      (pop-to-buffer-same-window (marker-buffer marker))
-      (goto-char marker))
-    (unless (geo-inbox-item-p)
-      (find-file geo-gtd-file)
-      (widen)
-      (unless (geo-goto-first-inbox-item)
-        (goto-char (point-min))))
-    (if (geo-inbox-item-p)
-        (geo-process-heading)
-      (message "Inbox is empty"))))
-
 (defun geo-notes-search ()
   "Search the notes directory."
   (interactive)
   (consult-ripgrep org-directory))
-
-(defvar nano-agenda-busy-foregrounds (make-list 10 nil)
-  "Busy levels shown in the calendar; nano-agenda 0.3 reads but never defines it.")
-
-(defun geo-nano-agenda-palette ()
-  "Return ten Modus shades from the dim background to blue, for busy days."
-  (let ((from (modus-themes-get-color-value 'bg-dim))
-        (to (modus-themes-get-color-value 'bg-blue-intense)))
-    (mapcar (lambda (step)
-              (apply #'color-rgb-to-hex
-                     (append (cl-mapcar (lambda (a b) (+ a (* (/ step 9.0) (- b a))))
-                                        (color-name-to-rgb from) (color-name-to-rgb to))
-                             '(2))))
-            (number-sequence 0 9))))
-
-(use-package nano-agenda
-  :commands nano-agenda
-  :config
-  (setf (alist-get 'modus nano-agenda-palettes) (geo-nano-agenda-palette))
-  (setq nano-agenda-palette 'modus)
-  (pcase-dolist (`(,face . ,role)
-                 '((nano-agenda-time . geo-faded) (nano-agenda-weekend . geo-faded)
-                   (nano-agenda-holidays . geo-faded) (nano-agenda-outday . geo-faded)
-                   (nano-agenda-day-name . geo-faded) (nano-agenda-button . geo-faded)
-                   (nano-agenda-current-day . geo-strong)
-                   (nano-agenda-month-name . geo-strong)
-                   (nano-agenda-mouse . geo-subtle)))
-    (set-face-attribute face nil :inherit role))
-  (add-hook 'nano-agenda-mode-hook #'meow-motion-mode))
 
 (use-package ox-pandoc
   :after ox)
 
 (use-package ox-epub
   :after ox)
+
+(use-package ox-gfm
+  :after ox)
+
+(use-package org-transclusion
+  :after org
+  :commands (org-transclusion-add
+             org-transclusion-add-all
+             org-transclusion-remove
+             org-transclusion-remove-all
+             org-transclusion-mode
+             org-transclusion-open-source
+             org-transclusion-live-sync-start)
+  :custom
+  (org-transclusion-exclude-elements '(property-drawer keyword))
+  :config
+  (defun geo-org-transclusion-propertize ()
+    "Render transcluded prose with a clean 1px inline vertical hairline."
+    (if (not (display-graphic-p))
+        (propertize "| " 'face 'org-transclusion)
+      (concat (propertize " " 'display '(space :width (1)) 'face 'geo-org-transclusion-bar)
+              (propertize " " 'display '(space :width (10))))))
+  (defun geo-org-transclusion-propertize-source ()
+    "Render transclusion source prose with a clean 1px inline vertical hairline."
+    (if (not (display-graphic-p))
+        (propertize "| " 'face 'org-transclusion-source)
+      (concat (propertize " " 'display '(space :width (1)) 'face 'geo-org-transclusion-source-bar)
+              (propertize " " 'display '(space :width (10))))))
+  (advice-add 'org-transclusion-propertize-transclusion :override #'geo-org-transclusion-propertize)
+  (advice-add 'org-transclusion-propertize-source :override #'geo-org-transclusion-propertize-source))
+
+(use-package org-cliplink
+  :commands (org-cliplink org-cliplink-capture))
+
+;;; LaTeX Math & Previews
+
+;; Render inline LaTeX previews as crisp SVGs cached under `~/.local/state/emacs/'
+;; so `~/notes/' and Syncthing stay clean of generated `ltximg/' artifacts.
+;; Use `dvilualatex' so previews honor `org-latex-compiler' (`lualatex' / `fontspec')
+;; instead of aborting under pdfTeX `latex'.
+(defun geo-org-latex-overlay-transparent (beg end _image &optional _imagetype)
+  "Add `:mask 'heuristic' to SVG LaTeX preview overlays for PGTK transparency."
+  (dolist (ov (overlays-in beg end))
+    (when (eq (overlay-get ov 'org-overlay-type) 'org-latex-overlay)
+      (let ((disp (overlay-get ov 'display)))
+        (when (and (consp disp)
+                   (eq (car disp) 'image)
+                   (eq (plist-get (cdr disp) :type) 'svg)
+                   (not (plist-get (cdr disp) :mask)))
+          (overlay-put ov 'display
+                       (cons 'image (plist-put (copy-sequence (cdr disp))
+                                               :mask 'heuristic))))))))
+
+(with-eval-after-load 'org
+  (setq org-preview-latex-default-process 'dvisvgm
+        org-preview-latex-image-directory (geo-state-file "ltximg/")
+        org-format-latex-options
+        (thread-first (copy-sequence org-format-latex-options)
+          (plist-put :scale 1.85)
+          (plist-put :foreground 'default)
+          (plist-put :background "Transparent")))
+  (advice-add 'org--make-preview-overlay :after #'geo-org-latex-overlay-transparent)
+  (when-let* ((dvisvgm (copy-sequence (alist-get 'dvisvgm org-preview-latex-process-alist))))
+    (plist-put dvisvgm :programs '("dvilualatex" "dvisvgm"))
+    (plist-put dvisvgm :latex-compiler '("dvilualatex -interaction nonstopmode -output-directory %o %f"))
+    (setf (alist-get 'dvisvgm org-preview-latex-process-alist) dvisvgm)))
+
+;; Fast math input (`\` templates, `` ` `` Greek/symbols, `'` modifiers).
+;; Org 9.8's `org-cdlatex-mode' leaves `TAB' unbound in `org-cdlatex-mode-map'
+;; and calls `org-try-cdlatex-tab' inside `org-cycle-internal-local'; gate it on
+;; Meow Insert state so Normal/Motion `TAB' keeps folding blocks and drawers.
+(use-package cdlatex
+  :commands (org-cdlatex-mode cdlatex-mode)
+  :hook (org-mode . org-cdlatex-mode)
+  :config
+  (defun geo-org-try-cdlatex-tab (orig-fn)
+    "Only expand CDLaTeX templates on `TAB' while in Meow insert state."
+    (when (bound-and-true-p meow-insert-mode)
+      (funcall orig-fn)))
+  (advice-add 'org-try-cdlatex-tab :around #'geo-org-try-cdlatex-tab))
+
+(use-package org-fragtog
+  :hook (org-mode . org-fragtog-mode))
+
+(defun geo-org-latex-preview-dwim (&optional arg)
+  "Toggle LaTeX preview at point, or render the whole buffer with prefix ARG."
+  (interactive "P")
+  (require 'org)
+  (if arg
+      (org-latex-preview (if (equal arg '(64)) '(64) '(16)))
+    (org-latex-preview)))

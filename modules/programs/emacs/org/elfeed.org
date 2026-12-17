@@ -1,0 +1,150 @@
+#+title: Elfeed Subscriptions
+
+* Feeds                                                              :elfeed:
+
+** 1. Quantum                                                       :quantum:
+*** Academic                                                 :academic:daily:
+**** [[https://scottaaronson.blog/?feed=rss2][Shtetl-Optimized (Scott Aaronson)]]
+**** [[https://quantumfrontiers.com/feed/][Quantum Frontiers]]
+**** [[https://windowsontheory.org/feed/][Windows on Theory]]
+*** Critic                                                           :critic:
+**** [[https://gilkalai.wordpress.com/feed/][Combinatorics and more (Gil Kalai)]]
+*** Industry                                                :industry:weekly:
+**** [[https://aws.amazon.com/blogs/quantum-computing/feed/][AWS Quantum Computing Blog]]
+**** [[https://medium.com/feed/qiskit][Qiskit]]
+**** [[https://thequantuminsider.com/feed/][The Quantum Insider]]
+**** [[https://postquantum.com/feed/][PostQuantum]]
+*** ArXiv                                                             :arxiv:
+**** [[https://rss.arxiv.org/rss/quant-ph][arXiv quant-ph]]
+
+** 2. Security                                                     :security:
+*** Blogs                                                             :daily:
+**** [[https://blog.cryptographyengineering.com/feed/][A Few Thoughts on Cryptographic Engineering]]
+**** [[https://blog.trailofbits.com/index.xml][Trail of Bits Blog]]
+**** [[https://feeds.feedburner.com/GoogleOnlineSecurityBlog][Google Online Security Blog]]
+**** [[https://www.schneier.com/feed/atom/][Schneier on Security]]
+**** [[https://krebsonsecurity.com/feed/][Krebs on Security]]
+**** [[https://www.nist.gov/blogs/cybersecurity-insights/rss.xml][NIST Cybersecurity Insights]]
+*** Preprints                                                        :weekly:
+**** [[https://eprint.iacr.org/rss/rss.xml][IACR Cryptology ePrint Archive]]
+*** ArXiv                                                             :arxiv:
+**** [[https://rss.arxiv.org/rss/cs.CR][arXiv cs.CR]]
+
+** 3. Theory                                                         :theory:
+*** Blogs                                                             :daily:
+**** [[https://blog.computationalcomplexity.org/feeds/posts/default][Computational Complexity]]
+**** [[https://11011110.github.io/blog/feed.xml][0xDE (David Eppstein)]]
+**** [[https://agtb.wordpress.com/feed/][Algorithmic Game Theory Blog]]
+**** [[https://www.johndcook.com/blog/feed/][John D. Cook]]
+**** [[https://theory.report/atom.xml][Theory Report]]
+*** ArXiv                                                             :arxiv:
+**** [[https://rss.arxiv.org/rss/cs.CC][arXiv cs.CC]]
+**** [[https://rss.arxiv.org/rss/cs.DS][arXiv cs.DS]]
+
+** 4. Systems                                                       :systems:
+*** Blogs                                                             :daily:
+**** [[https://muratbuffalo.blogspot.com/feeds/posts/default][Murat Demirbas]]
+**** [[https://brooker.co.za/blog/rss.xml][Marc Brooker]]
+**** [[https://www.brendangregg.com/blog/rss.xml][Brendan Gregg]]
+**** [[https://notes.eatonphil.com/rss.xml][Phil Eaton]]
+**** [[https://danluu.com/atom.xml][Dan Luu]]
+**** [[https://jepsen.io/blog.rss][Jepsen]]
+**** [[https://jvns.ca/atom.xml][Julia Evans]]
+**** [[https://blog.cloudflare.com/rss/][Cloudflare Blog]]
+# **** [[https://queue.acm.org/rss/feeds/queuecontent.xml][ACM Queue]] — blocked by Cloudflare HTTP 403 challenge for curl/Elfeed
+*** Aggregators                                                      :weekly:
+**** [[https://lobste.rs/t/distributed.rss][Lobsters: Distributed]]
+**** [[https://lobste.rs/t/databases.rss][Lobsters: Databases]]
+**** [[https://lobste.rs/t/osdev.rss][Lobsters: OSDev]]
+*** ArXiv                                                             :arxiv:
+**** [[https://rss.arxiv.org/rss/cs.DC][arXiv cs.DC]]
+**** [[https://rss.arxiv.org/rss/cs.DB][arXiv cs.DB]]
+
+** 5. AI & Machine Learning                                              :ai:
+*** Blogs                                                             :daily:
+**** [[https://magazine.sebastianraschka.com/feed][Ahead of AI (Sebastian Raschka)]]
+**** [[https://www.interconnects.ai/feed][Interconnects]]
+**** [[https://www.normaltech.ai/feed][AI Snake Oil / Normal Tech]]
+*** Digests & Essays                                                 :weekly:
+**** [[https://thegradient.pub/rss/][The Gradient]]
+**** [[https://importai.substack.com/feed][Import AI]]
+**** [[https://huggingface.co/blog/feed.xml][Hugging Face Blog]]
+*** Critic                                                           :critic:
+**** [[https://garymarcus.substack.com/feed][Marcus on AI (Gary Marcus)]]
+*** ArXiv                                                             :arxiv:
+**** [[https://rss.arxiv.org/rss/cs.LG][arXiv cs.LG]]
+
+** 6. Programming Languages & Formal Methods                            :plt:
+*** Blogs                                                             :daily:
+**** [[https://www.hillelwayne.com/index.xml][Hillel Wayne]]
+**** [[https://blog.sigplan.org/feed/][SIGPLAN Blog]]
+*** Research & Aggregators                                           :weekly:
+**** [[https://semantic-domain.blogspot.com/feeds/posts/default][Semantic Domain]]
+**** [[https://www.tweag.io/rss.xml][Tweag Blog]]
+**** [[https://lobste.rs/t/plt.rss][Lobsters: PLT]]
+**** [[https://lobste.rs/t/formalmethods.rss][Lobsters: Formal Methods]]
+*** ArXiv                                                             :arxiv:
+**** [[https://rss.arxiv.org/rss/cs.PL][arXiv cs.PL]]
+**** [[https://rss.arxiv.org/rss/cs.LO][arXiv cs.LO]]
+
+** 7. Tools                                                           :tools:
+*** Linux & NixOS                                               :linux:daily:
+**** [[https://archlinux.org/feeds/news/][Arch Linux News]]
+**** [[https://nixos.org/blog/announcements-rss.xml][NixOS Announcements]]
+**** [[https://discourse.nixos.org/c/announcements/8.rss][NixOS Discourse Announcements]]
+**** [[https://lwn.net/headlines/rss][LWN.net]]
+*** Emacs                                                       :emacs:daily:
+**** [[https://sachachua.com/blog/category/emacs-news/feed/][Sacha Chua Emacs News]]
+**** [[https://protesilaos.com/codelog.xml][Protesilaos Stavrou]]
+**** [[https://www.masteringemacs.org/feed][Mastering Emacs]]
+**** [[https://planet.emacslife.com/atom.xml][Planet Emacslife]]
+**** [[https://irreal.org/blog/?feed=rss2][Irreal]]
+*** LaTeX & Typst                                         :latex:typst:weekly:
+**** [[https://www.latex-project.org/feed.xml][The LaTeX Project News]]
+**** [[https://www.texdev.net/feed.xml][Some TeX Developments]]
+**** [[https://typst.app/blog/atom.xml][Typst Blog]]
+*** Languages                                                   :lang:weekly:
+**** [[https://go.dev/blog/feed.atom][The Go Blog]]
+**** [[https://blog.rust-lang.org/feed.xml][Rust Blog]]
+**** [[https://this-week-in-rust.org/atom.xml][This Week in Rust]]
+**** [[https://ziglang.org/news/index.xml][Zig News]]
+**** [[https://github.com/odin-lang/Odin/releases.atom][Odin Releases]]
+**** [[https://isocpp.org/blog/rss][Standard C++]]
+**** [[https://herbsutter.com/feed/][Sutter's Mill]]
+*** Array Languages                                              :apl:weekly:
+# **** [[https://www.arraycast.com/episodes?format=rss][ArrayCast]] — 2025 redesign broke old URL; replacement https://www.arraycast.com/podcast.rss is 12.78 MB (slow for Elfeed)
+**** [[https://github.com/uiua-lang/uiua/releases.atom][Uiua Releases]]
+**** [[https://github.com/RubenVerg/tinyapl/releases.atom][TinyAPL Releases]]
+**** [[https://github.com/dzaima/CBQN/releases.atom][CBQN Releases]]
+*** Challenges
+# **** [[https://www.reddit.com/r/adventofcode/.rss][r/adventofcode]] — HTTP 429 Too Many Requests (Reddit rate-limits unauthenticated RSS readers)
+
+** 8. Career & MSCS                                                  :career:
+*** Engineering & Leadership                                         :weekly:
+**** [[https://lethain.com/feeds/][Irrational Exuberance (Will Larson)]]
+**** [[https://charity.wtf/feed][charity.wtf]]
+**** [[https://randsinrepose.com/feed/][Rands in Repose]]
+**** [[https://newsletter.pragmaticengineer.com/feed][The Pragmatic Engineer]]
+*** Jobs                                                               :jobs:
+**** [[https://hnrss.org/whoishiring/jobs][HN Who Is Hiring]]
+**** [[https://cstheory-jobs.org/feed/][CS Theory Jobs]]
+*** MSCS & Research Programs                                           :mscs:
+**** [[https://www.scholars4dev.com/feed/][Scholars4Dev]]
+# **** [[https://www.reddit.com/r/gradadmissions/top/.rss?t=week][r/gradadmissions]] — HTTP 404 Atom Not Found
+**** [[https://cra.org/feed/][Computing Research Association (CRA)]]
+
+** 9. Math & Learning                                                  :math:
+*** Mathematics                                                       :daily:
+**** [[https://terrytao.wordpress.com/feed/][What's new (Terence Tao)]]
+**** [[https://blog.evanchen.cc/feeds/all.atom.xml][Evan Chen]]
+**** [[https://www.youtube.com/feeds/videos.xml?channel_id=UCYO_jab_esuFRV4b17AJtAw][3Blue1Brown]] :video:
+*** Learning & Deep Work                                    :learning:weekly:
+**** [[https://calnewport.com/feed/][Cal Newport]]
+**** [[https://www.scotthyoung.com/blog/feed/][Scott H Young]]
+
+** 10. Wildcards                                                       :wild:
+*** [[https://www.quantamagazine.org/feed/][Quanta Magazine]]
+*** [[https://aeon.co/feed.rss][Aeon]]
+*** [[https://worksinprogress.co/rss.xml][Works in Progress]]
+*** [[https://restofworld.org/feed/latest/][Rest of World]]
+*** [[https://feeds.arstechnica.com/arstechnica/science][Ars Technica Science]]

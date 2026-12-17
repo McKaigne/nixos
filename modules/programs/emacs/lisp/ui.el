@@ -18,12 +18,25 @@
                 Info-mode-hook Man-mode-hook))
   (add-hook hook #'geo-prose-line-spacing))
 
+(defun geo-elfeed-line-spacing ()
+  "Use generous editorial leading in Elfeed article reading buffers."
+  (setq-local line-spacing 0.15))
+
+(add-hook 'elfeed-show-mode-hook #'geo-elfeed-line-spacing)
+
+(defun geo-elfeed-search-line-spacing ()
+  "Use calm card leading in Elfeed search buffers."
+  (setq-local line-spacing 0.12))
+
+(add-hook 'elfeed-search-mode-hook #'geo-elfeed-search-line-spacing)
+
 (defun geo-dense-line-spacing ()
   "Use Lilex's natural leading (~1.36x em) in scannable lists, tables, and prompts."
   (setq-local line-spacing 0))
 
 (dolist (hook '(dired-mode-hook csv-mode-hook geo-sheet-mode-hook
-                sqlite-mode-hook minibuffer-setup-hook))
+                sqlite-mode-hook minibuffer-setup-hook
+                biblio-selection-mode-hook))
   (add-hook hook #'geo-dense-line-spacing))
 
 (set-face-attribute 'default nil :family geo-font :weight 'regular)
@@ -185,11 +198,7 @@
 
 (defface geo-agenda-rule
   '((t :inherit geo-faded))
-  "Face for continuous 1px horizontal rules and time-grid lines in Org Agenda.")
-
-(defface geo-agenda-now-rule
-  '((t :inherit default))
-  "Face for the continuous 1px `now' horizontal rule in Org Agenda.")
+  "Face for flush continuous horizontal dividers in GTD agenda buffers.")
 
 (defvar geo-label-cache (make-hash-table :test #'equal))
 
@@ -355,6 +364,43 @@ Optional FONT-FAMILY overrides `geo-font'.  ARGS are forwarded to `svg-lib-tag'.
                  :fill page :x (+ bw (/ tw 2.0)) :y (+ (/ h 2.0) 0.5))
        (svg-image svg :ascent 'center :scale 0.5 :mask 'heuristic)))))
 
+(defun geo-svg-checkbox (state)
+  "Return a minimal monochrome SVG checkbox image for STATE (`empty', `partial', `done')."
+  (geo-svg-cached
+   (list 'checkbox state)
+   (lambda ()
+     (require 'svg)
+     (let* ((m (geo-svg-metrics))
+            (h (plist-get m :h))
+            (size 13.0)
+            (w (max 18 (round (+ size 4))))
+            (x (/ (- w size) 2.0))
+            (y (/ (- h size) 2.0))
+            (faded (or (geo-faded-color) "#86868e"))
+            (page (or (geo-hex-color (face-background 'default nil t) 'bg-main) "#0d0e1c"))
+            (svg (svg-create (* w 2) (* h 2)
+                             :viewBox (format "0 0 %d %d" w h))))
+       (pcase state
+         ('empty
+          (svg-rectangle svg x y size size
+                         :fill "none" :stroke faded :stroke-width 1.35 :rx 3))
+         ('partial
+          (svg-rectangle svg x y size size
+                         :fill "none" :stroke faded :stroke-width 1.35 :rx 3)
+          (svg-line svg (+ x 3.2) (/ h 2.0) (- (+ x size) 3.2) (/ h 2.0)
+                    :stroke faded :stroke-width 1.5 :stroke-linecap "round"))
+         ('done
+          (svg-rectangle svg x y size size
+                         :fill faded :rx 3)
+          (svg-node svg 'path
+                    :d (format "M %.2f %.2f L %.2f %.2f L %.2f %.2f"
+                               (+ x 3.0) (+ y (* size 0.52))
+                               (+ x (* size 0.43)) (+ y (* size 0.72))
+                               (+ x (- size 2.8)) (+ y (* size 0.28)))
+                    :fill "none" :stroke page :stroke-width 1.65
+                    :stroke-linecap "round" :stroke-linejoin "round")))
+       (svg-image svg :ascent 'center :scale 0.5 :mask 'heuristic)))))
+
 (defun geo-set-face (face &rest attributes)
   "Set ATTRIBUTES on FACE when it exists."
   (when (facep face)
@@ -418,8 +464,10 @@ Optional FONT-FAMILY overrides `geo-font'.  ARGS are forwarded to `svg-lib-tag'.
             (annot (or (modus-themes-get-color-value 'blue-warmer) salient))
             (blue-cooler (or (modus-themes-get-color-value 'blue-cooler) salient))
             (blue-warmer (or (modus-themes-get-color-value 'blue-warmer) salient))
+            (green (or (modus-themes-get-color-value 'green) salient))
             (green-cooler (or (modus-themes-get-color-value 'green-cooler) salient))
             (green-warmer (or (modus-themes-get-color-value 'green-warmer) salient))
+            (red (or (modus-themes-get-color-value 'red) popout))
             (red-cooler (or (modus-themes-get-color-value 'red-cooler) popout))
             (red-faint (or (modus-themes-get-color-value 'red-faint) popout))
             (yellow-faint (or (modus-themes-get-color-value 'yellow-faint) popout))
@@ -535,10 +583,6 @@ Optional FONT-FAMILY overrides `geo-font'.  ARGS are forwarded to `svg-lib-tag'.
         (geo-set-face 'dirvish-hl-line :inherit nil :background hl-bg :extend t)
         (geo-set-face 'dirvish-hl-line-inactive :inherit nil :background hl-bg-inactive :extend t)
         (geo-set-face 'geo-dirvish-guide-bar :inherit nil :background (geo-shade 0.30))
-        (geo-set-face 'geo-agenda-rule :inherit nil :foreground 'unspecified
-                       :background 'unspecified :strike-through (geo-shade 0.35))
-        (geo-set-face 'geo-agenda-now-rule :inherit nil :foreground 'unspecified
-                       :background 'unspecified :strike-through text)
         (dolist (face '(dirvish-file-size dirvish-file-time))
           (geo-set-face face :inherit 'geo-faded :foreground 'unspecified
                          :family geo-font))
@@ -672,7 +716,89 @@ Optional FONT-FAMILY overrides `geo-font'.  ARGS are forwarded to `svg-lib-tag'.
         (geo-set-face 'embrace-help-mark-func-face :inherit nil :family geo-font
                        :foreground fg-dim)
         (geo-set-face 'corfu-current :inherit nil :family geo-font :slant 'normal
-                       :background popup-hl :foreground text :weight 'bold))
+                       :background popup-hl :foreground text :weight 'bold)
+        ;; Org Agenda & Super Agenda
+        (geo-set-face 'org-agenda-structure :inherit nil :family geo-font
+                       :foreground text :weight 'semibold :height 1.15)
+        (geo-set-face 'org-super-agenda-header :inherit nil :family geo-font
+                       :foreground fg-alt :weight 'semibold :height 0.88
+                       :overline nil :underline nil)
+        (geo-set-face 'org-agenda-date :inherit nil :family geo-font
+                       :foreground fg-dim :weight 'semibold :underline nil)
+        (geo-set-face 'org-agenda-date-today :inherit nil :family geo-font
+                       :foreground text :weight 'bold :height 1.15
+                       :underline nil :overline nil :box nil)
+        (geo-set-face 'org-agenda-date-weekend :inherit nil :family geo-font
+                       :foreground faded :weight 'semibold :underline nil)
+        (geo-set-face 'org-agenda-current-time :inherit nil :family geo-font
+                       :foreground yellow-warmer :weight 'semibold)
+        (geo-set-face 'org-agenda-done :inherit 'geo-faded :family geo-font
+                       :foreground 'unspecified :strike-through nil)
+        (geo-set-face 'org-agenda-dimmed-todo-face :inherit 'geo-faded :family geo-font
+                       :foreground 'unspecified)
+        (geo-set-face 'org-scheduled :inherit nil :family geo-font
+                       :foreground text :weight 'regular)
+        (geo-set-face 'org-scheduled-today :inherit nil :family geo-font
+                       :foreground text :weight 'regular)
+        (geo-set-face 'org-scheduled-previously :inherit nil :family geo-font
+                       :foreground yellow-faint)
+        (geo-set-face 'org-upcoming-deadline :inherit nil :family geo-font
+                       :foreground yellow-warmer)
+        (geo-set-face 'org-imminent-deadline :inherit nil :family geo-font
+                       :foreground red-faint :weight 'bold)
+        ;; Elfeed & shr
+        (geo-set-face 'elfeed-search-date-face :inherit 'geo-faded :family geo-font
+                       :foreground 'unspecified)
+        (geo-set-face 'elfeed-search-title-face :inherit 'geo-faded :family geo-font
+                       :foreground 'unspecified :weight 'regular)
+        (geo-set-face 'elfeed-search-unread-title-face :inherit nil :family geo-font
+                       :foreground text :weight 'semibold)
+        (geo-set-face 'elfeed-search-feed-face :inherit nil :family geo-font
+                       :foreground fg-alt :weight 'regular)
+        (geo-set-face 'elfeed-search-tag-face :inherit 'geo-faded :family geo-font
+                       :foreground 'unspecified :weight 'regular)
+        (geo-set-face 'elfeed-search-filter-face :inherit nil :family geo-font
+                       :foreground salient :weight 'semibold)
+        (geo-set-face 'elfeed-show-title-face :inherit nil :family geo-font
+                       :foreground text :weight 'bold :height 1.38)
+        (geo-set-face 'elfeed-show-author-face :inherit nil :family geo-font
+                       :foreground fg-dim :weight 'regular)
+        (geo-set-face 'elfeed-show-feed-face :inherit nil :family geo-font
+                       :foreground cyan-faint :weight 'semibold)
+        (geo-set-face 'elfeed-show-tag-face :inherit nil :family geo-font
+                       :foreground green :weight 'regular)
+        (geo-set-face 'elfeed-show-misc-face :inherit 'geo-faded :family geo-font
+                       :foreground 'unspecified)
+        (geo-set-face 'shr-h1 :inherit nil :family geo-font
+                       :height 1.25 :weight 'bold :foreground text)
+        (geo-set-face 'shr-h2 :inherit nil :family geo-font
+                       :height 1.14 :weight 'semibold :foreground text)
+        (geo-set-face 'shr-h3 :inherit nil :family geo-font
+                       :height 1.05 :weight 'semibold :foreground fg-alt)
+        (geo-set-face 'shr-link :foreground salient :underline t)
+        ;; Research, transclusion, and Olivetti
+        (geo-set-face 'citar :inherit 'geo-faded :family geo-font
+                       :foreground 'unspecified)
+        (geo-set-face 'citar-highlight :inherit nil :family geo-font
+                       :foreground salient :weight 'semibold)
+        (geo-set-face 'org-cite :inherit nil :family geo-font :foreground cyan-faint)
+        (geo-set-face 'org-cite-key :inherit nil :family geo-font
+                       :foreground salient :underline nil)
+        (geo-set-face 'org-transclusion-fringe :inherit nil
+                       :foreground salient :background bg-main)
+        (geo-set-face 'org-transclusion-source-fringe :inherit nil
+                       :foreground green :background bg-main)
+        (geo-set-face 'bookmark-face :inherit nil
+                       :foreground (geo-mix-colors salient bg-main 0.75)
+                       :background bg-main)
+        (geo-set-face 'org-transclusion :inherit nil :background 'unspecified :extend t)
+        (geo-set-face 'org-transclusion-source :inherit nil :background 'unspecified :extend t)
+        (geo-set-face 'org-checkbox :inherit 'geo-faded :foreground 'unspecified
+                       :weight 'regular)
+        (geo-set-face 'geo-agenda-rule :inherit nil
+                       :underline (list :color (geo-mix-colors border bg-main 0.45) :position t)
+                       :extend t :height 0.4)
+        (geo-set-face 'olivetti-fringe :inherit nil :background 'unspecified))
       (geo-set-face 'corfu-border :background border)
       (geo-set-face 'completion-preview :inherit 'geo-faded :foreground 'unspecified)
       (geo-set-face 'completion-preview-common :inherit 'geo-faded
@@ -745,7 +871,9 @@ Optional FONT-FAMILY overrides `geo-font'.  ARGS are forwarded to `svg-lib-tag'.
 
 (add-hook 'after-init-hook
           (lambda ()
-            (dolist (feature '(org org-agenda org-modern markdown-mode nov
+            (dolist (feature '(org org-modern org-agenda org-super-agenda oc bookmark
+                               markdown-mode nov elfeed shr olivetti
+                               citar org-transclusion org-noter biblio
                                dirvish dirvish-widgets dirvish-vc dirvish-fd dirvish-subtree
                                corfu corfu-popupinfo marginalia consult which-key eldoc-box
                                hl-line csv-mode avy ace-window iedit iedit-lib wgrep
@@ -753,6 +881,11 @@ Optional FONT-FAMILY overrides `geo-font'.  ARGS are forwarded to `svg-lib-tag'.
                                sly web-mode agent-shell devdocs))
               (with-eval-after-load feature
                 (geo-quiet-faces)))))
+
+(with-eval-after-load 'bookmark
+  (when (display-graphic-p)
+    (define-fringe-bitmap 'geo-bookmark-bar (make-vector 10 7) nil 3 'center)
+    (setq bookmark-fringe-mark 'geo-bookmark-bar)))
 
 (add-hook 'enable-theme-functions #'geo-quiet-faces 90)
 (defun geo-theme-faces ()
@@ -909,7 +1042,7 @@ terminal's own background, so it gets the theme's for the derivation."
   (hl-line-mode -1))
 
 (dolist (hook '(ghostel-mode-hook pdf-view-mode-hook nov-mode-hook
-                vundo-mode-hook nano-agenda-mode-hook))
+                vundo-mode-hook))
   (add-hook hook #'geo-disable-hl-line))
 
 (defun geo-keyword-tag (keyword)
@@ -1015,7 +1148,8 @@ Active/urgent keywords use body text color; deferred/done keywords use faded."
                      better-jumper-jump-backward better-jumper-jump-forward
                      goto-last-change
                      xref-find-definitions xref-go-back consult-line
-                     consult-imenu consult-ripgrep))
+                     consult-imenu consult-ripgrep
+                     geo-agenda-dashboard geo-project-goto-todos citar-open-notes))
     (add-to-list 'pulsar-pulse-functions command))
   (pulsar-global-mode 1))
 

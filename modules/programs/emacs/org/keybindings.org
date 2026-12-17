@@ -122,15 +122,17 @@ in insert state, it inserts a newline.
 
 Org buffers use ~Lilex~ throughout for headings, body prose, code blocks,
 inline ~code~, and native ~org-modern~ box-drawing tables, with ~org-modern~
-fold indicators (~◉~ / ~◯~ on level 1, ~│~ / ~└~ on nested headings), block
-fringes, horizontal rules, and ~...~ ellipses. ~TAB~ toggles the current subtree
-(~S-TAB~ cycles the whole file, or moves back a cell inside tables; ~>~ / ~<~
-move columns).
+fold indicators (~◉~ / ~◯~ on level 1, ~│~ / ~└~ on nested headings), chinless
+C2 code blocks, inline G1 ~d2~ / ~mermaid~ SVG diagrams, horizontal rules, and
+~...~ ellipses. ~TAB~ toggles the current subtree (~S-TAB~ cycles the whole
+file, or moves back a cell inside tables; ~>~ / ~<~ move columns).
 
-~SPC n C~ opens a month calendar below the current window with the selected
-day's agenda beside it; busier days are shaded. The arrow keys move by day, ~t~
-jumps to today, and ~q~ or ~Esc~ closes it. (~SPC n n~ captures to the inbox, and
-~SPC n p~ sorts it.)
+Notes form a pure Org-roam Zettelkasten under ~/notes/roam~: ~SPC n d~ / ~SPC n n~
+log fleeting thoughts in today's daily note, ~SPC n f~ opens or creates a
+~permanent~, ~literature~, or ~index~ note, ~SPC n i~ / ~SPC n I~ insert links
+(including instant stub notes without leaving your buffer), ~SPC n l~ shows
+backlinks and unlinked mentions, ~SPC n m~ jumps to index MOCs, and ~SPC n v~
+pastes Wayland clipboard PNGs directly into ~/notes/files/~.
 
 * Terminal (ghostel)
 
@@ -161,6 +163,31 @@ Escape to the program. ~C-.~ stays with GeoMacs.
 | ~(~           | toggle details                               |
 | ~g~           | refresh                                      |
 | ~Esc~         | back to the previous buffer                  |
+
+* Feeds (elfeed)
+
+~SPC o r~ opens Elfeed in motion state (~j~ / ~k~ move, ~RET~ opens an article, ~Esc~ closes the article or quits Elfeed).
+
+| Key | Scope | Action | Command |
+|-----+-------+--------+---------|
+| ~d~ | search | daily unread (~@1-week-ago +unread +daily~) | ~geo-elfeed-view~ |
+| ~w~ | search | weekly unread (~@2-weeks-ago +unread +weekly~) | ~geo-elfeed-view~ |
+| ~a~ | search | arXiv unread (~@1-week-ago +unread +arxiv~) | ~geo-elfeed-view~ |
+| ~C~ | search | critics (~@2-weeks-ago +unread +critic~) | ~geo-elfeed-view~ |
+| ~W~ | search | wildcards (~@2-weeks-ago +unread +wild~) | ~geo-elfeed-view~ |
+| ~J~ | search | jobs (~@2-weeks-ago +unread +jobs~) | ~geo-elfeed-view~ |
+| ~M~ | search | MSCS (~@2-weeks-ago +unread +mscs~) | ~geo-elfeed-view~ |
+| ~*~ | search | favorites (~+fav~) | ~geo-elfeed-view~ |
+| ~A~ | search | all unread (~@2-weeks-ago +unread~) | ~geo-elfeed-view~ |
+| ~c~ | search / show | capture literature note | ~geo-elfeed-capture-note~ |
+| ~t~ | search / show | capture GTD TODO | ~geo-elfeed-capture-todo~ |
+| ~e~ | search / show | toggle fav | ~geo-elfeed-toggle-fav~ |
+| ~o~ | search / show | open in browser | ~elfeed-search-browse-url~ / ~elfeed-show-visit~ |
+| ~v~ | search / show | play video in mpv | ~elfeed-tube-mpv~ |
+| ~F~ | search / show | fetch YouTube transcript/info | ~elfeed-tube-fetch~ |
+| ~G~ | search | update all feeds | ~elfeed-update~ |
+| ~r~ | search | mark read | ~elfeed-search-untag-all-unread~ |
+| ~u~ | search | mark unread | ~elfeed-search-tag-all-unread~ |
 
 * Leader (SPC)
 
@@ -357,26 +384,48 @@ Escape to the program. ~C-.~ stays with GeoMacs.
 
 ** ~SPC n~ notes
 
-| Key       | Action                | Command                      |
-|-----------+-----------------------+------------------------------|
-| ~SPC n a~ | agenda                | ~geo-agenda~                |
-| ~SPC n c~ | calendar              | ~nano-agenda~                |
-| ~SPC n d~ | today's daily note    | ~org-roam-dailies-goto-today~ |
-| ~SPC n D~ | daily note for a date | ~org-roam-dailies-goto-date~ |
-| ~SPC n e~ | export                | ~org-export-dispatch~        |
-| ~SPC n f~ | find or create note   | ~org-roam-node-find~         |
-| ~SPC n g~ | note graph            | ~org-roam-ui-open~           |
-| ~SPC n i~ | insert note link      | ~org-roam-node-insert~       |
-| ~SPC n I~ | toggle inline images  | ~org-toggle-inline-images~   |
-| ~SPC n l~ | backlinks             | ~org-roam-buffer-toggle~     |
-| ~SPC n n~ | capture to inbox      | ~geo-capture~               |
-| ~SPC n p~ | process inbox item    | ~geo-process-item~          |
-| ~SPC n r~ | weekly review         | ~geo-weekly-review~         |
-| ~SPC n s~ | search notes          | ~geo-notes-search~          |
-| ~SPC n t~ | +table                | /menu below/                 |
-| ~SPC n T~ | tangle code blocks    | ~org-babel-tangle~           |
-| ~SPC n w~ | +writing              | /menu below/                 |
-| ~SPC n W~ | writing mode          | ~geo-writing-mode~          |
+| Key       | Action                    | Command                          |
+|-----------+---------------------------+----------------------------------|
+| ~SPC n a~ | add alias                 | ~org-roam-alias-add~             |
+| ~SPC n b~ | +bib & research           | /menu below/                     |
+| ~SPC n c~ | capture (GTD/project/link) | ~org-capture~                   |
+| ~SPC n d~ | today's daily note        | ~org-roam-dailies-goto-today~    |
+| ~SPC n D~ | daily note for a date     | ~org-roam-dailies-goto-date~     |
+| ~SPC n e~ | export                    | ~org-export-dispatch~            |
+| ~SPC n f~ | find or create note       | ~org-roam-node-find~             |
+| ~SPC n g~ | note graph                | ~org-roam-ui-open~               |
+| ~SPC n i~ | insert note link          | ~org-roam-node-insert~           |
+| ~SPC n I~ | insert stub link          | ~geo-roam-insert-immediate~      |
+| ~SPC n k~ | insert link from clipboard | ~org-cliplink~                  |
+| ~SPC n l~ | backlinks                 | ~org-roam-buffer-toggle~         |
+| ~SPC n L~ | toggle LaTeX math preview | ~geo-org-latex-preview-dwim~     |
+| ~SPC n m~ | index notes (MOC)         | ~geo-roam-find-index~            |
+| ~SPC n n~ | capture fleeting thought  | ~org-roam-dailies-capture-today~ |
+| ~SPC n o~ | GTD dashboard             | ~geo-agenda-dashboard~           |
+| ~SPC n O~ | agenda dispatcher         | ~org-agenda~                     |
+| ~SPC n p~ | toggle inline images      | ~org-toggle-inline-images~       |
+| ~SPC n P~ | project README TODOs      | ~geo-project-goto-todos~         |
+| ~SPC n r~ | random note               | ~org-roam-node-random~           |
+| ~SPC n R~ | add reference (URL/DOI)   | ~org-roam-ref-add~               |
+| ~SPC n s~ | search notes              | ~geo-notes-search~               |
+| ~SPC n t~ | +table                    | /menu below/                     |
+| ~SPC n T~ | tangle code blocks        | ~org-babel-tangle~               |
+| ~SPC n v~ | paste clipboard image     | ~geo-org-paste-image~            |
+| ~SPC n w~ | +writing                  | /menu below/                     |
+| ~SPC n W~ | writing mode              | ~geo-writing-mode~               |
+| ~SPC n x~ | extract subtree to note   | ~org-roam-extract-subtree~       |
+| ~SPC n z~ | +transclusion             | /menu below/                     |
+
+*** ~SPC n b~ bib & research
+
+| Key         | Action                    | Command                 |
+|-------------+---------------------------+-------------------------|
+| ~SPC n b c~ | insert citation           | ~citar-insert-citation~ |
+| ~SPC n b o~ | open PDF or URL           | ~citar-open~            |
+| ~SPC n b n~ | open/create lit note      | ~citar-open-notes~      |
+| ~SPC n b l~ | lookup paper (DOI/arXiv)  | ~biblio-lookup~         |
+| ~SPC n b p~ | annotate PDF (org-noter)  | ~org-noter~             |
+| ~SPC n b r~ | refresh bibliography      | ~geo-bib-refresh~       |
 
 *** ~SPC n t~ table
 
@@ -410,26 +459,40 @@ A novel is a folder with a ~.binder.el~ file listing its chapter files in order;
 | ~SPC n w g~ | session word goal    | ~geo-writing-goal~       |
 | ~SPC n w i~ | chapter notes        | ~binder-toggle-notes~     |
 | ~SPC n w k~ | prose lint (harper)  | ~geo-prose-lint-mode~    |
-| ~SPC n w n~ | next chapter         | ~binder-next~             |
-| ~SPC n w p~ | previous chapter     | ~binder-previous~         |
-| ~SPC n w t~ | typewriter centering | ~geo-typewriter-mode~    |
-| ~SPC n w w~ | writing mode         | ~geo-writing-mode~       |
+| ~SPC n w n~ | next chapter              | ~binder-next~              |
+| ~SPC n w o~ | centered prose (olivetti) | ~olivetti-mode~            |
+| ~SPC n w p~ | previous chapter          | ~binder-previous~          |
+| ~SPC n w t~ | typewriter centering      | ~geo-typewriter-mode~      |
+| ~SPC n w w~ | writing mode              | ~geo-writing-mode~         |
+
+*** ~SPC n z~ transclusion
+
+| Key         | Action                   | Command                             |
+|-------------+--------------------------+-------------------------------------|
+| ~SPC n z a~ | add transclusion         | ~org-transclusion-add~              |
+| ~SPC n z A~ | add all transclusions    | ~org-transclusion-add-all~          |
+| ~SPC n z r~ | remove transclusion      | ~org-transclusion-remove~           |
+| ~SPC n z R~ | remove all transclusions | ~org-transclusion-remove-all~       |
+| ~SPC n z m~ | toggle transclusion mode | ~org-transclusion-mode~             |
+| ~SPC n z o~ | open source note         | ~org-transclusion-open-source~      |
+| ~SPC n z l~ | live-sync transclusion   | ~org-transclusion-live-sync-start~  |
 
 ** ~SPC o~ open
 
-| Key       | Action                 | Command                 |
-|-----------+------------------------+-------------------------|
-| ~SPC o -~ | directory of this file | ~dired-jump~            |
-| ~SPC o a~ | agenda                 | ~geo-agenda~           |
-| ~SPC o b~ | default browser        | ~browse-url-of-file~    |
-| ~SPC o c~ | calendar               | ~nano-agenda~           |
-| ~SPC o d~ | docker                 | ~docker~                |
+| Key       | Action                 | Command                |
+|-----------+------------------------+------------------------|
+| ~SPC o -~ | directory of this file | ~dired-jump~           |
+| ~SPC o a~ | GTD dashboard          | ~geo-agenda-dashboard~ |
+| ~SPC o b~ | default browser        | ~browse-url-of-file~   |
+| ~SPC o d~ | docker                 | ~docker~               |
 | ~SPC o e~ | file explorer (3-pane) | ~dirvish~               |
 | ~SPC o f~ | new frame              | ~make-frame~            |
 | ~SPC o F~ | select frame           | ~select-frame-by-name~  |
+| ~SPC o g~ | GTD file               | ~geo-open-gtd~         |
 | ~SPC o k~ | keybindings guide      | ~geo-open-keybindings~ |
 | ~SPC o m~ | markdown preview       | ~geo-markdown-preview~ |
 | ~SPC o p~ | project sidebar        | ~dirvish-side~          |
+| ~SPC o r~ | RSS feeds (elfeed)     | ~elfeed~               |
 | ~SPC o s~ | eshell                 | ~eshell~                |
 | ~SPC o t~ | toggle terminal popup  | ~geo-terminal-toggle~  |
 | ~SPC o T~ | terminal here          | ~geo-terminal-here~    |
@@ -455,6 +518,7 @@ A novel is a folder with a ~.binder.el~ file listing its chapter files in order;
 | ~SPC p o~ | find sibling file          | ~find-sibling-file~                        |
 | ~SPC p p~ | switch project             | ~tabspaces-open-or-create-project-and-workspace~ |
 | ~SPC p s~ | save project buffers       | ~geo-project-save-buffers~                |
+| ~SPC p t~ | project README TODOs       | ~geo-project-goto-todos~                   |
 
 ** ~SPC q~ quit
 
@@ -528,9 +592,11 @@ A novel is a folder with a ~.binder.el~ file listing its chapter files in order;
 | ~SPC t h~ | inlay hints             | ~eglot-inlay-hints-mode~                   |
 | ~SPC t i~ | indent guides           | ~indent-bars-mode~                         |
 | ~SPC t I~ | indent with tabs        | ~indent-tabs-mode~                         |
-| ~SPC t l~ | line numbers            | ~display-line-numbers-mode~                |
-| ~SPC t o~ | inline diagnostics      | ~sideline-mode~                            |
-| ~SPC t p~ | org property drawers    | ~org-tidy-mode~                            |
+| ~SPC t l~ | line numbers              | ~display-line-numbers-mode~                |
+| ~SPC t L~ | auto LaTeX previews       | ~org-fragtog-mode~                         |
+| ~SPC t o~ | inline diagnostics        | ~sideline-mode~                            |
+| ~SPC t O~ | centered prose (olivetti) | ~olivetti-mode~                            |
+| ~SPC t p~ | org property drawers      | ~org-tidy-mode~                            |
 | ~SPC t r~ | read-only               | ~read-only-mode~                           |
 | ~SPC t s~ | spell checker           | ~jinx-mode~                                |
 | ~SPC t T~ | workspace tab bar       | ~tab-bar-mode~                             |

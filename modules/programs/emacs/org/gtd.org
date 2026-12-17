@@ -1,9 +1,0 @@
-#+title: GTD
-
-* Inbox
-:PROPERTIES:
-:CATEGORY: inbox
-:END:
-* Projects
-* Actions
-* Someday :someday:

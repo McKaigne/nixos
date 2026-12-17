@@ -366,6 +366,9 @@
                    (doc-view-mode . motion)
                    (pdf-view-mode . motion)
                    (nov-mode . motion)
+                   (elfeed-search-mode . motion)
+                   (elfeed-show-mode . motion)
+                   (biblio-selection-mode . motion)
                    (geo-sheet-mode . motion)
                    (sqlite-mode . motion)))
     (add-to-list 'meow-mode-state-list entry))
@@ -636,7 +639,8 @@ With prefix ARG, restrict occurrences to the current defun."
                 consult-ripgrep consult-line consult-imenu consult-outline
                 avy-goto-char-timer avy-goto-line
                 meow-visit meow-search meow-goto-line
-                beginning-of-buffer end-of-buffer))
+                beginning-of-buffer end-of-buffer
+                geo-project-goto-todos citar-open-notes))
     (advice-add fn :before #'geo-better-jumper-set))
   (better-jumper-mode 1))
 
@@ -704,7 +708,8 @@ With prefix ARG, restrict occurrences to the current defun."
         ((and (derived-mode-p 'dired-mode) (fboundp 'dirvish-curr) (dirvish-curr))
          (dirvish-quit))
         ((derived-mode-p 'org-agenda-mode) (org-agenda-quit))
-        ((bound-and-true-p nano-agenda-mode) (nano-agenda-kill))
+        ((derived-mode-p 'elfeed-show-mode) (elfeed-kill-buffer))
+        ((derived-mode-p 'elfeed-search-mode) (elfeed-search-quit-window))
         ((region-active-p) (meow-cancel-selection))
         (t (quit-window))))
 

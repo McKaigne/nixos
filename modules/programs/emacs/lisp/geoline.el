@@ -141,6 +141,26 @@
   (propertize " " 'display '(space :width (0) :height (29) :ascent 72))
   "Zero-width vertical cushion giving the bar balanced top/bottom padding.")
 
+(defvar-local geo--header-line-padded nil
+  "Last `header-line-format' value already wrapped with `geoline--pad'.")
+
+(defun geoline--contains-pad-p (form)
+  "Return non-nil when header-line FORM already contains `geoline--pad'."
+  (or (eq form geoline--pad)
+      (and (consp form)
+           (or (geoline--contains-pad-p (car form))
+               (geoline--contains-pad-p (cdr form))))))
+
+(defun geo-pad-header-line ()
+  "Lock GUI `header-line-format' height to 29px to match `geoline'."
+  (when (and (display-graphic-p)
+             header-line-format
+             (not (derived-mode-p 'dirvish-mode))
+             (not (eq header-line-format geo--header-line-padded))
+             (not (geoline--contains-pad-p header-line-format)))
+    (setq-local header-line-format (list geoline--pad " " header-line-format))
+    (setq-local geo--header-line-padded header-line-format)))
+
 (defun geoline--active-p ()
   "Return non-nil when the current mode-line window and frame are active."
   (and (mode-line-window-selected-p)
@@ -348,8 +368,14 @@
     (fish-mode . "Fish")
     (markdown-mode . "Markdown")
     (gfm-mode . "Markdown")
+    (d2-mode . "D2")
+    (mermaid-mode . "Mermaid")
     (templ-ts-mode . "Templ")
-    (web-mode . "Web"))
+    (typst-ts-mode . "Typst")
+    (web-mode . "Web")
+    (elfeed-search-mode . "Elfeed")
+    (elfeed-show-mode . "Article")
+    (biblio-selection-mode . "Biblio"))
   "Concise major-mode labels.")
 
 (defun geoline--major-mode ()
@@ -397,10 +423,12 @@
   "Render `buffer-name  Mode · project <branch-icon> branch ▴A▿D'."
   (let* ((active (geoline--active-p))
          (side (geoline--dirvish-side-p))
-         (special (or side (derived-mode-p 'org-agenda-mode 'org-capture-mode)))
+         (special (or side (derived-mode-p 'org-agenda-mode 'org-capture-mode
+                                           'elfeed-search-mode)))
          (name (cond (side "Files")
                      ((derived-mode-p 'org-agenda-mode) "Agenda")
                      ((derived-mode-p 'org-capture-mode) "Capture")
+                     ((derived-mode-p 'elfeed-search-mode) "Feeds")
                      (t (buffer-name))))
          (mode (when-let* ((m (geoline--major-mode)))
                  (propertize m 'face 'geoline-faint)))
@@ -530,11 +558,15 @@
           (with-current-buffer buf
             (geoline--context-refresh)
             (when (and (local-variable-p 'mode-line-format) mode-line-format)
-              (setq mode-line-format geoline--format))))
+              (setq mode-line-format geoline--format))
+            (geo-pad-header-line)))
         (add-hook 'find-file-hook #'geoline--context-refresh)
         (add-hook 'after-save-hook #'geoline--context-refresh)
         (add-hook 'vc-checkin-hook #'geoline--context-refresh)
         (add-hook 'dired-mode-hook #'geoline--context-refresh)
+        (add-hook 'after-change-major-mode-hook #'geo-pad-header-line)
+        (add-hook 'window-configuration-change-hook #'geo-pad-header-line)
+        (add-hook 'buffer-list-update-hook #'geo-pad-header-line)
         (with-eval-after-load 'magit
           (add-hook 'magit-post-refresh-hook #'geoline--context-refresh))
         (add-function :after after-focus-change-function #'geoline--refresh-focus)
@@ -545,6 +577,9 @@
     (remove-hook 'after-save-hook #'geoline--context-refresh)
     (remove-hook 'vc-checkin-hook #'geoline--context-refresh)
     (remove-hook 'dired-mode-hook #'geoline--context-refresh)
+    (remove-hook 'after-change-major-mode-hook #'geo-pad-header-line)
+    (remove-hook 'window-configuration-change-hook #'geo-pad-header-line)
+    (remove-hook 'buffer-list-update-hook #'geo-pad-header-line)
     (remove-hook 'magit-post-refresh-hook #'geoline--context-refresh)
     (remove-function after-focus-change-function #'geoline--refresh-focus)
     (force-mode-line-update t)))

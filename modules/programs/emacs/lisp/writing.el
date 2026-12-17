@@ -73,6 +73,13 @@ With FORCE, recount anyway."
 (use-package typo
   :commands typo-mode)
 
+(use-package olivetti
+  :commands olivetti-mode
+  :custom
+  (olivetti-body-width 88)
+  (olivetti-minimum-body-width 72)
+  (olivetti-style nil))
+
 (use-package logos
   :bind (("C-x ]" . logos-forward-page-dwim)
          ("C-x [" . logos-backward-page-dwim))
@@ -84,7 +91,9 @@ With FORCE, recount anyway."
      (t . "^L")))
   (logos-hide-buffer-boundaries t)
   (logos-hide-fringe t)
-  (logos-olivetti nil))
+  (logos-olivetti t))
+
+(add-hook 'nov-mode-hook #'olivetti-mode)
 
 (define-minor-mode geo-prose-lint-mode
   "Check prose with Harper (via Eglot + Flymake)."
