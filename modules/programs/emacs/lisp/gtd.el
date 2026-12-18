@@ -204,16 +204,50 @@ Leaves point on the level-1 heading so `org-capture-place-entry' computes
                               (nth 2 date))
                       'face 'geo-faded)))
 
+(defvar-local geo-agenda--last-width nil
+  "Last total window width rendered in Zen GTD `org-agenda-mode'.")
+
+(defvar geo-agenda--reflowing nil
+  "Non-nil while `geo-agenda--on-window-size-change' is re-rendering.")
+
+(defun geo-agenda--layout (&optional win)
+  "Return responsive layout plist for Zen GTD in WIN."
+  (let* ((w (or (and (window-live-p win) win)
+                (get-buffer-window (current-buffer) 0)
+                (selected-window)))
+         (win-w (if (window-live-p w) (window-total-width w) (frame-width)))
+         (body-w (cond ((>= win-w 128) 108)
+                       ((>= win-w 98) 96)
+                       (t (max 72 (- win-w 4)))))
+         (due-col (- body-w 18))
+         (proj-col (- due-col 14))
+         (task-max (max 24 (- proj-col 14))))
+    (list :win-w win-w :body-w body-w
+          :proj-col proj-col :due-col due-col :task-max task-max)))
+
+(defun geo-agenda--on-window-size-change (frame)
+  "Reflow Zen GTD column alignment when split or maximized."
+  (unless geo-agenda--reflowing
+    (let ((geo-agenda--reflowing t))
+      (when (derived-mode-p 'org-agenda-mode)
+        (let* ((win (get-buffer-window (current-buffer) frame))
+               (win-w (and (window-live-p win) (window-total-width win))))
+          (when (and win-w (not (eql win-w geo-agenda--last-width)))
+            (geo-agenda-apply-svg-tags)))))))
+
 (defun geo-agenda-setup-buffer ()
   "Center Org Agenda buffers with Novel-Organizer typography and highlight."
-  (setq-local olivetti-body-width 96)
+  (let ((layout (geo-agenda--layout)))
+    (setq geo-agenda--last-width (plist-get layout :win-w))
+    (setq-local olivetti-body-width (plist-get layout :body-w)))
   (setq-local line-spacing 0.24)
   (hl-line-mode 1)
   (setq-local cursor-type nil
               meow-cursor-type-motion '(bar . 0)
               cursor-in-non-selected-windows nil)
   (when (fboundp 'olivetti-mode)
-    (olivetti-mode 1)))
+    (olivetti-mode 1))
+  (add-hook 'window-size-change-functions #'geo-agenda--on-window-size-change nil t))
 
 (add-hook 'org-agenda-mode-hook #'geo-agenda-setup-buffer)
 
@@ -273,18 +307,28 @@ Leaves point on the level-1 heading so `org-capture-place-entry' computes
 
 (defun geo-agenda-apply-svg-tags ()
   "Style Novel-Organizer-inspired GTD dashboard cards, columns, and SVG pills."
-  (let ((inhibit-read-only t)
-        (case-fold-search nil)
-        (svg-p (and (display-graphic-p) (fboundp 'geo-svg-tag)))
-        (current-section nil)
-        (first-header-p t)
-        (first-task-pos nil)
-        (total 0)
-        (sections 0)
-        (today-cnt 0)
-        (overdue-cnt 0)
-        (next-cnt 0)
-        (wait-cnt 0))
+  (let* ((inhibit-read-only t)
+         (case-fold-search nil)
+         (svg-p (and (display-graphic-p) (fboundp 'geo-svg-tag)))
+         (layout (geo-agenda--layout))
+         (body-w (plist-get layout :body-w))
+         (proj-col (plist-get layout :proj-col))
+         (due-col (plist-get layout :due-col))
+         (task-max (plist-get layout :task-max))
+         (current-section nil)
+         (first-header-p t)
+         (first-task-pos nil)
+         (total 0)
+         (sections 0)
+         (today-cnt 0)
+         (overdue-cnt 0)
+         (next-cnt 0)
+         (wait-cnt 0))
+    (setq geo-agenda--last-width (plist-get layout :win-w))
+    (setq-local olivetti-body-width body-w)
+    (when (and (bound-and-true-p olivetti-mode)
+               (fboundp 'olivetti-set-environment))
+      (olivetti-set-environment))
     (save-excursion
       (remove-overlays (point-min) (point-max) 'geo-agenda-svg-tag t)
       ;; Pass 1: compute live workload counts across the buffer.
@@ -337,9 +381,9 @@ Leaves point on the level-1 heading so `org-capture-place-entry' computes
                             (propertize "  STATUS" 'face 'geo-card-sub-header)
                             (propertize " " 'display '(space :align-to 12) 'face 'geo-card-sub-header)
                             (propertize "TASK" 'face 'geo-card-sub-header)
-                            (propertize " " 'display '(space :align-to 60) 'face 'geo-card-sub-header)
+                            (propertize " " 'display `(space :align-to ,proj-col) 'face 'geo-card-sub-header)
                             (propertize "PROJECT" 'face 'geo-card-sub-header)
-                            (propertize " " 'display '(space :align-to 73) 'face 'geo-card-sub-header)
+                            (propertize " " 'display `(space :align-to ,due-col) 'face 'geo-card-sub-header)
                             (propertize "DUE / PRIO" 'face 'geo-card-sub-header))))
               (setq current-section raw)
               (put-text-property bol line-end 'face 'geo-card-header)
@@ -430,8 +474,8 @@ Leaves point on the level-1 heading so `org-capture-place-entry' computes
                     (overlay-put ov 'display "")
                     (setq title-start (max title-start (match-end 0))
                           prio-badge (substring (match-string 1) 1 3)))))
-              (when (> (- eol title-start) 46)
-                (let ((trunc-ov (make-overlay (+ title-start 45) eol)))
+              (when (> (- eol title-start) task-max)
+                (let ((trunc-ov (make-overlay (+ title-start (1- task-max)) eol)))
                   (overlay-put trunc-ov 'geo-agenda-svg-tag t)
                   (overlay-put trunc-ov 'evaporate t)
                   (overlay-put trunc-ov 'display "…")))
@@ -470,10 +514,10 @@ Leaves point on the level-1 heading so `org-capture-place-entry' computes
                   (overlay-put
                    ov 'after-string
                    (concat
-                    (propertize " " 'display '(space :align-to 60))
+                    (propertize " " 'display `(space :align-to ,proj-col))
                     (propertize cat-label 'face 'geo-faded)
                     (when badges
-                      (concat (propertize " " 'display '(space :align-to 73))
+                      (concat (propertize " " 'display `(space :align-to ,due-col))
                               (string-join (nreverse badges) " "))))))))))
           (forward-line 1)))
       (let ((hint-ov (make-overlay (point-max) (point-max))))

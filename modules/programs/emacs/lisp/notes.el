@@ -392,43 +392,44 @@ Use `S-TAB' for global cycling."
 (defun geo-org-dwim-at-point ()
   "Act on the Org element at point, as Doom's RET does in normal state."
   (interactive)
-  (let* ((context (org-element-context))
-         (type (org-element-type context)))
-    (while (and context (memq type '(verbatim code bold italic underline strike-through
-                                     subscript superscript)))
-      (setq context (org-element-parent context)
-            type (org-element-type context)))
-    (pcase type
-      ((or 'headline 'inlinetask)
-       (if (eq (org-element-property :todo-type context) 'done)
-           (org-todo 'none)
-         (org-todo (if (org-element-property :todo-type context) 'done 'todo))))
-      ('link (org-open-at-point))
-      ('footnote-reference (org-footnote-goto-definition (org-element-property :label context)))
-      ('footnote-definition (org-footnote-goto-previous-reference
-                             (org-element-property :label context)))
-      ('timestamp (org-follow-timestamp-link))
-      ('clock (org-clock-update-time-maybe))
-      ((or 'table 'table-row 'table-cell)
-       (if (org-at-TBLFM-p) (org-table-calc-current-TBLFM) (org-table-align)))
-      ((or 'src-block 'inline-src-block 'babel-call 'inline-babel-call)
-       (org-babel-execute-src-block))
-      ('statistics-cookie (org-update-statistics-cookies nil))
-      ((or 'item 'plain-list)
-       (let ((item (if (eq type 'item) context (org-element-lineage context '(item) t))))
-         (if (and item (org-element-property :checkbox item))
-             (save-excursion
-               (goto-char (org-element-property :begin item))
-               (org-toggle-checkbox))
-           (org-return))))
-      ((or 'paragraph 'keyword)
-       (let ((item (org-element-lineage context '(item))))
-         (if (and item (org-element-property :checkbox item))
-             (save-excursion
-               (goto-char (org-element-property :begin item))
-               (org-toggle-checkbox))
-           (org-return))))
-      (_ (org-return)))))
+  (unless (geo-org-edit-property-at-point)
+    (let* ((context (org-element-context))
+           (type (org-element-type context)))
+      (while (and context (memq type '(verbatim code bold italic underline strike-through
+                                       subscript superscript)))
+        (setq context (org-element-parent context)
+              type (org-element-type context)))
+      (pcase type
+        ((or 'headline 'inlinetask)
+         (if (eq (org-element-property :todo-type context) 'done)
+             (org-todo 'none)
+           (org-todo (if (org-element-property :todo-type context) 'done 'todo))))
+        ('link (org-open-at-point))
+        ('footnote-reference (org-footnote-goto-definition (org-element-property :label context)))
+        ('footnote-definition (org-footnote-goto-previous-reference
+                               (org-element-property :label context)))
+        ('timestamp (org-follow-timestamp-link))
+        ('clock (org-clock-update-time-maybe))
+        ((or 'table 'table-row 'table-cell)
+         (if (org-at-TBLFM-p) (org-table-calc-current-TBLFM) (org-table-align)))
+        ((or 'src-block 'inline-src-block 'babel-call 'inline-babel-call)
+         (org-babel-execute-src-block))
+        ('statistics-cookie (org-update-statistics-cookies nil))
+        ((or 'item 'plain-list)
+         (let ((item (if (eq type 'item) context (org-element-lineage context '(item) t))))
+           (if (and item (org-element-property :checkbox item))
+               (save-excursion
+                 (goto-char (org-element-property :begin item))
+                 (org-toggle-checkbox))
+             (org-return))))
+        ((or 'paragraph 'keyword)
+         (let ((item (org-element-lineage context '(item))))
+           (if (and item (org-element-property :checkbox item))
+               (save-excursion
+                 (goto-char (org-element-property :begin item))
+                 (org-toggle-checkbox))
+             (org-return))))
+        (_ (org-return))))))
 
 (defun geo-org-return ()
   "Act on the element at point in normal state; insert a newline otherwise."
@@ -601,8 +602,202 @@ Replace cleared or empty faces with REPLACEMENT."
     (concat (if (< n 0) "-" "") (string-join parts ","))))
 
 (defconst geo-org--prop-regexp
-  "^[ \t]*#\\+\\(filetags\\|bibliography\\|date\\|category\\|status\\|target\\|pov\\|setting\\|deadline\\|author\\|subtitle\\):[ \t]*\\(.*\\)$"
+  "^[ \t]*#\\+\\(filetags\\|bibliography\\|date\\|category\\|status\\|target\\|cast\\|place\\|setting\\|genre\\|arc\\|beat\\|mood\\|merged-into\\|timeline\\|threads\\|pov\\|deadline\\|author\\|subtitle\\):[ \t]*\\(.*\\)$"
   "Regexp matching Org frontmatter properties rendered as a card.")
+
+(defun geo-org--read-keyword (key)
+  "Return the trimmed value of Org `#+KEY:' in the current buffer, or \"\"."
+  (save-excursion
+    (save-restriction
+      (widen)
+      (goto-char (point-min))
+      (let ((case-fold-search t)
+            (re (format "^[ \t]*#\\+%s:[ \t]*\\(.*\\)$" (regexp-quote key))))
+        (if (re-search-forward re nil t)
+            (string-trim (match-string-no-properties 1))
+          "")))))
+
+(defun geo-org--set-keyword (key value)
+  "Set Org `#+KEY:' to VALUE in the current buffer and refresh card styling."
+  (save-excursion
+    (save-restriction
+      (widen)
+      (goto-char (point-min))
+      (let* ((case-fold-search t)
+             (re (format "^[ \t]*#\\+%s:[ \t]*.*$" (regexp-quote key)))
+             (line (format "#+%s: %s" (downcase key) (string-trim (or value "")))))
+        (if (re-search-forward re nil t)
+            (replace-match line t t)
+          (goto-char (point-min))
+          (when (looking-at "^[ \t]*:PROPERTIES:[ \t]*\n")
+            (re-search-forward "^[ \t]*:END:[ \t]*\n?" nil t))
+          (while (looking-at "^[ \t]*#\\+[A-Za-z0-9_@-]+:")
+            (forward-line 1))
+          (insert line "\n")))))
+  (when (fboundp 'jit-lock-refontify)
+    (jit-lock-refontify (point-min) (min (point-max) (+ (point-min) 2048)))))
+
+(defun geo-org--roam-all-tags ()
+  "Return sorted list of all tags in the Org-roam vault and current buffer."
+  (let* ((cur-raw (geo-org--read-keyword "filetags"))
+         (cur (split-string cur-raw ":" t "[ \t]+"))
+         (db-tags
+          (when (and (fboundp 'org-roam-db-query)
+                     (boundp 'org-roam-db-location)
+                     org-roam-db-location
+                     (file-exists-p org-roam-db-location))
+            (ignore-errors
+              (mapcar #'car (org-roam-db-query [:select :distinct [tag] :from tags]))))))
+    (sort (delete-dups (delq nil (append cur db-tags))) #'string-lessp)))
+
+(defun geo-org--edit-filetags ()
+  "Edit `#+filetags:' using vault-wide multi-select completion."
+  (interactive)
+  (let* ((cur-raw (geo-org--read-keyword "filetags"))
+         (cur (split-string cur-raw ":" t "[ \t]+"))
+         (candidates (geo-org--roam-all-tags))
+         (initial (if cur (string-join cur ",") nil))
+         (picked (completing-read-multiple
+                  "Tags (comma-separated, RET to confirm): "
+                  candidates nil nil initial))
+         (clean (delete-dups
+                 (seq-filter (lambda (s) (not (string-empty-p s)))
+                             (mapcar (lambda (s) (replace-regexp-in-string "[: \t]+" "" s))
+                                     picked))))
+         (formatted (if clean (concat ":" (string-join clean ":") ":") "")))
+    (geo-org--set-keyword "filetags" formatted)
+    (message "Tags: %s" (if (string-empty-p formatted) "(none)" formatted))))
+
+(defun geo-org-edit-property (key &optional target-buf)
+  "Interactively edit Org metadata KEY in TARGET-BUF (defaults to current buffer)."
+  (interactive (list (completing-read
+                      "Property: "
+                      '("filetags" "status" "cast" "place" "arc" "beat" "mood" "threads"
+                        "genre" "setting" "category" "date" "deadline" "target"
+                        "bibliography" "subtitle")
+                      nil nil)))
+  (with-current-buffer (or target-buf (current-buffer))
+    (let* ((k (downcase (string-trim key)))
+           (cur (geo-org--read-keyword k))
+           (novel-root (and (fboundp 'geo-novel-root) (geo-novel-root)))
+           (novel-vals (lambda (field)
+                         (when (and novel-root (fboundp 'geo-novel--collect-field-values))
+                           (geo-novel--collect-field-values novel-root field)))))
+      (pcase k
+        ((or "filetags" "tags")
+         (geo-org--edit-filetags))
+        ("status"
+         (let* ((choices (if (and novel-root (boundp 'geo-novel-statuses))
+                             geo-novel-statuses
+                           '("seed" "draft" "wip" "evergreen" "done" "archived")))
+                (val (completing-read "Status: " choices nil nil cur)))
+           (geo-org--set-keyword "status" val)))
+        ((or "cast" "threads")
+         (let* ((cands (funcall novel-vals k))
+                (prompt (if (equal k "cast")
+                            "Cast (seen/mentioned): "
+                          "Threads (setups/payoffs): "))
+                (val-list (completing-read-multiple
+                           prompt cands nil nil cur))
+                (clean (delete-dups
+                        (seq-filter (lambda (x) (not (string-empty-p x)))
+                                    (mapcar #'string-trim val-list)))))
+           (geo-org--set-keyword k (string-join clean ", "))))
+        ((or "place" "setting" "arc" "mood" "genre")
+         (let* ((cands (funcall novel-vals k))
+                (val (completing-read (format "%s: " (capitalize k))
+                                      cands nil nil cur)))
+           (geo-org--set-keyword k val)))
+        ("target"
+         (let* ((num (if (string-match-p "\\`[0-9]+\\'" cur)
+                         (string-to-number cur)
+                       2500))
+                (val (read-number "Target word count: " num)))
+           (geo-org--set-keyword "target" (number-to-string val))))
+        ((or "date" "deadline")
+         (let ((val (if (fboundp 'org-read-date)
+                        (org-read-date nil nil nil (format "%s: " (capitalize k)))
+                      (read-string (format "%s (YYYY-MM-DD): " (capitalize k)) cur))))
+           (geo-org--set-keyword k val)))
+        (_
+         (let ((val (read-string (format "%s: " (capitalize k)) cur)))
+           (geo-org--set-keyword k val))))
+      (when (and (buffer-file-name) (buffer-modified-p))
+        (save-buffer))
+      (when (and novel-root (fboundp 'geo-novel--refresh-open-organizers))
+        (geo-novel--refresh-open-organizers novel-root)))))
+
+(defun geo-org-edit-property-at-point ()
+  "If point is on an Obsidian Properties Card line, edit that property."
+  (interactive)
+  (when (derived-mode-p 'org-mode)
+    (save-excursion
+      (forward-line 0)
+      (when (and (looking-at geo-org--prop-regexp)
+                 (not (get-text-property (match-beginning 0) 'src-block)))
+        (let ((key (downcase (match-string-no-properties 1))))
+          (geo-org-edit-property key)
+          t)))))
+
+(defun geo-org--retitle ()
+  "Update `#+title:' of the current Org note."
+  (interactive)
+  (let* ((cur (geo-org--read-keyword "title"))
+         (new (string-trim (read-string "Title: " cur))))
+    (unless (string-empty-p new)
+      (geo-org--set-keyword "title" new)
+      (when (and (buffer-file-name) (buffer-modified-p))
+        (save-buffer)))))
+
+(defun geo-org--meta-preview (key &optional empty)
+  "Return a short formatted preview of `#+KEY:' for Transient menus."
+  (let ((v (geo-org--read-keyword key)))
+    (if (string-empty-p v)
+        (propertize (or empty "—") 'face 'shadow)
+      (propertize (truncate-string-to-width v 26 nil nil "…")
+                  'face 'font-lock-keyword-face))))
+
+;;;###autoload
+(defun geo-org-meta-dispatch ()
+  "Open the streamlined metadata & note studio (or Novel Studio inside a novel)."
+  (interactive)
+  (if (and (fboundp 'geo-novel-root) (geo-novel-root)
+           (fboundp 'geo-novel-meta-dispatch))
+      (call-interactively #'geo-novel-meta-dispatch)
+    (require 'transient)
+    (geo-org--meta-transient)))
+
+(require 'transient)
+
+(transient-define-prefix geo-org--meta-transient ()
+  "Streamlined metadata and Zettelkasten studio for Org-roam notes."
+  [:description
+   (lambda ()
+     (concat (propertize "Note Studio" 'face 'transient-heading)
+             "  ·  "
+             (geo-org--meta-preview "title" (buffer-name))))
+   ["Metadata"
+    ("t" (lambda () (format "tags       %s" (geo-org--meta-preview "filetags")))
+     (lambda () (interactive) (geo-org-edit-property "filetags")) :transient t)
+    ("n" (lambda () (format "title      %s" (geo-org--meta-preview "title")))
+     geo-org--retitle :transient t)
+    ("s" (lambda () (format "status     %s" (geo-org--meta-preview "status")))
+     (lambda () (interactive) (geo-org-edit-property "status")) :transient t)
+    ("c" (lambda () (format "category   %s" (geo-org--meta-preview "category")))
+     (lambda () (interactive) (geo-org-edit-property "category")) :transient t)
+    ("b" (lambda () (format "bib        %s" (geo-org--meta-preview "bibliography")))
+     (lambda () (interactive) (geo-org-edit-property "bibliography")) :transient t)
+    ("d" (lambda () (format "date       %s" (geo-org--meta-preview "date")))
+     (lambda () (interactive) (geo-org-edit-property "date")) :transient t)
+    ("p" "custom #+key:" (lambda () (interactive) (call-interactively #'geo-org-edit-property)) :transient t)]
+   ["Roam & Export"
+    ("a" "add alias" org-roam-alias-add)
+    ("A" "remove alias" org-roam-alias-remove)
+    ("r" "add ref" org-roam-ref-add)
+    ("i" "insert link" org-roam-node-insert)
+    ("l" "backlinks" org-roam-buffer-toggle)
+    ("L" "LaTeX preview" geo-org-latex-preview-dwim)
+    ("e" "export" org-export-dispatch)]])
 
 (defun geo-org--fontify-book-blocks (beg end)
   "Apply published-book styling to quote/example blocks, checklists, and filetags.
@@ -906,8 +1101,17 @@ text-property resets cannot erase them, and respects Meow insert reveal."
                                             ("deadline" "nf-cod-watch")
                                             ("category" "nf-cod-symbol_property")
                                             ("target" "nf-cod-milestone")
+                                            ("cast" "nf-cod-organization")
+                                            ("place" "nf-cod-location")
+                                            ("setting" "nf-cod-globe")
+                                            ("genre" "nf-cod-library")
+                                            ("arc" "nf-cod-compass")
+                                            ("beat" "nf-cod-sparkle")
+                                            ("mood" "nf-cod-heart")
+                                            ("merged-into" "nf-cod-git_merge")
+                                            ("timeline" "nf-cod-history")
+                                            ("threads" "nf-cod-references")
                                             ("pov" "nf-cod-account")
-                                            ("setting" "nf-cod-location")
                                             ("author" "nf-cod-person")
                                             (_ "nf-cod-symbol_property")))
                                (icon (cond
@@ -933,6 +1137,8 @@ text-property resets cannot erase them, and respects Meow insert reveal."
                                                     ("done" "#11c777")
                                                     ("revise" "#fec43f")
                                                     ("draft" "#79a8ff")
+                                                    ("scene" "#b6a0ff")
+                                                    ((or "used" "notes") "#86868e")
                                                     (_ "#86868e"))))
                                     (propertize (upcase val)
                                                 'display (geo-svg-tag (upcase val) pill-col t))))
@@ -1047,7 +1253,7 @@ text-property resets cannot erase them, and respects Meow insert reveal."
                              (or (eq (get-text-property (point) 'face) 'geo-org-quote-attribution)
                                  (looking-at-p
                                   (concat "^[ \t]*#\\+\\(?:begin\\|end\\)_\\(?:quote\\|example\\|src\\)\\_>"
-                                          "\\|^[ \t]*#\\+\\(?:filetags\\|bibliography\\|date\\|category\\|status\\|target\\|pov\\|setting\\|deadline\\|author\\|subtitle\\):"
+                                          "\\|^[ \t]*#\\+\\(?:filetags\\|bibliography\\|date\\|category\\|status\\|target\\|cast\\|place\\|setting\\|genre\\|arc\\|beat\\|mood\\|merged-into\\|timeline\\|threads\\|pov\\|deadline\\|author\\|subtitle\\):"
                                           "\\|^[ \t]*[-+*] \\[[ X-]\\]\\(?: \\|$\\)"
                                           "\\|^[ \t]*|")))))
                   (cons (line-beginning-position) (line-end-position)))))

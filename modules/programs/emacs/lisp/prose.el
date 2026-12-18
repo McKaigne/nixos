@@ -622,13 +622,48 @@ subtle `#1e2338' track.  Falls back to ASCII bars in TTY frames."
   "Return a clean blank-line separator between cards."
   "\n")
 
-(defun geo-prose--hero-kpi (items)
+(defvar-local geo-prose--last-width nil
+  "Last total window width rendered in a prose dashboard buffer.")
+
+(defvar geo-prose--reflowing nil
+  "Non-nil while `geo-prose--on-window-size-change' is re-rendering.")
+
+(defvar-local geo-writing-history--data nil
+  "Cached `(DAILY . STATS)' plist for dynamic re-rendering of `*Writing History*'.")
+
+(defvar-local geo-writing-report--data nil
+  "Cached report plist for dynamic re-rendering of `*Writing Report*'.")
+
+(defun geo-prose--layout (&optional win)
+  "Return responsive layout plist for prose dashboards in WIN."
+  (let* ((w (or (and (window-live-p win) win)
+                (get-buffer-window (current-buffer) 0)
+                (selected-window)))
+         (win-w (if (window-live-p w) (window-total-width w) (frame-width)))
+         (body-w (cond ((>= win-w 128) 98)
+                       ((>= win-w 96) 86)
+                       (t (max 38 (- win-w 4)))))
+         (step (max 12 (/ (- body-w 10) 3)))
+         (kpi-cols (list 2 (+ 2 step) (+ 2 (* 2 step))))
+         (val-col (if (>= body-w 84) 22 18))
+         (word-col (cond ((>= body-w 86) 18)
+                         ((>= body-w 56) 14)
+                         (t 11)))
+         (bar-px (max 70 (min 440 (* 9 (- body-w word-col 11))))))
+    (list :win-w win-w
+          :body-w body-w
+          :kpi-cols kpi-cols
+          :bar-px bar-px
+          :val-col val-col
+          :word-col word-col)))
+
+(defun geo-prose--hero-kpi (items &optional cols)
   "Render a 3-column Hero KPI strip for ITEMS.
-Each item in ITEMS is `(VAL-STR COLOR LABEL)' aligned at cols 2, 16, 30."
+Each item in ITEMS is `(VAL-STR COLOR LABEL)' aligned at COLS."
   (let* ((row-face (geo-prose--face 'geo-card-row 'default))
          (key-face (geo-prose--face 'geo-card-key 'shadow))
          (val-face (geo-prose--face 'geo-card-val 'default))
-         (cols '(2 16 30))
+         (cols (or cols (plist-get (geo-prose--layout) :kpi-cols)))
          (row1 "")
          (row2 ""))
     (cl-loop for item in items
@@ -650,19 +685,129 @@ Each item in ITEMS is `(VAL-STR COLOR LABEL)' aligned at cols 2, 16, 30."
   "Keep cursor hidden in read-only prose dashboard buffers."
   (setq-local cursor-type nil))
 
+(defvar-keymap geo-writing-history-mode-map
+  :parent special-mode-map
+  "g" #'geo-writing-history
+  "q" #'quit-window
+  "<escape>" #'quit-window)
+
+(defun geo-prose--on-window-size-change (frame)
+  "Reflow prose report or history when window dimensions change."
+  (unless geo-prose--reflowing
+    (let ((geo-prose--reflowing t))
+      (when (derived-mode-p 'geo-writing-report-mode 'geo-writing-history-mode)
+        (let* ((win (get-buffer-window (current-buffer) frame))
+               (win-w (and (window-live-p win) (window-total-width win))))
+          (when (and win-w (not (eql win-w geo-prose--last-width)))
+            (cond
+             ((and (derived-mode-p 'geo-writing-history-mode) geo-writing-history--data)
+              (geo-writing-history--render win))
+             ((and (derived-mode-p 'geo-writing-report-mode) geo-writing-report--data)
+              (geo-writing-report--render win)))))))))
+
 (define-derived-mode geo-writing-history-mode special-mode "Writing-History"
   "Major mode for viewing persistent daily writing history."
   (setq-local truncate-lines t
-              olivetti-body-width 68
+              olivetti-body-width (plist-get (geo-prose--layout) :body-w)
               line-spacing 0.26)
   (when (fboundp 'olivetti-mode)
     (olivetti-mode 1))
+  (when (fboundp 'visual-line-mode)
+    (visual-line-mode -1))
+  (setq-local truncate-lines t)
   (when (fboundp 'meow-motion-mode)
     (meow-motion-mode 1))
   (setq-local meow-cursor-type-motion '(bar . 0)
               cursor-type nil
               cursor-in-non-selected-windows nil)
+  (add-hook 'window-size-change-functions #'geo-prose--on-window-size-change nil t)
   (add-hook 'post-command-hook #'geo-prose--hide-cursor nil t))
+
+(defun geo-writing-history--render (&optional win)
+  "Render `*Writing History*' using `geo-writing-history--data' for WIN."
+  (when-let* ((data geo-writing-history--data))
+    (let* ((layout (geo-prose--layout win))
+           (body-w (plist-get layout :body-w))
+           (kpi-cols (plist-get layout :kpi-cols))
+           (bar-px (plist-get layout :bar-px))
+           (val-col (plist-get layout :val-col))
+           (daily (plist-get data :daily))
+           (stats (plist-get data :stats))
+           (key-face (geo-prose--face 'geo-card-key 'shadow))
+           (val-face (geo-prose--face 'geo-card-val 'default))
+           (sub-face (geo-prose--face 'geo-faded 'shadow))
+           (streak (plist-get stats :current-streak))
+           (daily-avg (plist-get stats :avg-added))
+           (net-total (plist-get stats :total-net))
+           (inhibit-read-only t))
+      (setq geo-prose--last-width (plist-get layout :win-w))
+      (erase-buffer)
+      (insert (propertize "Writing History\n" 'face '(:weight bold :height 1.28)))
+      (insert (propertize "Persistent Daily Writing Log\n\n" 'face sub-face))
+      ;; Hero KPI Card
+      (insert (geo-prose--hero-kpi
+               (list (list (format "%dd" streak)
+                           (when (> streak 0) "#11c777")
+                           "STREAK")
+                     (list (geo-prose--format-commas daily-avg)
+                           nil
+                           "DAILY AVG")
+                     (list (geo-prose--format-signed-commas net-total)
+                           (when (>= net-total 0) "#11c777")
+                           "NET WORDS"))
+               kpi-cols))
+      ;; Card 1: Totals
+      (insert (geo-prose--card-header "nf-cod-flame" "TOTALS"))
+      (insert (geo-prose--card-row "nf-cod-star_full" "longest"
+                                   (format "%d days" (plist-get stats :longest-streak)) val-col))
+      (insert (geo-prose--card-row "nf-cod-calendar" "active days"
+                                   (format "%d" (plist-get stats :active-days)) val-col))
+      (insert (geo-prose--card-row
+               "nf-cod-diff" "added / cut"
+               (concat
+                (propertize (format "+%s" (geo-prose--format-commas (plist-get stats :total-added)))
+                            'face `(:inherit ,val-face :foreground "#11c777"))
+                (propertize " / " 'face key-face)
+                (propertize (format "-%s" (geo-prose--format-commas (plist-get stats :total-deleted)))
+                            'face `(:inherit ,val-face :foreground "#ef8386")))
+               val-col))
+      (insert (geo-prose--card-footer))
+      ;; Card 2: Last 14 Days
+      (insert (geo-prose--card-header "nf-cod-history" "LAST 14 DAYS"))
+      (let* ((recent-days
+              (cl-loop for offset from 13 downto 0
+                       for dstr = (format-time-string "%Y-%m-%d"
+                                                      (time-subtract (current-time)
+                                                                     (* offset 86400)))
+                       for entry = (cdr (assoc dstr daily))
+                       collect (list dstr
+                                     (or (nth 0 entry) 0)
+                                     (or (nth 1 entry) 0)
+                                     (or (nth 2 entry) 0))))
+             (max-val (max 1 (apply #'max
+                                    (mapcar (lambda (r) (+ (nth 1 r) (nth 2 r)))
+                                            recent-days)))))
+        (dolist (r recent-days)
+          (let* ((dstr (nth 0 r))
+                 (added (nth 1 r))
+                 (deleted (nth 2 r))
+                 (net (nth 3 r))
+                 (bar (geo-prose--svg-bar
+                       (list (cons (/ (float added) max-val) "#11c777")
+                             (cons (/ (float deleted) max-val) "#ef8386"))
+                       bar-px 6))
+                 (net-str (format "%7s" (geo-prose--format-signed-commas net)))
+                 (net-face (if (and (= added 0) (= deleted 0)) key-face val-face)))
+            (insert (propertize (format "  %s   " dstr) 'face key-face)
+                    bar
+                    (propertize (format "   %s" net-str) 'face net-face)
+                    "\n"))))
+      (insert (geo-prose--card-footer))
+      (goto-char (point-min))
+      (setq-local olivetti-body-width body-w)
+      (when (and (bound-and-true-p olivetti-mode)
+                 (fboundp 'olivetti-set-environment))
+        (olivetti-set-environment)))))
 
 ;;;###autoload
 (defun geo-writing-history ()
@@ -670,80 +815,12 @@ Each item in ITEMS is `(VAL-STR COLOR LABEL)' aligned at cols 2, 16, 30."
   (interactive)
   (let* ((daily (geo-writing-history--read-daily))
          (stats (geo-writing-history--stats daily))
-         (row-face (geo-prose--face 'geo-card-row 'default))
-         (key-face (geo-prose--face 'geo-card-key 'shadow))
-         (val-face (geo-prose--face 'geo-card-val 'default))
-         (sub-face (geo-prose--face 'geo-faded 'shadow))
-         (streak (plist-get stats :current-streak))
-         (daily-avg (plist-get stats :avg-added))
-         (net-total (plist-get stats :total-net))
          (buf (get-buffer-create "*Writing History*")))
     (pop-to-buffer buf)
     (with-current-buffer buf
-      (let ((inhibit-read-only t))
-        (erase-buffer)
-        (insert (propertize "Writing History\n" 'face '(:weight bold :height 1.28)))
-        (insert (propertize "Persistent Daily Writing Log\n\n" 'face sub-face))
-        ;; Hero KPI Card
-        (insert (geo-prose--hero-kpi
-                 (list (list (format "%dd" streak)
-                             (when (> streak 0) "#11c777")
-                             "STREAK")
-                       (list (geo-prose--format-commas daily-avg)
-                             nil
-                             "DAILY AVG")
-                       (list (geo-prose--format-signed-commas net-total)
-                             (when (>= net-total 0) "#11c777")
-                             "NET WORDS"))))
-        ;; Card 1: Totals
-        (insert (geo-prose--card-header "nf-cod-flame" "TOTALS"))
-        (insert (geo-prose--card-row "nf-cod-star_full" "longest"
-                                     (format "%d days" (plist-get stats :longest-streak)) 18))
-        (insert (geo-prose--card-row "nf-cod-calendar" "active days"
-                                     (format "%d" (plist-get stats :active-days)) 18))
-        (insert (geo-prose--card-row
-                 "nf-cod-diff" "added / cut"
-                 (concat
-                  (propertize (format "+%s" (geo-prose--format-commas (plist-get stats :total-added)))
-                              'face `(:inherit ,val-face :foreground "#11c777"))
-                  (propertize " / " 'face key-face)
-                  (propertize (format "-%s" (geo-prose--format-commas (plist-get stats :total-deleted)))
-                              'face `(:inherit ,val-face :foreground "#ef8386")))
-                 18))
-        (insert (geo-prose--card-footer))
-        ;; Card 2: Last 14 Days
-        (insert (geo-prose--card-header "nf-cod-history" "LAST 14 DAYS"))
-        (let* ((recent-days
-                (cl-loop for offset from 13 downto 0
-                         for dstr = (format-time-string "%Y-%m-%d"
-                                                        (time-subtract (current-time)
-                                                                       (* offset 86400)))
-                         for entry = (cdr (assoc dstr daily))
-                         collect (list dstr
-                                       (or (nth 0 entry) 0)
-                                       (or (nth 1 entry) 0)
-                                       (or (nth 2 entry) 0))))
-               (max-val (max 1 (apply #'max
-                                      (mapcar (lambda (r) (+ (nth 1 r) (nth 2 r)))
-                                              recent-days)))))
-          (dolist (r recent-days)
-            (let* ((dstr (nth 0 r))
-                   (added (nth 1 r))
-                   (deleted (nth 2 r))
-                   (net (nth 3 r))
-                   (bar (geo-prose--svg-bar
-                         (list (cons (/ (float added) max-val) "#11c777")
-                               (cons (/ (float deleted) max-val) "#ef8386"))
-                         140 6))
-                   (net-str (format "%7s" (geo-prose--format-signed-commas net)))
-                   (net-face (if (and (= added 0) (= deleted 0)) key-face val-face)))
-              (insert (propertize (format "  %s   " dstr) 'face key-face)
-                      bar
-                      (propertize (format "   %s" net-str) 'face net-face)
-                      "\n"))))
-        (insert (geo-prose--card-footer))
-        (goto-char (point-min)))
       (geo-writing-history-mode)
+      (setq geo-writing-history--data (list :daily daily :stats stats))
+      (geo-writing-history--render (get-buffer-window buf 0))
       (setq-local line-spacing 0.26
                   meow-cursor-type-motion '(bar . 0)
                   cursor-type nil
@@ -900,98 +977,139 @@ Each item in ITEMS is `(VAL-STR COLOR LABEL)' aligned at cols 2, 16, 30."
 
 (defvar-keymap geo-writing-report-mode-map
   :parent special-mode-map
+  "g" (lambda () (interactive)
+        (when-let* ((src (plist-get geo-writing-report--data :source-buf))
+                    ((buffer-live-p src)))
+          (let ((whole (plist-get geo-writing-report--data :whole-novel)))
+            (with-current-buffer src
+              (geo-writing-report whole)))))
   "q" #'quit-window
   "<escape>" #'quit-window)
 
 (define-derived-mode geo-writing-report-mode special-mode "Writing-Report"
   "Major mode for viewing buffer or novel prose reports."
   (setq-local truncate-lines t
-              olivetti-body-width 68
+              olivetti-body-width (plist-get (geo-prose--layout) :body-w)
               line-spacing 0.26)
   (when (fboundp 'olivetti-mode)
     (olivetti-mode 1))
+  (when (fboundp 'visual-line-mode)
+    (visual-line-mode -1))
+  (setq-local truncate-lines t)
   (when (fboundp 'meow-motion-mode)
     (meow-motion-mode 1))
   (setq-local meow-cursor-type-motion '(bar . 0)
               cursor-type nil
               cursor-in-non-selected-windows nil)
+  (add-hook 'window-size-change-functions #'geo-prose--on-window-size-change nil t)
   (add-hook 'post-command-hook #'geo-prose--hide-cursor nil t))
+
+(defun geo-writing-report--render (&optional win)
+  "Render `*Writing Report*' using `geo-writing-report--data' for WIN."
+  (when-let* ((data geo-writing-report--data))
+    (let* ((layout (geo-prose--layout win))
+           (body-w (plist-get layout :body-w))
+           (kpi-cols (plist-get layout :kpi-cols))
+           (bar-px (plist-get layout :bar-px))
+           (val-col (plist-get layout :val-col))
+           (word-col (plist-get layout :word-col))
+           (title (plist-get data :title))
+           (m (plist-get data :metrics))
+           (words (plist-get m :words))
+           (goal (plist-get data :goal))
+           (progress (plist-get data :progress))
+           (all-top (plist-get m :top-words))
+           (top (cl-subseq all-top 0 (min 12 (length all-top))))
+           (max-f (if top (max 1 (cdar top)) 1))
+           (key-face (geo-prose--face 'geo-card-key 'shadow))
+           (val-face (geo-prose--face 'geo-card-val 'default))
+           (sub-face (geo-prose--face 'geo-faded 'shadow))
+           (inhibit-read-only t))
+      (setq geo-prose--last-width (plist-get layout :win-w))
+      (erase-buffer)
+      (insert (propertize "Writing Report\n" 'face '(:weight bold :height 1.28)))
+      (insert (propertize (format "%s\n\n" title) 'face sub-face))
+      ;; Hero KPI Card
+      (insert (geo-prose--hero-kpi
+               (list (list (geo-prose--format-commas words) nil "WORDS")
+                     (list (format "%.1f pp" (plist-get m :pages)) nil "PAGES")
+                     (list (format "%.1f" (plist-get m :fk-grade)) nil "FK GRADE"))
+               kpi-cols))
+      ;; Card 1: Details
+      (insert (geo-prose--card-header "nf-cod-graph" "DETAILS"))
+      (insert (geo-prose--card-row "nf-cod-watch" "read time"
+                                   (format "~%d min (250 wpm)" (plist-get m :read-min)) val-col))
+      (insert (geo-prose--card-row "nf-cod-list_unordered" "structure"
+                                   (format "%s sent  ·  %s para"
+                                           (geo-prose--format-commas (plist-get m :sentences))
+                                           (geo-prose--format-commas (plist-get m :paragraphs)))
+                                   val-col))
+      (insert (geo-prose--card-row "nf-cod-dash" "avg sent"
+                                   (format "%.1f words" (plist-get m :avg-sentence)) val-col))
+      (insert (geo-prose--card-row "nf-cod-symbol_keyword" "vocabulary"
+                                   (format "%s unique (%.1f%%)"
+                                           (geo-prose--format-commas (plist-get m :unique))
+                                           (plist-get m :vocab-pct))
+                                   val-col))
+      (when goal
+        (let* ((pct (* 100.0 (/ (float progress) (max 1 goal))))
+               (goal-bar (geo-prose--svg-bar
+                          (list (cons (/ (float progress) (max 1 goal)) "#11c777"))
+                          (max 100 (/ bar-px 2)) 6)))
+          (insert (geo-prose--card-row
+                   "nf-cod-milestone" "session goal"
+                   (concat
+                    (propertize (format "%s / %s (%.0f%%)  "
+                                        (geo-prose--format-signed-commas progress)
+                                        (geo-prose--format-commas goal)
+                                        pct)
+                                'face val-face)
+                    goal-bar)
+                   val-col))))
+      (insert (geo-prose--card-footer))
+      ;; Card 2: Top Content Words
+      (insert (geo-prose--card-header "nf-cod-list_selection" "TOP CONTENT WORDS"))
+      (dolist (pair top)
+        (let* ((w (car pair))
+               (cnt (cdr pair))
+               (bar (geo-prose--svg-bar
+                     (list (cons (/ (float cnt) max-f) "#79a8ff"))
+                     bar-px 6)))
+          (insert (propertize (format (format "  %%-%ds  " word-col)
+                                      (truncate-string-to-width w word-col nil nil "…"))
+                              'face key-face)
+                  bar
+                  (propertize (format "  %4d" cnt) 'face val-face)
+                  "\n")))
+      (insert (geo-prose--card-footer))
+      (goto-char (point-min))
+      (setq-local olivetti-body-width body-w)
+      (when (and (bound-and-true-p olivetti-mode)
+                 (fboundp 'olivetti-set-environment))
+        (olivetti-set-environment)))))
 
 ;;;###autoload
 (defun geo-writing-report (&optional whole-novel)
   "Show a prose report for the current buffer, or WHOLE-NOVEL with `C-u'."
   (interactive "P")
-  (pcase-let* ((`(,title . ,text) (geo-prose--collect-report-text whole-novel))
+  (pcase-let* ((src-buf (current-buffer))
+               (`(,title . ,text) (geo-prose--collect-report-text whole-novel))
                (m (geo-prose--analyze-text text))
                (words (plist-get m :words))
                (goal (bound-and-true-p geo-word-goal))
                (progress (or (bound-and-true-p geo-word-progress) 0))
-               (all-top (plist-get m :top-words))
-               (top (cl-subseq all-top 0 (min 12 (length all-top))))
-               (max-f (if top (max 1 (cdar top)) 1))
-               (row-face (geo-prose--face 'geo-card-row 'default))
-               (key-face (geo-prose--face 'geo-card-key 'shadow))
-               (val-face (geo-prose--face 'geo-card-val 'default))
-               (sub-face (geo-prose--face 'geo-faded 'shadow))
                (buf (get-buffer-create "*Writing Report*")))
     (pop-to-buffer buf)
     (with-current-buffer buf
-      (let ((inhibit-read-only t))
-        (erase-buffer)
-        (insert (propertize "Writing Report\n" 'face '(:weight bold :height 1.28)))
-        (insert (propertize (format "%s\n\n" title) 'face sub-face))
-        ;; Hero KPI Card
-        (insert (geo-prose--hero-kpi
-                 (list (list (geo-prose--format-commas words) nil "WORDS")
-                       (list (format "%.1f pp" (plist-get m :pages)) nil "PAGES")
-                       (list (format "%.1f" (plist-get m :fk-grade)) nil "FK GRADE"))))
-        ;; Card 1: Details
-        (insert (geo-prose--card-header "nf-cod-graph" "DETAILS"))
-        (insert (geo-prose--card-row "nf-cod-watch" "read time"
-                                     (format "~%d min (250 wpm)" (plist-get m :read-min)) 18))
-        (insert (geo-prose--card-row "nf-cod-list_unordered" "structure"
-                                     (format "%s sent  ·  %s para"
-                                             (geo-prose--format-commas (plist-get m :sentences))
-                                             (geo-prose--format-commas (plist-get m :paragraphs)))
-                                     18))
-        (insert (geo-prose--card-row "nf-cod-dash" "avg sent"
-                                     (format "%.1f words" (plist-get m :avg-sentence)) 18))
-        (insert (geo-prose--card-row "nf-cod-symbol_keyword" "vocabulary"
-                                     (format "%s unique (%.1f%%)"
-                                             (geo-prose--format-commas (plist-get m :unique))
-                                             (plist-get m :vocab-pct))
-                                     18))
-        (when goal
-          (let* ((pct (* 100.0 (/ (float progress) (max 1 goal))))
-                 (goal-bar (geo-prose--svg-bar
-                            (list (cons (/ (float progress) (max 1 goal)) "#11c777"))
-                            80 6)))
-            (insert (geo-prose--card-row
-                     "nf-cod-milestone" "session goal"
-                     (concat
-                      (propertize (format "%s / %s (%.0f%%)  "
-                                          (geo-prose--format-signed-commas progress)
-                                          (geo-prose--format-commas goal)
-                                          pct)
-                                  'face val-face)
-                      goal-bar)
-                     18))))
-        (insert (geo-prose--card-footer))
-        ;; Card 2: Top Content Words
-        (insert (geo-prose--card-header "nf-cod-list_selection" "TOP CONTENT WORDS"))
-        (dolist (pair top)
-          (let* ((w (car pair))
-                 (cnt (cdr pair))
-                 (bar (geo-prose--svg-bar
-                       (list (cons (/ (float cnt) max-f) "#79a8ff"))
-                       140 6)))
-            (insert (propertize (format "  %-14s  " w) 'face key-face)
-                    bar
-                    (propertize (format "  %4d" cnt) 'face val-face)
-                    "\n")))
-        (insert (geo-prose--card-footer))
-        (goto-char (point-min)))
       (geo-writing-report-mode)
+      (setq geo-writing-report--data
+            (list :title title
+                  :metrics m
+                  :goal goal
+                  :progress progress
+                  :whole-novel whole-novel
+                  :source-buf src-buf))
+      (geo-writing-report--render (get-buffer-window buf 0))
       (setq-local line-spacing 0.26
                   meow-cursor-type-motion '(bar . 0)
                   cursor-type nil

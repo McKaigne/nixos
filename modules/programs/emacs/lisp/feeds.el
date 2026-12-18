@@ -136,12 +136,15 @@
                                      geo-elfeed-status-tags)))
     ;; Keep one real buffer line per entry so `elfeed-goto-line', `j'/`k'
     ;; (`line-move-visual' nil), and `elfeed-search-selected' stay exact.
+    ;; Pad both visual lines to `right' before their `display "\n"' breaks so
+    ;; `geo-elfeed-hl-overlay' highlights the entire 2-line card as a solid block.
     (insert "  "
             icon
             (propertize " " 'display '(space :align-to 5))
             title-col
-            (propertize " " 'display '(space :align-to (- right 7)))
+            (propertize " " 'display `(space :align-to (- right ,(max 7 (1+ (string-width date-str))))))
             (propertize date-str 'face 'elfeed-search-date-face)
+            (propertize " " 'display '(space :align-to right))
             (propertize " " 'display "\n")
             (propertize " " 'display '(space :align-to 5))
             (propertize feed-str 'face 'elfeed-search-feed-face))
@@ -159,7 +162,8 @@
             (insert (propertize " " 'display '(space :width (4)))))
           (insert (geo-elfeed--search-status-pill tag))
           (setq first nil))))
-    (insert (propertize " " 'display "\n" 'face '(:height 0.55)))))
+    (insert (propertize " " 'display '(space :align-to right))
+            (propertize " " 'display "\n" 'face '(:height 0.55)))))
 
 (defun geo-elfeed-search-header ()
   "Return the editorial header-line string for `elfeed-search-mode'."
@@ -382,11 +386,48 @@
         'face '(:inherit geo-faded :height 0.85)))
       (geo-elfeed-search--highlight-current))))
 
+(defvar-local geo-elfeed--last-width nil
+  "Last total window width applied by `geo-elfeed--sync-width'.")
+
+(defvar geo-elfeed--reflowing nil
+  "Non-nil while `geo-elfeed--sync-width' is updating Olivetti margins.")
+
+(defun geo-elfeed--sync-width (&optional win)
+  "Adapt `olivetti-body-width' dynamically to full-screen vs split panes."
+  (unless geo-elfeed--reflowing
+    (let* ((geo-elfeed--reflowing t)
+           (w (or (and (window-live-p win) win)
+                  (get-buffer-window (current-buffer) 0)
+                  (selected-window)))
+           (win-w (if (window-live-p w) (window-total-width w) (frame-width))))
+      (unless (eql win-w geo-elfeed--last-width)
+        (setq geo-elfeed--last-width win-w)
+        (cond
+         ((derived-mode-p 'elfeed-search-mode)
+          (setq-local olivetti-body-width
+                      (if (>= win-w 128) 106 (max 76 (- win-w 4)))))
+         ((derived-mode-p 'elfeed-show-mode)
+          (let ((bw (if (>= win-w 120) 92 (max 72 (- win-w 4)))))
+            (setq-local olivetti-body-width bw
+                        shr-width (min 88 (- bw 4))))))
+        (when (and (bound-and-true-p olivetti-mode)
+                   (fboundp 'olivetti-set-environment))
+          (olivetti-set-environment))))))
+
+(defun geo-elfeed--on-window-size-change (frame)
+  "Reflow Elfeed buffer width when its window is split or resized."
+  (unless geo-elfeed--reflowing
+    (when (derived-mode-p 'elfeed-search-mode 'elfeed-show-mode)
+      (geo-elfeed--sync-width (get-buffer-window (current-buffer) frame)))))
+
 (defun geo-elfeed-search-setup ()
   "Center `elfeed-search-mode' in `olivetti-mode' for editorial feed layout."
   (when (fboundp 'hl-line-mode)
     (hl-line-mode -1))
-  (setq-local olivetti-body-width 90)
+  (setq geo-elfeed--last-width nil)
+  (setq-local olivetti-body-width
+              (let ((win-w (window-total-width (selected-window))))
+                (if (>= win-w 128) 106 (max 76 (- win-w 4)))))
   (setq-local line-spacing 0.16)
   (setq-local cursor-type nil
               meow-cursor-type-motion '(bar . 0)
@@ -396,15 +437,21 @@
   ;; Set after `olivetti-mode', which enables `visual-line-mode' and resets
   ;; `line-move-visual' to t; logical line motion keeps `j'/`k' 1 entry/press.
   (setq-local line-move-visual nil)
+  (add-hook 'window-size-change-functions #'geo-elfeed--on-window-size-change nil t)
   (add-hook 'elfeed-search-update-hook #'geo-elfeed-search--render-chrome nil t)
   (add-hook 'post-command-hook #'geo-elfeed-search--highlight-current nil t)
   (geo-elfeed-search--render-chrome))
 
 (defun geo-elfeed-show-setup ()
   "Enable comfortable prose wrapping and centered margins in `elfeed-show-mode'."
-  (setq-local shr-width 84)
+  (setq geo-elfeed--last-width nil)
+  (let* ((win-w (window-total-width (selected-window)))
+         (bw (if (>= win-w 120) 92 (max 72 (- win-w 4)))))
+    (setq-local olivetti-body-width bw
+                shr-width (min 88 (- bw 4))))
   (when (fboundp 'olivetti-mode)
     (olivetti-mode 1))
+  (add-hook 'window-size-change-functions #'geo-elfeed--on-window-size-change nil t)
   (visual-line-mode 1)
   (visual-wrap-prefix-mode 1))
 

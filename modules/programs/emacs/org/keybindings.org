@@ -399,9 +399,10 @@ Escape to the program. ~C-.~ stays with GeoMacs.
 | ~SPC n I~ | insert stub link          | ~geo-roam-insert-immediate~      |
 | ~SPC n k~ | insert link from clipboard | ~org-cliplink~                  |
 | ~SPC n l~ | backlinks                 | ~org-roam-buffer-toggle~         |
-| ~SPC n L~ | toggle LaTeX math preview | ~geo-org-latex-preview-dwim~     |
-| ~SPC n m~ | index notes (MOC)         | ~geo-roam-find-index~            |
-| ~SPC n n~ | capture fleeting thought  | ~org-roam-dailies-capture-today~ |
+| ~SPC n L~ | toggle LaTeX math preview  | ~geo-org-latex-preview-dwim~     |
+| ~SPC n m~ | index notes (MOC)          | ~geo-roam-find-index~            |
+| ~SPC n M~ | note metadata & studio     | ~geo-org-meta-dispatch~          |
+| ~SPC n n~ | capture fleeting thought   | ~org-roam-dailies-capture-today~ |
 | ~SPC n o~ | GTD dashboard             | ~geo-agenda-dashboard~           |
 | ~SPC n O~ | agenda dispatcher         | ~org-agenda~                     |
 | ~SPC n p~ | toggle inline images      | ~org-toggle-inline-images~       |
@@ -673,8 +674,9 @@ A novel is a folder with a ~.binder.el~ file listing its chapter files in order;
 |-----------+-----------------------------+--------------------------------|
 | ~SPC W [~ | previous section            | ~logos-backward-page-dwim~     |
 | ~SPC W ]~ | next section                | ~logos-forward-page-dwim~      |
-| ~SPC W a~ | add chapter                 | ~binder-add-file~              |
-| ~SPC W b~ | chapter sidebar             | ~binder-toggle-sidebar~        |
+| ~SPC W a~ | add chapter                    | ~binder-add-file~              |
+| ~SPC W A~ | assemble scenes (frankenstein) | ~geo-novel-stitch-chapter~     |
+| ~SPC W b~ | chapter sidebar                | ~binder-toggle-sidebar~        |
 | ~SPC W c~ | centered prose (olivetti)   | ~olivetti-mode~                |
 | ~SPC W d~ | cuttings trash (palimpsest) | ~palimpsest-mode~              |
 | ~SPC W e~ | compile / export novel      | ~geo-novel-compile~            |
@@ -686,15 +688,17 @@ A novel is a folder with a ~.binder.el~ file listing its chapter files in order;
 | ~SPC W i~ | chapter notes               | ~binder-toggle-notes~          |
 | ~SPC W k~ | prose lint (harper)         | ~geo-prose-lint-mode~          |
 | ~SPC W l~ | thesaurus (synonyms)        | ~synosaurus-choose-and-replace~ |
-| ~SPC W L~ | wordnet browser             | ~wordnut-search~               |
-| ~SPC W m~ | +margin notes               | /menu below/                   |
-| ~SPC W n~ | next chapter                | ~binder-next~                  |
+| ~SPC W L~ | wordnet browser                | ~wordnut-search~               |
+| ~SPC W m~ | +margin notes                  | /menu below/                   |
+| ~SPC W M~ | metadata & revision studio     | ~geo-novel-meta-dispatch~      |
+| ~SPC W n~ | next chapter                   | ~binder-next~                  |
 | ~SPC W N~ | new novel project           | ~geo-novel-new~                |
 | ~SPC W o~ | manuscript organizer        | ~geo-novel-organizer~          |
 | ~SPC W p~ | previous chapter            | ~binder-previous~              |
 | ~SPC W r~ | writing report              | ~geo-writing-report~           |
-| ~SPC W s~ | +snapshots                  | /menu below/                   |
-| ~SPC W t~ | typewriter centering        | ~geo-typewriter-mode~          |
+| ~SPC W s~ | +snapshots                     | /menu below/                   |
+| ~SPC W S~ | new loose scene                | ~geo-novel-new-scene~          |
+| ~SPC W t~ | typewriter centering           | ~geo-typewriter-mode~          |
 | ~SPC W w~ | writing mode (zen)          | ~geo-writing-mode~             |
 | ~SPC W x~ | prose checks (offline)      | ~geo-prose-check-mode~         |
 

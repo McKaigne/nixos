@@ -131,14 +131,9 @@ in {
             Value = 1;
             Status = "locked";
           };
-          # LibreWolf's resistFingerprinting tells every site the system is in
-          # light mode, fakes the time zone and canvas, and breaks logins and
-          # web apps. Use Firefox's own lighter fingerprinting protection
-          # instead, minus the light-mode lie, so sites see dark mode.
-          "privacy.resistFingerprinting" = {
-            Value = false;
-            Status = "locked";
-          };
+          # LibreWolf's resistFingerprinting lives in user.js below because
+          # Policies.sys.mjs's allowedPrefixes silently drops
+          # privacy.resistFingerprinting (leaving librewolf.cfg's default true).
           "privacy.fingerprintingProtection" = {
             Value = true;
             Status = "locked";
@@ -147,14 +142,11 @@ in {
             Value = "-CSSPrefersColorScheme";
             Status = "locked";
           };
-          # Strict tracking protection while keeping the convenience allowlist so
-          # sign-ins, captchas, and embedded players do not silently break.
+          # Strict tracking protection; allow_list.convenience lives in user.js
+          # because Policies.sys.mjs only allows privacy.trackingprotection? No,
+          # Policies.sys.mjs rejects privacy.trackingprotection.* as well.
           "browser.contentblocking.category" = {
             Value = "strict";
-            Status = "locked";
-          };
-          "privacy.trackingprotection.allow_list.convenience.enabled" = {
-            Value = true;
             Status = "locked";
           };
           # Balanced security hardening: trim cross-origin referrers to origin
@@ -182,14 +174,6 @@ in {
           };
           "media.peerconnection.ice.no_host" = {
             Value = true;
-            Status = "locked";
-          };
-          "security.remote_settings.crlite_filters.enabled" = {
-            Value = true;
-            Status = "locked";
-          };
-          "security.pki.crlite_mode" = {
-            Value = 2;
             Status = "locked";
           };
           "network.prefetch-next" = {
@@ -229,10 +213,6 @@ in {
             Value = 512;
             Status = "locked";
           };
-          "image.mem.decode_bytes_at_a_time" = {
-            Value = 32768;
-            Status = "locked";
-          };
           "browser.sessionstore.interval" = {
             Value = 60000;
             Status = "locked";
@@ -265,10 +245,6 @@ in {
             Value = 10240;
             Status = "locked";
           };
-          "content.notify.interval" = {
-            Value = 100000;
-            Status = "locked";
-          };
           # WebGL is already on; WebGPU too, for 3D and in-browser AI.
           "dom.webgpu.enabled" = {
             Value = true;
@@ -292,18 +268,6 @@ in {
           };
           "toolkit.legacyUserProfileCustomizations.stylesheets" = {
             Value = true;
-            Status = "locked";
-          };
-          "privacy.clearOnShutdown.cookies" = {
-            Value = false;
-            Status = "locked";
-          };
-          "privacy.clearOnShutdown_v2.cookiesAndStorage" = {
-            Value = false;
-            Status = "locked";
-          };
-          "privacy.clearOnShutdown.history" = {
-            Value = false;
             Status = "locked";
           };
           "network.cookie.lifetimePolicy" = {
@@ -351,9 +315,10 @@ in {
             Value = true;
             Status = "locked";
           };
-          # Note: font.* preferences live in profiles.default.settings (user.js)
-          # below because LibreWolf's Enterprise Policy Preferences allowlist
-          # (Policies.sys.mjs) silently rejects the font. prefix.
+          # Note: font.*, privacy.resistFingerprinting, security.*, image.*,
+          # and content.notify.* live in profiles.default.settings (user.js)
+          # below because LibreWolf's Policies.sys.mjs allowedPrefixes silently
+          # rejects them.
         };
       };
     };
@@ -390,9 +355,21 @@ in {
         m.bg-inactive
       ] (builtins.readFile file);
 
-    # Dark Reader's whole theme with Modus's black and white for sites. An
-    # import replaces the whole theme, so the rest are its defaults.
+    # Dark Reader's Modus Vivendi Tinted config:
+    # - detectDarkTheme = false prevents false-positive dark-theme skips when
+    #   browser.tabs.allow_transparent_browser leaves unstyled pages transparent.
+    # - syncSettings = false stops Firefox Sync from reverting engine to cssFilter.
+    # - immediateModify = true themes restored/background tabs without a refresh.
     darkreaderSettings = builtins.toJSON {
+      enabled = true;
+      enabledByDefault = true;
+      detectDarkTheme = false;
+      syncSettings = false;
+      automation = {
+        enabled = false;
+        mode = "";
+        behavior = "OnOff";
+      };
       theme = {
         mode = 1;
         brightness = 100;
@@ -413,7 +390,7 @@ in {
         styleSystemControls = false;
         lightColorScheme = "Default";
         darkColorScheme = "Default";
-        immediateModify = false;
+        immediateModify = true;
       };
     };
 
@@ -544,11 +521,21 @@ in {
             };
           };
         };
-        # Written to user.js so toolbar layout and font prefs override stale
-        # prefs.js values on every start. Font prefs must live here rather than
-        # policies.json because Policies.sys.mjs's allowedPrefixes rejects font.*,
-        # and Gecko uses font.size.monospace.* (not font.size.fixed.*).
+        # Written to user.js so toolbar layout, font prefs, and prefs outside
+        # Policies.sys.mjs's allowedPrefixes override librewolf.cfg/prefs.js
+        # on every start.
         settings = {
+          # Must live in user.js (Policies.sys.mjs drops privacy.resistFingerprinting):
+          # disables RFP's light-mode lie and canvas spoofing so FPP + Dark Reader work.
+          "privacy.resistFingerprinting" = false;
+          "privacy.trackingprotection.allow_list.convenience.enabled" = true;
+          "security.remote_settings.crlite_filters.enabled" = true;
+          "security.pki.crlite_mode" = 2;
+          "image.mem.decode_bytes_at_a_time" = 32768;
+          "content.notify.interval" = 100000;
+          "privacy.clearOnShutdown.cookies" = false;
+          "privacy.clearOnShutdown_v2.cookiesAndStorage" = false;
+          "privacy.clearOnShutdown.history" = false;
           "browser.uiCustomization.state" = toolbar;
           "browser.display.use_document_fonts" = 1;
           "font.name.sans-serif.x-western" = style.sansFont;

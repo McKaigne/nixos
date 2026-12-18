@@ -22,9 +22,9 @@
       ];
 
       extraOpts = {
-        # Chromium builds its toolbar colors from this one seed: Modus
-        # Vivendi's background.
-        BrowserThemeColor = (import ../../appearance/_modus.nix).bg-main;
+        # Let Helium follow the GTK Modus Vivendi Tinted theme (configured via
+        # use_system in home.nix) instead of BrowserThemeColor, whose HCT
+        # tone-mapping desaturates #0d0e1c into neutral #202020 gray.
         HomepageIsNewTabPage = true;
         RestoreOnStartup = 1;
         # Nothing typed in the address bar leaves the machine before Enter.

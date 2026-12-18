@@ -46,6 +46,8 @@
       else
         ${pkgs.coreutils}/bin/mkdir -p "$profileDir"
         filter='.browser.custom_chrome_frame = false
+          | .browser.theme.color_scheme2 = 2
+          | .extensions.theme.use_system = true
           | .helium.browser.rounded_frame = false
           | .helium.browser.zen_mode = true'
         temporary="$(${pkgs.coreutils}/bin/mktemp "$profileDir/.Preferences.XXXXXX")"

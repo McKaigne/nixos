@@ -172,9 +172,13 @@
     (setq-local header-line-format (list geoline--pad " " header-line-format))
     (setq-local geo--header-line-padded header-line-format)))
 
+(defvar geoline--force-active nil
+  "When non-nil, `geoline--active-p' treats the current render as active.")
+
 (defun geoline--active-p ()
   "Return non-nil when the current mode-line window and frame are active."
-  (and (mode-line-window-selected-p)
+  (and (or geoline--force-active
+           (mode-line-window-selected-p))
        (not (eq (frame-focus-state) nil))))
 
 (defun geoline--face (face &optional active-only)
@@ -672,6 +676,41 @@ never strips the face."
                (propertize " " 'display '(space :width (14)))
              " ")))
   "Compiled `mode-line-format' specification for `geoline-mode'.")
+
+(defun geoline--in-dirvish-index (fn)
+  "Evaluate FN in the active full-frame Dirvish index buffer, if any."
+  (let* ((dv (and (fboundp 'dirvish-curr) (dirvish-curr)))
+         (fullframe-p (and dv (dv-curr-layout dv)))
+         (idx-buf (and dv (cdr (dv-index dv)))))
+    (if (and fullframe-p (buffer-live-p idx-buf))
+        (let ((geoline--force-active (dirvish--selected-p dv)))
+          (with-current-buffer idx-buf
+            (funcall fn)))
+      (funcall fn))))
+
+;; Keep `mode-line-format-right-align' top-level so Emacs aligns against the
+;; full-width Dirvish global footer window rather than the narrow index pane.
+(defconst geoline--dirvish-format
+  `((:eval (when (display-graphic-p) geoline--pad))
+    (:eval (if (display-graphic-p)
+               (propertize " " 'display '(space :width (12)))
+             " "))
+    (:eval (geoline--in-dirvish-index #'geoline--meow))
+    (:eval (if (display-graphic-p)
+               (propertize " " 'display '(space :width (12)))
+             " "))
+    (:eval (geoline--in-dirvish-index #'geoline--divider))
+    (:eval (if (display-graphic-p)
+               (propertize " " 'display '(space :width (12)))
+             " "))
+    (:eval (geoline--in-dirvish-index #'geoline--buffer))
+    "  "
+    mode-line-format-right-align
+    (:eval (geoline--in-dirvish-index #'geoline--right))
+    (:eval (if (display-graphic-p)
+               (propertize " " 'display '(space :width (14)))
+             " ")))
+  "Mode-line format bridging `geoline' into Dirvish's global footer window.")
 
 (defun geoline--refresh-focus (&rest _)
   "Redraw mode-lines when frame focus changes."

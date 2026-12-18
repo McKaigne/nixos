@@ -213,8 +213,9 @@ With HERE, open it in `default-directory' instead."
   (dirvish-subtree-state-style 'nerd)
   (dirvish-nerd-icons-height 0.95)
   (dirvish-mode-line-bar-image-width nil)
-  (dirvish-use-header-line t)
-  (dirvish-use-mode-line nil)
+  (dirvish-use-header-line 'global)
+  (dirvish-use-mode-line 'global)
+  (dirvish-mode-line-height '(34 . 34))
   (dirvish-header-line-height '(34 . 34))
   (dirvish-default-layout '(1 0.14 0.55))
   (dirvish-yank-new-name-style 'append-to-filename)
@@ -370,12 +371,35 @@ Lilex's `│' glyph tapers at the 23px row boundary, leaving visible notches."
                      (apply #'concat (make-list depth seg))))))
   (advice-add 'dirvish-subtree--insert :after #'geo-dirvish-flush-subtree-guide)
   (defun geo-dirvish-header-pad (_fullframe-p header)
-    "Match Dirvish's `header-line' height to `geoline's 29px cushion."
+    "Match Dirvish's header/mode-line height to `geoline's 34px cushion."
     (when (and header (display-graphic-p))
       (if (boundp 'geoline--pad)
           geoline--pad
-        (propertize " " 'display '(space :width (0) :height (29) :ascent 72)))))
+        (propertize " " 'display '(space :width (0) :height (34) :ascent 68)))))
   (advice-add 'dirvish--mode-line-bar-img :override #'geo-dirvish-header-pad)
+  (defun geo-dirvish-install-geoline (dv)
+    "Install `geoline--dirvish-format' on Dirvish session DV."
+    (when (boundp 'geoline--dirvish-format)
+      (let ((idx-buf (cdr (dv-index dv)))
+            (fullframe-p (dv-curr-layout dv)))
+        (if fullframe-p
+            (with-current-buffer (dirvish--special-buffer 'footer dv)
+              (setq mode-line-format geoline--dirvish-format))
+          (when (buffer-live-p idx-buf)
+            (with-current-buffer idx-buf
+              (setq mode-line-format geoline--dirvish-format)))))))
+  (advice-add 'dirvish--setup-mode-line :after #'geo-dirvish-install-geoline)
+  (defun geo-dirvish-hide-preview-modeline (dv &rest _)
+    "Hide duplicate per-buffer mode-line in Dirvish's preview pane."
+    (when (and (eq dirvish-use-mode-line 'global)
+               (dv-curr-layout dv))
+      (when-let* ((pwin (dv-preview-window dv))
+                  ((window-live-p pwin))
+                  (pbuf (window-buffer pwin)))
+        (when (string-match-p "PREVIEW ::" (buffer-name pbuf))
+          (with-current-buffer pbuf
+            (setq-local mode-line-format nil))))))
+  (advice-add 'dirvish--preview-update :after #'geo-dirvish-hide-preview-modeline)
   (keymap-set dirvish-mode-map "DEL" #'dired-up-directory)
   (keymap-set dirvish-mode-map "TAB" #'dirvish-subtree-toggle)
   (keymap-set dirvish-mode-map "<backtab>" #'dirvish-subtree-remove)

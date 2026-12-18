@@ -12,6 +12,7 @@
 
 (require 'cl-lib)
 (require 'subr-x)
+(require 'transient)
 
 (declare-function binder-cd "binder")
 (declare-function binder-read "binder")
@@ -58,16 +59,82 @@
                  (const :tag "Zathura" zathura))
   :group 'files)
 
-(defconst geo-novel-statuses '("sketch" "draft" "revise" "done" "notes")
-  "Ordered list of valid chapter status flags.
-`notes' items are Not Counted: excluded from chapter numbering, word totals,
-target totals, and default manuscript compilation.")
+(defconst geo-novel-statuses '("sketch" "draft" "revise" "done" "scene" "used" "notes")
+  "Ordered list of valid item status flags.
+`scene' (active Scene Bank), `used' (archived after stitching), and
+`notes' items are Not Counted: excluded from chapter numbering, word
+totals, target totals, and default manuscript compilation.")
+
+(defcustom geo-novel-organizer-columns
+  '((:key "cast"  :label "CAST"  :width 15)
+    (:key "place" :label "PLACE" :width 15))
+  "Metadata columns displayed after TARGET in `geo-novel-organizer'.
+Each entry is a plist (:key KEYWORD :label HEADER :width COLS) matching
+Org `#+KEYWORD: value' lines in chapter files.  Customize this list to
+swap in `beat', `arc', `mood', `threads', or any custom keyword."
+  :type '(repeat (plist :key-type symbol :value-type sexp))
+  :group 'files)
+
+(defcustom geo-novel-scene-columns
+  '((:key "cast" :label "CAST" :width 15)
+    (:key "arc"  :label "ARC"  :width 15))
+  "Metadata columns displayed in the SCENE BANK card of `geo-novel-organizer'."
+  :type '(repeat (plist :key-type symbol :value-type sexp))
+  :group 'files)
+
+(defcustom geo-novel-chapter-metadata-keys
+  '("cast" "place" "arc" "beat" "mood" "threads")
+  "Ordered Org `#+key:' metadata fields scaffolded in new chapters and
+edited by `geo-novel-organizer-set-metadata'."
+  :type '(repeat string)
+  :group 'files)
 
 (defvar geo-novel--word-cache (make-hash-table :test #'equal)
   "Cache mapping expanded novel root directories to summary plists.")
 
 (defvar-local geo-novel-organizer--root nil
   "Expanded novel root directory for the current organizer buffer.")
+
+(defvar-local geo-novel-organizer--last-width nil
+  "Last total window width rendered in `geo-novel-organizer-mode'.")
+
+(defvar geo-novel-organizer--reflowing nil
+  "Non-nil while `geo-novel-organizer--on-window-size-change' is re-rendering.")
+
+(defun geo-novel-organizer--layout (&optional win)
+  "Return responsive column and width layout plist for WIN."
+  (let* ((w (or (and (window-live-p win) win)
+                (get-buffer-window (current-buffer) 0)
+                (selected-window)))
+         (win-w (if (window-live-p w) (window-total-width w) (frame-width))))
+    (cond
+     ((>= win-w 124)
+      (list :win-w win-w :body-w 108 :title-w 26 :status-col 34
+            :words-col 45 :target-col 53 :meta-col 67 :bar-px 240))
+     ((>= win-w 98)
+      (list :win-w win-w :body-w (min 104 (- win-w 4)) :title-w 22 :status-col 30
+            :words-col 41 :target-col 49 :meta-col 63 :bar-px 160))
+     (t
+      (list :win-w win-w :body-w (max 72 (- win-w 4)) :title-w 18 :status-col 26
+            :words-col 37 :target-col 45 :meta-col 59 :bar-px 120)))))
+
+(defun geo-novel-organizer--fit-columns (columns layout)
+  "Scale COLUMNS widths so they fit within LAYOUT's `:body-w' without wrapping."
+  (let* ((body-w (plist-get layout :body-w))
+         (meta-col (plist-get layout :meta-col))
+         (avail (max 14 (- body-w meta-col 1)))
+         (n (max 1 (length columns)))
+         (gap (* 2 (max 0 (1- n))))
+         (raw-sum (cl-loop for s in columns sum (or (plist-get s :width) 15))))
+    (if (<= (+ raw-sum gap) avail)
+        columns
+      (let* ((usable (max 10 (- avail gap)))
+             (scale (/ (float usable) (max 1 raw-sum))))
+        (mapcar (lambda (s)
+                  (let* ((w (or (plist-get s :width) 15))
+                         (nw (max 8 (floor (* w scale)))))
+                    (plist-put (copy-sequence s) :width nw)))
+                columns)))))
 
 ;;; Core Helpers & Metadata
 
@@ -170,16 +237,35 @@ Uses any live visiting buffer so unsaved edits are reflected."
                                    (string-to-number target-str)))
                          (deadline (let ((d (gethash "deadline" keywords)))
                                      (when (and d (not (string-empty-p d))) d)))
-                         (pov (or (gethash "pov" keywords) ""))
+                         (cast (or (gethash "cast" keywords) ""))
+                         (place (or (gethash "place" keywords) ""))
                          (setting (or (gethash "setting" keywords) ""))
+                         (genre (or (gethash "genre" keywords) ""))
+                         (arc (or (gethash "arc" keywords) ""))
+                         (beat (or (gethash "beat" keywords) ""))
+                         (mood (or (gethash "mood" keywords) ""))
+                         (threads (or (gethash "threads" keywords) ""))
+                         (merged-into (or (gethash "merged-into" keywords) ""))
+                         (timeline (or (gethash "timeline" keywords) ""))
+                         (pov (or (gethash "pov" keywords) ""))
                          (author (or (gethash "author" keywords) ""))
                          (words (geo-novel--buffer-prose-words)))
                     (list :title title
                           :status status
                           :target target
                           :deadline deadline
-                          :pov pov
+                          :keywords keywords
+                          :cast cast
+                          :place place
                           :setting setting
+                          :genre genre
+                          :arc arc
+                          :beat beat
+                          :mood mood
+                          :threads threads
+                          :merged-into merged-into
+                          :timeline timeline
+                          :pov pov
                           :author author
                           :words words))))))))
     (if (and buf (buffer-live-p buf))
@@ -188,6 +274,15 @@ Uses any live visiting buffer so unsaved edits are reflected."
         (when (file-readable-p path)
           (insert-file-contents path))
         (funcall parse)))))
+
+(defun geo-novel--scaffold-chapter-header (title target)
+  "Return the initial Org metadata header for a chapter with TITLE and TARGET."
+  (concat
+   (format "#+title: %s\n#+status: draft\n#+target: %d\n" title target)
+   (mapconcat (lambda (k) (format "#+%s: \n" k))
+              geo-novel-chapter-metadata-keys
+              "")
+   "\n"))
 
 (defun geo-novel--set-org-keyword (path key value)
   "Set Org #+KEY: to VALUE in PATH, updating live buffer or file on disk."
@@ -257,6 +352,9 @@ Uses any live visiting buffer so unsaved edits are reflected."
          (items (geo-novel--read-binder-items root))
          (total-words 0)
          (chapter-targets 0)
+         (scene-count 0)
+         (scene-words 0)
+         (used-count 0)
          (chapters nil)
          (chapter-num 0))
     (dolist (item items)
@@ -267,16 +365,26 @@ Uses any live visiting buffer so unsaved edits are reflected."
                    (file-regular-p path))
           (let* ((meta (geo-novel--read-org-meta path))
                  (status (plist-get meta :status))
-                 (counted (not (equal status "notes")))
+                 (kind (cond ((member status '("scene" "used")) 'scene)
+                             ((equal status "notes") 'note)
+                             (t 'chapter)))
+                 (counted (eq kind 'chapter))
                  (words (plist-get meta :words))
                  (target (plist-get meta :target)))
-            (when counted
-              (cl-incf chapter-num)
-              (cl-incf total-words words)
-              (when (and target (> target 0))
-                (cl-incf chapter-targets target)))
+            (pcase kind
+              ('chapter
+               (cl-incf chapter-num)
+               (cl-incf total-words words)
+               (when (and target (> target 0))
+                 (cl-incf chapter-targets target)))
+              ('scene
+               (if (equal status "used")
+                   (cl-incf used-count)
+                 (cl-incf scene-count)
+                 (cl-incf scene-words words))))
             (push (append (list :fileid rel
                                 :path path
+                                :kind kind
                                 :num (if counted chapter-num nil)
                                 :counted counted)
                           meta)
@@ -291,6 +399,9 @@ Uses any live visiting buffer so unsaved edits are reflected."
                           :target effective-target
                           :deadline (plist-get proj :deadline)
                           :total-words total-words
+                          :scene-count scene-count
+                          :scene-words scene-words
+                          :used-count used-count
                           :chapters (nreverse chapters))))
       (puthash root summary geo-novel--word-cache)
       summary)))
@@ -334,11 +445,11 @@ Uses any live visiting buffer so unsaved edits are reflected."
       (user-error "Novel directory already exists: %s" root))
     (make-directory root t)
     (with-temp-file (expand-file-name "novel.org" root)
-      (insert (format "#+title: %s\n#+author: %s\n#+target: %d\n#+status: notes\n\n* Premise\n\n* Notes\n"
+      (insert (format "#+title: %s\n#+author: %s\n#+target: %d\n#+status: notes\n#+genre: \n#+setting: \n\n* Premise\n\n* Notes\n"
                       title author target)))
     (with-temp-file (expand-file-name "01-chapter-one.org" root)
-      (insert (format "#+title: Chapter One\n#+status: draft\n#+target: %d\n#+pov: \n#+setting: \n\n"
-                      geo-novel-default-chapter-target)))
+      (insert (geo-novel--scaffold-chapter-header
+               "Chapter One" geo-novel-default-chapter-target)))
     (with-temp-file (expand-file-name "characters.org" root)
       (insert "#+title: Characters\n#+status: notes\n\n* Main Characters\n\n* Supporting Characters\n"))
     (with-temp-file (expand-file-name "worldbuilding.org" root)
@@ -366,6 +477,8 @@ Uses any live visiting buffer so unsaved edits are reflected."
       ("draft"  (or (and palette (modus-themes-get-color-value 'blue-warmer)) "#79a8ff"))
       ("revise" (or (and palette (modus-themes-get-color-value 'yellow-warmer)) "#fec43f"))
       ("done"   (or (and palette (modus-themes-get-color-value 'green-cooler)) "#11c777"))
+      ("scene"  (or (and palette (modus-themes-get-color-value 'magenta-cooler)) "#b6a0ff"))
+      ("used"   (or (and (fboundp 'geo-faded-color) (geo-faded-color)) "#86868e"))
       ("notes"  (or (and (fboundp 'geo-faded-color) (geo-faded-color)) "#86868e"))
       (_        (or (and palette (modus-themes-get-color-value 'blue-warmer)) "#79a8ff")))))
 
@@ -513,16 +626,48 @@ Uses any live visiting buffer so unsaved edits are reflected."
        "")
      "\n")))
 
-(defun geo-novel-organizer--insert-chapter-row (ch)
-  "Insert a full-width counted chapter card row for CH."
-  (let* ((fileid (plist-get ch :fileid))
+(defun geo-novel-organizer--insert-col-headers (columns sub-face &optional start-col)
+  "Insert dynamic column headers for COLUMNS using SUB-FACE starting at START-COL."
+  (let ((col (or start-col 63)))
+    (dolist (spec columns)
+      (let* ((width (or (plist-get spec :width) 15))
+             (label (or (plist-get spec :label)
+                        (upcase (plist-get spec :key)))))
+        (insert (propertize " " 'display `(space :align-to ,col) 'face sub-face)
+                (propertize (truncate-string-to-width label width nil nil "…")
+                            'face sub-face))
+        (setq col (+ col width 2))))))
+
+(defun geo-novel-organizer--insert-meta-cols (keywords columns row-face meta-face &optional start-col)
+  "Insert dynamic metadata cells from KEYWORDS for COLUMNS starting at START-COL."
+  (let ((col (or start-col 63)))
+    (dolist (spec columns)
+      (let* ((key (downcase (plist-get spec :key)))
+             (width (or (plist-get spec :width) 15))
+             (raw (or (and (hash-table-p keywords) (gethash key keywords)) ""))
+             (val (if (string-empty-p raw)
+                      "—"
+                    (truncate-string-to-width raw width nil nil "…"))))
+        (insert (propertize " " 'display `(space :align-to ,col) 'face row-face)
+                (propertize val 'face meta-face))
+        (setq col (+ col width 2))))))
+
+(defun geo-novel-organizer--insert-chapter-row (ch &optional layout)
+  "Insert a full-width counted chapter card row for CH using LAYOUT."
+  (let* ((layout (or layout (geo-novel-organizer--layout)))
+         (title-w (plist-get layout :title-w))
+         (status-col (plist-get layout :status-col))
+         (words-col (plist-get layout :words-col))
+         (target-col (plist-get layout :target-col))
+         (meta-col (plist-get layout :meta-col))
+         (cols (geo-novel-organizer--fit-columns geo-novel-organizer-columns layout))
+         (fileid (plist-get ch :fileid))
          (num (plist-get ch :num))
-         (title (truncate-string-to-width (or (plist-get ch :title) "") 22 nil nil "…"))
+         (title (truncate-string-to-width (or (plist-get ch :title) "") title-w nil nil "…"))
          (status (plist-get ch :status))
          (words (plist-get ch :words))
          (target (plist-get ch :target))
-         (pov (or (plist-get ch :pov) ""))
-         (setting (or (plist-get ch :setting) ""))
+         (keywords (plist-get ch :keywords))
          (row-face (geo-novel--card-face 'geo-card-row 'default))
          (title-face (geo-novel--card-face 'geo-card-title 'default))
          (val-face (geo-novel--card-face 'geo-card-val 'default))
@@ -532,25 +677,71 @@ Uses any live visiting buffer so unsaved edits are reflected."
      (propertize (format "  %2d" num) 'face meta-face)
      (propertize " " 'display '(space :align-to 6) 'face row-face)
      (propertize title 'face title-face)
-     (propertize " " 'display '(space :align-to 30) 'face row-face)
+     (propertize " " 'display `(space :align-to ,status-col) 'face row-face)
      (geo-novel--status-pill status)
-     (propertize " " 'display '(space :align-to 41) 'face row-face)
+     (propertize " " 'display `(space :align-to ,words-col) 'face row-face)
      (propertize (format "%6s" (geo-novel--format-num words)) 'face val-face)
-     (propertize " " 'display '(space :align-to 49) 'face row-face)
-     (geo-novel--target-cell words target t status)
-     (propertize " " 'display '(space :align-to 63) 'face row-face)
-     (propertize (if (string-empty-p pov) "—" (truncate-string-to-width pov 12 nil nil "…"))
-                 'face meta-face)
-     (propertize " " 'display '(space :align-to 77) 'face row-face)
-     (propertize (if (string-empty-p setting) "—" (truncate-string-to-width setting 15 nil nil "…"))
-                 'face meta-face))
+     (propertize " " 'display `(space :align-to ,target-col) 'face row-face)
+     (geo-novel--target-cell words target t status))
+    (geo-novel-organizer--insert-meta-cols keywords cols row-face meta-face meta-col)
     (put-text-property beg (point) 'geo-novel-fileid fileid)
     (insert "\n")))
 
-(defun geo-novel-organizer--insert-note-row (ch)
-  "Insert a full-width notes/research card row for CH."
-  (let* ((fileid (plist-get ch :fileid))
-         (title (truncate-string-to-width (or (plist-get ch :title) "") 22 nil nil "…"))
+(defun geo-novel-organizer--insert-scene-row (ch &optional layout)
+  "Insert a Scene Bank row for loose or stitched scene CH using LAYOUT."
+  (let* ((layout (or layout (geo-novel-organizer--layout)))
+         (title-w (plist-get layout :title-w))
+         (status-col (plist-get layout :status-col))
+         (words-col (plist-get layout :words-col))
+         (target-col (plist-get layout :target-col))
+         (meta-col (plist-get layout :meta-col))
+         (cols (geo-novel-organizer--fit-columns geo-novel-scene-columns layout))
+         (fileid (plist-get ch :fileid))
+         (title (truncate-string-to-width (or (plist-get ch :title) "") title-w nil nil "…"))
+         (status (plist-get ch :status))
+         (used-p (equal status "used"))
+         (words (plist-get ch :words))
+         (merged-into (or (plist-get ch :merged-into) ""))
+         (keywords (plist-get ch :keywords))
+         (row-face (geo-novel--card-face 'geo-card-row 'default))
+         (title-face (if used-p
+                         (geo-novel--card-face 'geo-card-title-read 'geo-faded)
+                       (geo-novel--card-face 'geo-card-title 'default)))
+         (val-face (if used-p
+                       (geo-novel--card-face 'geo-card-meta 'geo-faded)
+                     (geo-novel--card-face 'geo-card-val 'default)))
+         (meta-face (geo-novel--card-face 'geo-card-meta 'geo-faded))
+         (state-str (if used-p
+                        (if (string-empty-p merged-into)
+                            "Merged"
+                          (concat "→ " (truncate-string-to-width
+                                        (file-name-base merged-into) 10 nil nil "…")))
+                      "Banked"))
+         (beg (point)))
+    (insert
+     (propertize "  " 'face row-face)
+     (geo-novel--codicon (if used-p "nf-cod-git_merge" "nf-cod-sparkle") meta-face)
+     (propertize " " 'display '(space :align-to 6) 'face row-face)
+     (propertize title 'face title-face)
+     (propertize " " 'display `(space :align-to ,status-col) 'face row-face)
+     (geo-novel--status-pill status)
+     (propertize " " 'display `(space :align-to ,words-col) 'face row-face)
+     (propertize (format "%6s" (geo-novel--format-num words)) 'face val-face)
+     (propertize " " 'display `(space :align-to ,target-col) 'face row-face)
+     (propertize state-str 'face meta-face))
+    (geo-novel-organizer--insert-meta-cols keywords cols row-face meta-face meta-col)
+    (put-text-property beg (point) 'geo-novel-fileid fileid)
+    (insert "\n")))
+
+(defun geo-novel-organizer--insert-note-row (ch &optional layout)
+  "Insert a full-width notes/research card row for CH using LAYOUT."
+  (let* ((layout (or layout (geo-novel-organizer--layout)))
+         (title-w (plist-get layout :title-w))
+         (status-col (plist-get layout :status-col))
+         (words-col (plist-get layout :words-col))
+         (target-col (plist-get layout :target-col))
+         (fileid (plist-get ch :fileid))
+         (title (truncate-string-to-width (or (plist-get ch :title) "") title-w nil nil "…"))
          (words (plist-get ch :words))
          (row-face (geo-novel--card-face 'geo-card-row 'default))
          (read-face (geo-novel--card-face 'geo-card-title-read 'geo-faded))
@@ -561,11 +752,11 @@ Uses any live visiting buffer so unsaved edits are reflected."
      (geo-novel--codicon "nf-cod-file_text" meta-face)
      (propertize " " 'display '(space :align-to 6) 'face row-face)
      (propertize title 'face read-face)
-     (propertize " " 'display '(space :align-to 30) 'face row-face)
+     (propertize " " 'display `(space :align-to ,status-col) 'face row-face)
      (geo-novel--status-pill "notes")
-     (propertize " " 'display '(space :align-to 41) 'face row-face)
+     (propertize " " 'display `(space :align-to ,words-col) 'face row-face)
      (propertize (format "%6s" (geo-novel--format-num words)) 'face meta-face)
-     (propertize " " 'display '(space :align-to 49) 'face row-face)
+     (propertize " " 'display `(space :align-to ,target-col) 'face row-face)
      (propertize "Not Counted" 'face meta-face))
     (put-text-property beg (point) 'geo-novel-fileid fileid)
     (insert "\n")))
@@ -588,6 +779,15 @@ Uses any live visiting buffer so unsaved edits are reflected."
 (defun geo-novel-organizer--render ()
   "Render the Obsidian-style manuscript organizer in the current buffer."
   (let* ((inhibit-read-only t)
+         (layout (geo-novel-organizer--layout))
+         (body-w (plist-get layout :body-w))
+         (status-col (plist-get layout :status-col))
+         (words-col (plist-get layout :words-col))
+         (target-col (plist-get layout :target-col))
+         (meta-col (plist-get layout :meta-col))
+         (bar-px (plist-get layout :bar-px))
+         (ch-cols (geo-novel-organizer--fit-columns geo-novel-organizer-columns layout))
+         (sc-cols (geo-novel-organizer--fit-columns geo-novel-scene-columns layout))
          (summary (geo-novel--collect-summary geo-novel-organizer--root))
          (title (plist-get summary :title))
          (author (plist-get summary :author))
@@ -595,8 +795,13 @@ Uses any live visiting buffer so unsaved edits are reflected."
          (target (or (plist-get summary :target) 0))
          (deadline (plist-get summary :deadline))
          (chapters (plist-get summary :chapters))
-         (counted (cl-remove-if-not (lambda (c) (plist-get c :counted)) chapters))
-         (notes (cl-remove-if (lambda (c) (plist-get c :counted)) chapters))
+         (scene-count (or (plist-get summary :scene-count) 0))
+         (scene-words (or (plist-get summary :scene-words) 0))
+         (counted (cl-remove-if-not (lambda (c) (eq (plist-get c :kind) 'chapter)) chapters))
+         (scenes (cl-remove-if-not (lambda (c) (eq (plist-get c :kind) 'scene)) chapters))
+         (active-scenes (cl-remove-if (lambda (c) (equal (plist-get c :status) "used")) scenes))
+         (used-scenes (cl-remove-if-not (lambda (c) (equal (plist-get c :status) "used")) scenes))
+         (notes (cl-remove-if-not (lambda (c) (eq (plist-get c :kind) 'note)) chapters))
          (pct (if (> target 0) (round (* 100.0 (/ (float words) target))) 0))
          (ratio (if (> target 0) (/ (float words) target) 0.0))
          (pages (ceiling (/ (float (max 0 words)) 250.0)))
@@ -607,6 +812,7 @@ Uses any live visiting buffer so unsaved edits are reflected."
          (bar-color (if (and (> target 0) (>= words target))
                         (geo-novel--status-color "done")
                       (geo-novel--status-color "draft"))))
+    (setq geo-novel-organizer--last-width (plist-get layout :win-w))
     (erase-buffer)
     ;; 1. Title block
     (insert "\n")
@@ -617,7 +823,7 @@ Uses any live visiting buffer so unsaved edits are reflected."
     (insert (geo-novel--card-row
              "nf-cod-milestone" "progress"
              (concat
-              (geo-novel--progress-bar ratio 160 bar-color)
+              (geo-novel--progress-bar ratio bar-px bar-color)
               (propertize (format "  %s / %s words (%d%%)"
                                   (geo-novel--format-num words)
                                   (geo-novel--format-num target)
@@ -626,9 +832,15 @@ Uses any live visiting buffer so unsaved edits are reflected."
              18))
     (insert (geo-novel--card-row
              "nf-cod-list_unordered" "structure"
-             (format "%d chapters  ·  %s est. pages"
-                     (length counted)
-                     (geo-novel--format-num pages))
+             (if (> scene-count 0)
+                 (format "%d chapters  ·  %d scenes banked (%s words)  ·  %s est. pages"
+                         (length counted)
+                         scene-count
+                         (geo-novel--format-num scene-words)
+                         (geo-novel--format-num pages))
+               (format "%d chapters  ·  %s est. pages"
+                       (length counted)
+                       (geo-novel--format-num pages)))
              18))
     (when deadline
       (insert (geo-novel--card-row
@@ -642,32 +854,53 @@ Uses any live visiting buffer so unsaved edits are reflected."
      (propertize "   #" 'face sub-face)
      (propertize " " 'display '(space :align-to 6) 'face sub-face)
      (propertize "CHAPTER" 'face sub-face)
-     (propertize " " 'display '(space :align-to 30) 'face sub-face)
+     (propertize " " 'display `(space :align-to ,status-col) 'face sub-face)
      (propertize "STATUS" 'face sub-face)
-     (propertize " " 'display '(space :align-to 41) 'face sub-face)
+     (propertize " " 'display `(space :align-to ,words-col) 'face sub-face)
      (propertize " WORDS" 'face sub-face)
-     (propertize " " 'display '(space :align-to 49) 'face sub-face)
-     (propertize "TARGET" 'face sub-face)
-     (propertize " " 'display '(space :align-to 63) 'face sub-face)
-     (propertize "POV" 'face sub-face)
-     (propertize " " 'display '(space :align-to 77) 'face sub-face)
-     (propertize "SETTING" 'face sub-face)
-     "\n")
+     (propertize " " 'display `(space :align-to ,target-col) 'face sub-face)
+     (propertize "TARGET" 'face sub-face))
+    (geo-novel-organizer--insert-col-headers ch-cols sub-face meta-col)
+    (insert "\n")
     (if counted
         (dolist (ch counted)
-          (geo-novel-organizer--insert-chapter-row ch))
+          (geo-novel-organizer--insert-chapter-row ch layout))
       (insert (geo-novel--card-row "nf-cod-file_text" "empty" "No counted chapters yet (press n to add)" 18)))
-    ;; 4. Notes & Research Card
+    ;; 4. Scene Bank Card
+    (when scenes
+      (insert "\n")
+      (insert (geo-novel--card-header "nf-cod-sparkle" "SCENE BANK"))
+      (insert
+       (propertize "  " 'face sub-face)
+       (propertize " " 'display '(space :align-to 6) 'face sub-face)
+       (propertize "SCENE" 'face sub-face)
+       (propertize " " 'display `(space :align-to ,status-col) 'face sub-face)
+       (propertize "STATUS" 'face sub-face)
+       (propertize " " 'display `(space :align-to ,words-col) 'face sub-face)
+       (propertize " WORDS" 'face sub-face)
+       (propertize " " 'display `(space :align-to ,target-col) 'face sub-face)
+       (propertize "STATE" 'face sub-face))
+      (geo-novel-organizer--insert-col-headers sc-cols sub-face meta-col)
+      (insert "\n")
+      (dolist (sc active-scenes)
+        (geo-novel-organizer--insert-scene-row sc layout))
+      (dolist (sc used-scenes)
+        (geo-novel-organizer--insert-scene-row sc layout)))
+    ;; 5. Notes & Research Card
     (when notes
       (insert "\n")
       (insert (geo-novel--card-header "nf-cod-bookmark" "NOTES & RESEARCH"))
       (dolist (ch notes)
-        (geo-novel-organizer--insert-note-row ch)))
-    ;; 5. Quiet bottom hint bar
+        (geo-novel-organizer--insert-note-row ch layout)))
+    ;; 6. Quiet bottom hint bar
     (insert "\n"
-            (propertize "  RET open · s status · t target · p pov/setting · n new · M-j/k move · e compile · r report · h history"
+            (propertize "  RET open · s status · t target · m studio · S new scene · F frankenstein · n new ch · M-j/k move · e compile · r report"
                         'face '(:inherit geo-faded :height 0.85))
-            "\n")))
+            "\n")
+    (setq-local olivetti-body-width body-w)
+    (when (and (bound-and-true-p olivetti-mode)
+               (fboundp 'olivetti-set-environment))
+      (olivetti-set-environment))))
 
 (defun geo-novel-organizer-refresh ()
   "Refresh the manuscript organizer buffer and cached totals."
@@ -718,16 +951,241 @@ Uses any live visiting buffer so unsaved edits are reflected."
     (geo-novel--set-org-keyword path "target" (number-to-string new))
     (geo-novel-organizer-refresh)))
 
-(defun geo-novel-organizer-set-pov-setting ()
-  "Set #+pov: and #+setting: for the chapter at point."
+(defun geo-novel-organizer-set-metadata ()
+  "Edit chapter or scene metadata fields for the item at point.
+Prompts for every key in `geo-novel-chapter-metadata-keys' plus any
+additional columns configured in `geo-novel-organizer-columns' or
+`geo-novel-scene-columns'."
   (interactive)
   (let* ((path (geo-novel-organizer--current-path))
          (meta (geo-novel--read-org-meta path))
-         (pov (read-string "POV: " (plist-get meta :pov)))
-         (setting (read-string "Setting: " (plist-get meta :setting))))
-    (geo-novel--set-org-keyword path "pov" pov)
-    (geo-novel--set-org-keyword path "setting" setting)
+         (keywords (plist-get meta :keywords))
+         (keys (delete-dups
+                (append (mapcar #'downcase geo-novel-chapter-metadata-keys)
+                        (mapcar (lambda (c) (downcase (plist-get c :key)))
+                                geo-novel-organizer-columns)
+                        (mapcar (lambda (c) (downcase (plist-get c :key)))
+                                geo-novel-scene-columns)))))
+    (dolist (key keys)
+      (let* ((cur (or (and (hash-table-p keywords) (gethash key keywords)) ""))
+             (val (read-string (format "%s: " (capitalize key)) cur)))
+        (geo-novel--set-org-keyword path key val)))
     (geo-novel-organizer-refresh)))
+
+(defalias 'geo-novel-organizer-set-pov-setting #'geo-novel-organizer-set-metadata)
+
+(defun geo-novel--refresh-open-organizers (root)
+  "Refresh any live `geo-novel-organizer-mode' buffer belonging to ROOT."
+  (let ((norm (file-name-as-directory (expand-file-name root))))
+    (dolist (buf (buffer-list))
+      (with-current-buffer buf
+        (when (and (derived-mode-p 'geo-novel-organizer-mode)
+                   geo-novel-organizer--root
+                   (file-equal-p geo-novel-organizer--root norm))
+          (geo-novel-organizer-refresh))))))
+
+(defun geo-novel--unique-scene-fileid (root title)
+  "Return a unique relative `scenes/<slug>.org' fileid inside ROOT for TITLE."
+  (let* ((slug (geo-novel--slugify title))
+         (n 1)
+         (candidate (format "scenes/%s.org" slug)))
+    (while (file-exists-p (expand-file-name candidate root))
+      (cl-incf n)
+      (setq candidate (format "scenes/%s-%d.org" slug n)))
+    candidate))
+
+;;;###autoload
+(defun geo-novel-new-scene (title arc cast)
+  "Capture a loose or future scene in `scenes/' inside the active novel.
+Scenes start with `#+status: scene', appear in the Scene Bank, and are
+excluded from chapter numbering and compilation until Frankensteined."
+  (interactive
+   (list (read-string "Scene title: ")
+         (read-string "Arc / placement (e.g. Act III · Ch ~100): ")
+         (read-string "Cast (seen/mentioned): ")))
+  (let* ((title (string-trim title))
+         (_ (when (string-empty-p title) (user-error "Scene title cannot be empty")))
+         (root (geo-novel--pick-root))
+         (scenes-dir (expand-file-name "scenes" root))
+         (fileid (geo-novel--unique-scene-fileid root title))
+         (path (expand-file-name fileid root))
+         (items (geo-novel--read-binder-items root)))
+    (make-directory scenes-dir t)
+    (with-temp-file path
+      (insert (format "#+title: %s\n#+status: scene\n#+cast: %s\n#+place: \n#+arc: %s\n#+beat: \n#+mood: \n#+threads: \n\n"
+                      title (string-trim cast) (string-trim arc))))
+    (geo-novel--write-binder-items root (append items (list (list fileid))))
+    (remhash root geo-novel--word-cache)
+    (geo-novel--refresh-open-organizers root)
+    (find-file path)
+    (goto-char (point-max))
+    (message "Captured scene %s in Scene Bank" fileid)))
+
+(defun geo-novel--extract-prose-body (path)
+  "Return trimmed prose body of Org file PATH, stripping leading headers."
+  (with-temp-buffer
+    (insert-file-contents path)
+    (goto-char (point-min))
+    (let ((case-fold-search t))
+      (while (cond
+              ((looking-at "^[ \t]*#\\+[A-Za-z0-9_@-]+:.*\n?")
+               (delete-region (match-beginning 0) (match-end 0)) t)
+              ((looking-at "^[ \t]*:PROPERTIES:[ \t]*\n")
+               (let ((beg (match-beginning 0)))
+                 (if (re-search-forward "^[ \t]*:END:[ \t]*\n?" nil t)
+                     (delete-region beg (match-end 0))
+                   (delete-region beg (line-end-position 1))))
+               t)
+              ((looking-at "^[ \t]*\n")
+               (delete-region (match-beginning 0) (match-end 0)) t)
+              (t nil))))
+    (string-trim (buffer-string))))
+
+(defun geo-novel--merge-csv (existing addition)
+  "Merge comma-separated metadata strings EXISTING and ADDITION cleanly."
+  (let* ((split (lambda (s)
+                  (seq-filter (lambda (x) (not (string-empty-p x)))
+                              (mapcar #'string-trim
+                                      (split-string (or s "") "," t)))))
+         (seen (make-hash-table :test #'equal))
+         (out nil))
+    (dolist (item (append (funcall split existing) (funcall split addition)))
+      (let ((key (downcase item)))
+        (unless (gethash key seen)
+          (puthash key t seen)
+          (push item out))))
+    (string-join (nreverse out) ", ")))
+
+(defun geo-novel--insert-chapter-into-binder (root fileid)
+  "Insert counted chapter FILEID into `.binder.el' in ROOT before non-chapters."
+  (let* ((items (geo-novel--read-binder-items root))
+         (pos (or (cl-position-if
+                   (lambda (it)
+                     (let* ((p (expand-file-name (car it) root))
+                            (st (and (file-regular-p p)
+                                     (plist-get (geo-novel--read-org-meta p) :status))))
+                       (member st '("scene" "used" "notes"))))
+                   items)
+                  (length items)))
+         (updated (append (seq-take items pos)
+                          (list (list fileid))
+                          (seq-drop items pos))))
+    (geo-novel--write-binder-items root updated)))
+
+;;;###autoload
+(defun geo-novel-stitch-chapter ()
+  "Frankenstein one or more Scene Bank scenes into a new or existing chapter.
+Joins selected scene bodies with `-----' scene breaks, merges `#+cast:',
+`#+setting:', `#+arc:', and `#+beat:', saves an automatic pre-splice
+snapshot when appending to an existing chapter, and marks source scenes
+`#+status: used' (preserving them in the Scene Bank)."
+  (interactive)
+  (let* ((root (geo-novel--pick-root))
+         (summary (geo-novel--collect-summary root))
+         (items (plist-get summary :chapters))
+         (active-scenes (cl-remove-if-not
+                         (lambda (c) (equal (plist-get c :status) "scene"))
+                         items))
+         (_ (unless active-scenes
+              (user-error "No active scenes in Scene Bank (press S or SPC W S to capture one)")))
+         (scene-alist
+          (mapcar (lambda (sc)
+                    (let ((arc (plist-get sc :arc)))
+                      (cons (format "%s  [%s | %sw] (%s)"
+                                    (plist-get sc :title)
+                                    (if (string-empty-p arc) "unplaced" arc)
+                                    (geo-novel--format-num (plist-get sc :words))
+                                    (plist-get sc :fileid))
+                            sc)))
+                  active-scenes))
+         (cur-id (and (derived-mode-p 'geo-novel-organizer-mode)
+                      (get-text-property (point) 'geo-novel-fileid)))
+         (default-label (car (cl-find-if (lambda (pair)
+                                           (equal (plist-get (cdr pair) :fileid) cur-id))
+                                         scene-alist)))
+         (picked-labels (completing-read-multiple
+                         "Frankenstein scenes (comma-separated, in order): "
+                         scene-alist nil t nil nil default-label))
+         (picked (delete-dups
+                  (delq nil (mapcar (lambda (lbl) (cdr (assoc lbl scene-alist)))
+                                    picked-labels))))
+         (_ (unless picked (user-error "No scenes selected")))
+         (chapters (cl-remove-if-not
+                    (lambda (c) (eq (plist-get c :kind) 'chapter))
+                    items))
+         (new-choice "+ Create new chapter")
+         (chap-alist (mapcar (lambda (ch)
+                               (cons (format "%02d · %s (%s)"
+                                             (or (plist-get ch :num) 0)
+                                             (plist-get ch :title)
+                                             (plist-get ch :fileid))
+                                     ch))
+                             chapters))
+         (target-choice (completing-read
+                         "Target chapter: "
+                         (cons new-choice (mapcar #'car chap-alist))
+                         nil t))
+         (target-fileid nil)
+         (target-path nil))
+    (if (equal target-choice new-choice)
+        (let* ((ch-title (string-trim (read-string "New chapter title: ")))
+               (_ (when (string-empty-p ch-title) (user-error "Chapter title cannot be empty")))
+               (next-num (1+ (length chapters)))
+               (default-name (format "%02d-%s.org" next-num (geo-novel--slugify ch-title)))
+               (fid (read-string "File name: " default-name))
+               (fid (if (string-match-p "\\.org\\'" fid) fid (concat fid ".org")))
+               (p (expand-file-name fid root)))
+          (when (file-exists-p p)
+            (user-error "File already exists: %s" p))
+          (with-temp-file p
+            (insert (geo-novel--scaffold-chapter-header
+                     ch-title geo-novel-default-chapter-target)))
+          (geo-novel--insert-chapter-into-binder root fid)
+          (setq target-fileid fid
+                target-path p))
+      (let ((ch (cdr (assoc target-choice chap-alist))))
+        (setq target-fileid (plist-get ch :fileid)
+              target-path (plist-get ch :path))
+        (with-current-buffer (or (find-buffer-visiting target-path)
+                                 (find-file-noselect target-path))
+          (save-buffer)
+          (geo-novel--save-snapshot (geo-novel--snapshot-context) "pre-splice"))))
+    (let* ((bodies (seq-filter (lambda (b) (not (string-empty-p b)))
+                               (mapcar (lambda (sc)
+                                         (geo-novel--extract-prose-body
+                                          (plist-get sc :path)))
+                                       picked)))
+           (stitched (string-join bodies "\n\n-----\n\n"))
+           (existing-body (geo-novel--extract-prose-body target-path)))
+      (with-current-buffer (or (find-buffer-visiting target-path)
+                               (find-file-noselect target-path))
+        (goto-char (point-max))
+        (unless (bolp) (insert "\n"))
+        (unless (string-empty-p stitched)
+          (if (string-empty-p existing-body)
+              (insert stitched "\n")
+            (unless (looking-back "\n\n" (max (point-min) (- (point) 2)))
+              (insert "\n"))
+            (insert "-----\n\n" stitched "\n")))
+        (save-buffer))
+      (dolist (key '("cast" "place" "arc" "beat" "mood" "threads"))
+        (let ((merged (or (plist-get (geo-novel--read-org-meta target-path)
+                                     (intern (concat ":" key)))
+                          "")))
+          (dolist (sc picked)
+            (setq merged (geo-novel--merge-csv
+                          merged
+                          (plist-get sc (intern (concat ":" key))))))
+          (unless (string-empty-p merged)
+            (geo-novel--set-org-keyword target-path key merged))))
+      (dolist (sc picked)
+        (let ((sc-path (plist-get sc :path)))
+          (geo-novel--set-org-keyword sc-path "status" "used")
+          (geo-novel--set-org-keyword sc-path "merged-into" target-fileid)))
+      (remhash root geo-novel--word-cache)
+      (geo-novel--refresh-open-organizers root)
+      (find-file target-path)
+      (message "Frankensteined %d scene(s) into %s" (length picked) target-fileid))))
 
 (defun geo-novel-organizer-new-chapter ()
   "Create a new chapter file and insert it into `.binder.el'."
@@ -751,8 +1209,8 @@ Uses any live visiting buffer so unsaved edits are reflected."
     (when (file-exists-p path)
       (user-error "File already exists: %s" path))
     (with-temp-file path
-      (insert (format "#+title: %s\n#+status: draft\n#+target: %d\n#+pov: \n#+setting: \n\n"
-                      title geo-novel-default-chapter-target)))
+      (insert (geo-novel--scaffold-chapter-header
+               title geo-novel-default-chapter-target)))
     (let* ((idx (if cur-id
                     (1+ (or (cl-position cur-id items :key #'car :test #'equal)
                             (1- (length items))))
@@ -803,13 +1261,143 @@ Uses any live visiting buffer so unsaved edits are reflected."
   (interactive)
   (geo-novel-organizer--shift -1))
 
+(defun geo-novel--collect-field-values (root key)
+  "Return sorted distinct values for `#+KEY:' across novel ROOT.
+For `cast', also includes `* ' / `** ' headings from `characters.org'."
+  (let ((root (file-name-as-directory (expand-file-name root)))
+        (seen (make-hash-table :test #'equal))
+        (out nil))
+    (cl-flet ((add-val (raw)
+                (dolist (part (if (member (downcase key) '("cast" "threads"))
+                                  (split-string (or raw "") "," t "[ \t]+")
+                                (list (string-trim (or raw "")))))
+                  (let ((clean (string-trim part)))
+                    (when (and (not (string-empty-p clean))
+                               (not (gethash (downcase clean) seen)))
+                      (puthash (downcase clean) t seen)
+                      (push clean out))))))
+      (dolist (item (geo-novel--read-binder-items root))
+        (let* ((rel (car item))
+               (path (and (stringp rel) (expand-file-name rel root))))
+          (when (and path (string-match-p "\\.org\\'" rel) (file-regular-p path))
+            (let* ((meta (geo-novel--read-org-meta path))
+                   (kw (plist-get meta :keywords))
+                   (v (and (hash-table-p kw) (gethash (downcase key) kw))))
+              (when v (add-val v))))))
+      (when (equal (downcase key) "cast")
+        (let ((char-file (expand-file-name "characters.org" root)))
+          (when (file-readable-p char-file)
+            (with-temp-buffer
+              (insert-file-contents char-file)
+              (goto-char (point-min))
+              (while (re-search-forward "^\\*\\{1,2\\}[ \t]+\\(.*\\)$" nil t)
+                (let ((h (string-trim (match-string-no-properties 1))))
+                  (unless (member (downcase h)
+                                  '("main characters" "supporting characters" "characters"))
+                    (add-val h))))))))
+      (sort out #'string-lessp))))
+
+(defun geo-novel--meta-target-path ()
+  "Return the chapter/scene path targeted by `geo-novel-meta-dispatch'."
+  (cond
+   ((derived-mode-p 'geo-novel-organizer-mode)
+    (geo-novel-organizer--current-path))
+   ((and buffer-file-name (geo-novel-root))
+    buffer-file-name)
+   (t (user-error "Not inside a novel chapter, scene, or Organizer"))))
+
+(defun geo-novel--meta-preview (path key &optional empty)
+  "Return formatted preview of `#+KEY:' in PATH for Transient."
+  (let* ((meta (and path (geo-novel--read-org-meta path)))
+         (kw (and meta (plist-get meta :keywords)))
+         (v (or (and (hash-table-p kw) (gethash (downcase key) kw)) "")))
+    (if (string-empty-p v)
+        (propertize (or empty "—") 'face 'shadow)
+      (propertize (truncate-string-to-width v 24 nil nil "…")
+                  'face 'font-lock-keyword-face))))
+
+(defun geo-novel--meta-edit (key)
+  "Edit metadata KEY for the active novel chapter/scene from buffer or Organizer."
+  (let* ((path (geo-novel--meta-target-path))
+         (buf (or (find-buffer-visiting path) (find-file-noselect path))))
+    (if (fboundp 'geo-org-edit-property)
+        (geo-org-edit-property key buf)
+      (let* ((meta (geo-novel--read-org-meta path))
+             (kw (plist-get meta :keywords))
+             (cur (or (and (hash-table-p kw) (gethash (downcase key) kw)) ""))
+             (val (read-string (format "%s: " (capitalize key)) cur)))
+        (geo-novel--set-org-keyword path key val)))
+    (when-let* ((root (geo-novel-root path)))
+      (remhash root geo-novel--word-cache)
+      (geo-novel--refresh-open-organizers root))))
+
+;;;###autoload
+(defun geo-novel-meta-dispatch ()
+  "Open the Writing Studio transient hub for metadata, revision, and scenes."
+  (interactive)
+  (require 'transient)
+  (let ((path (geo-novel--meta-target-path)))
+    (setq geo-novel--transient-path path)
+    (geo-novel--meta-transient)))
+
+(defvar geo-novel--transient-path nil
+  "Active file path for `geo-novel--meta-transient'.")
+
+(transient-define-prefix geo-novel--meta-transient ()
+  "Writing Studio: streamlined metadata, revision, and scene stitching."
+  [:description
+   (lambda ()
+     (let* ((p geo-novel--transient-path)
+            (title (or (and p (plist-get (geo-novel--read-org-meta p) :title)) "Novel")))
+       (concat (propertize "Writing Studio" 'face 'transient-heading)
+               "  ·  "
+               (propertize title 'face 'bold))))
+   ["Metadata"
+    ("s" (lambda () (format "status     %s" (geo-novel--meta-preview geo-novel--transient-path "status")))
+     (lambda () (interactive) (geo-novel--meta-edit "status")) :transient t)
+    ("c" (lambda () (format "cast       %s" (geo-novel--meta-preview geo-novel--transient-path "cast")))
+     (lambda () (interactive) (geo-novel--meta-edit "cast")) :transient t)
+    ("p" (lambda () (format "place      %s" (geo-novel--meta-preview geo-novel--transient-path "place")))
+     (lambda () (interactive) (geo-novel--meta-edit "place")) :transient t)
+    ("a" (lambda () (format "arc        %s" (geo-novel--meta-preview geo-novel--transient-path "arc")))
+     (lambda () (interactive) (geo-novel--meta-edit "arc")) :transient t)
+    ("b" (lambda () (format "beat       %s" (geo-novel--meta-preview geo-novel--transient-path "beat")))
+     (lambda () (interactive) (geo-novel--meta-edit "beat")) :transient t)
+    ("m" (lambda () (format "mood       %s" (geo-novel--meta-preview geo-novel--transient-path "mood")))
+     (lambda () (interactive) (geo-novel--meta-edit "mood")) :transient t)
+    ("l" (lambda () (format "threads    %s" (geo-novel--meta-preview geo-novel--transient-path "threads")))
+     (lambda () (interactive) (geo-novel--meta-edit "threads")) :transient t)
+    ("t" (lambda () (format "target     %s" (geo-novel--meta-preview geo-novel--transient-path "target")))
+     (lambda () (interactive) (geo-novel--meta-edit "target")) :transient t)
+    ("T" (lambda () (format "tags       %s" (geo-novel--meta-preview geo-novel--transient-path "filetags")))
+     (lambda () (interactive) (geo-novel--meta-edit "filetags")) :transient t)
+    ("d" (lambda () (format "deadline   %s" (geo-novel--meta-preview geo-novel--transient-path "deadline")))
+     (lambda () (interactive) (geo-novel--meta-edit "deadline")) :transient t)]
+   ["Edit & Revision"
+    ("x" "prose checks (offline)" geo-prose-check-mode)
+    ("k" "harper lint" geo-prose-lint-mode)
+    ("F" "serif book font" geo-serif-prose-mode)
+    ("w" "zen writing mode" geo-writing-mode)
+    ("h" "hemingway lock" geo-hemingway-mode)
+    ("S" "save snapshot" geo-novel-snapshot)
+    ("D" "diff snapshot" geo-novel-snapshot-diff)]
+   ["Scenes & Manuscript"
+    ("N" "new loose scene" geo-novel-new-scene)
+    ("f" "frankenstein scenes" geo-novel-stitch-chapter)
+    ("o" "organizer" geo-novel-organizer)
+    ("r" "writing report" (lambda () (interactive) (geo-writing-report t)))
+    ("H" "writing history" geo-writing-history)
+    ("e" "compile / export" geo-novel-compile)]])
+
 (defvar geo-novel-organizer-mode-map
   (let ((map (make-sparse-keymap)))
     ;; Leave `j' and `k' unbound for Meow Motion navigation.
     (keymap-set map "RET" #'geo-novel-organizer-open)
     (keymap-set map "s"   #'geo-novel-organizer-cycle-status)
     (keymap-set map "t"   #'geo-novel-organizer-set-target)
-    (keymap-set map "p"   #'geo-novel-organizer-set-pov-setting)
+    (keymap-set map "m"   #'geo-novel-meta-dispatch)
+    (keymap-set map "S"   #'geo-novel-new-scene)
+    (keymap-set map "F"   #'geo-novel-stitch-chapter)
     (keymap-set map "n"   #'geo-novel-organizer-new-chapter)
     (keymap-set map "a"   #'geo-novel-organizer-add-file)
     (keymap-set map "M-j" #'geo-novel-organizer-move-down)
@@ -828,6 +1416,17 @@ Uses any live visiting buffer so unsaved edits are reflected."
     map)
   "Keymap for `geo-novel-organizer-mode'.")
 
+(defun geo-novel-organizer--on-window-size-change (frame)
+  "Reflow `geo-novel-organizer' columns when split or maximized."
+  (unless geo-novel-organizer--reflowing
+    (let ((geo-novel-organizer--reflowing t))
+      (when (and (derived-mode-p 'geo-novel-organizer-mode)
+                 geo-novel-organizer--root)
+        (let* ((win (get-buffer-window (current-buffer) frame))
+               (win-w (and (window-live-p win) (window-total-width win))))
+          (when (and win-w (not (eql win-w geo-novel-organizer--last-width)))
+            (geo-novel-organizer-refresh)))))))
+
 (define-derived-mode geo-novel-organizer-mode special-mode "Novel"
   "Major mode for organizing chapters in a Binder novel project."
   (setq-local line-spacing 0.24)
@@ -835,8 +1434,9 @@ Uses any live visiting buffer so unsaved edits are reflected."
   (when (fboundp 'meow-motion-mode)
     (meow-motion-mode 1))
   (when (fboundp 'olivetti-mode)
-    (setq-local olivetti-body-width 96)
+    (setq-local olivetti-body-width (plist-get (geo-novel-organizer--layout) :body-w))
     (olivetti-mode 1))
+  (add-hook 'window-size-change-functions #'geo-novel-organizer--on-window-size-change nil t)
   (setq-local header-line-format '(:eval (geo-novel-organizer--header-line)))
   (when (fboundp 'geo-pad-header-line)
     (geo-pad-header-line)))
@@ -1233,7 +1833,7 @@ When SINGLE-CHAPTER-P is non-nil, omit the novel-level title/author header."
         (insert-file-contents (plist-get ch :path))
         (goto-char start)
         (let ((case-fold-search t))
-          (flush-lines "^[ \t]*#\\+\\(title\\|status\\|target\\|pov\\|setting\\|deadline\\|author\\|subtitle\\|filetags\\|bibliography\\|[A-Za-z0-9_@-]+\\):"
+          (flush-lines "^[ \t]*#\\+\\(title\\|status\\|target\\|cast\\|place\\|setting\\|genre\\|arc\\|beat\\|mood\\|merged-into\\|timeline\\|threads\\|pov\\|deadline\\|author\\|subtitle\\|filetags\\|bibliography\\|[A-Za-z0-9_@-]+\\):"
                        start (point-max))
           (goto-char start)
           (while (re-search-forward "^[ \t]*:PROPERTIES:[ \t]*\n" nil t)
