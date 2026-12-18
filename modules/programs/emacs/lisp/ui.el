@@ -731,16 +731,19 @@ Optional FONT-FAMILY overrides `geo-font'.  ARGS are forwarded to `svg-lib-tag'.
                        :foreground red-cooler :weight 'bold)
         (geo-set-face 'geoline-iedit :inherit nil :family geo-font
                        :foreground magenta-cooler :weight 'semibold)
+        ;; Semantic Meow state colors: `normal' blue (calm resting), `insert'
+        ;; green (active writing), `motion' silver (read-only browse), `keypad'
+        ;; amber (leader chord), `beacon' coral (high-alert multi-cursor/macro).
         (geo-set-face 'geoline-meow-normal :inherit nil :family "Noto Sans Math" :height 1.05
                        :foreground blue-warmer :weight 'regular :slant 'normal)
         (geo-set-face 'geoline-meow-insert :inherit nil :family "FreeSans" :height 1.05
                        :foreground green-cooler :weight 'regular :slant 'normal)
         (geo-set-face 'geoline-meow-motion :inherit nil :family "Noto Sans Math" :height 1.05
-                       :foreground cyan-cooler :weight 'regular :slant 'normal)
+                       :foreground fg-dim :weight 'regular :slant 'normal)
         (geo-set-face 'geoline-meow-keypad :inherit nil :family "Noto Sans Math" :height 1.05
                        :foreground yellow-warmer :weight 'regular :slant 'normal)
         (geo-set-face 'geoline-meow-beacon :inherit nil :family "Noto Sans Math" :height 1.05
-                       :foreground magenta-cooler :weight 'regular :slant 'normal)
+                       :foreground red-cooler :weight 'regular :slant 'normal)
         (geo-set-face 'geoline-vc-branch :inherit nil :family geo-italic-font
                        :foreground blue-warmer :slant 'italic)
         (geo-set-face 'geoline-vc-edited :inherit nil :family geo-font
