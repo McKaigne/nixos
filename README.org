@@ -4,8 +4,8 @@ Based on [[https://github.com/Ly-sec/nixos][Ly-sec/nixos]]: a dendritic flake-pa
 config built around [[file:modules/desktops/umbriel][Umbriel]] and
 [[file:modules/programs/noctalia][Noctalia]].
 
-#+caption: Live Emacs (Meow modal editing, Eglot/Flymake diagnostics, custom ~geoline~) solving ~rustlings~ alongside Foot.
-[[file:assets/screenshots/emacs-demo.gif]]
+#+caption: GeoMacs (Meow modal states in 2x Retina SVG ~geoline~, ~rust-ts-mode~) fixing a ~rustlings~ exercise alongside a live ~ghostel~ terminal.
+[[file:assets/screenshots/workflow-programming.gif]]
 
 | Host   | User     | Hardware                        |
 |--------+----------+---------------------------------|
@@ -17,41 +17,57 @@ config built around [[file:modules/desktops/umbriel][Umbriel]] and
 · [[file:modules/programs/emacs][Emacs]]
 · [[file:modules/programs/pcmanfm][PCManFM]]
 · [[file:modules/programs/librewolf][LibreWolf]] · [[file:modules/programs/helium][Helium]]
+· [[file:modules/programs/btop][btop]] · [[file:modules/programs/cli][bat/delta]]
+· [[file:modules/programs/zathura][Zathura]] · [[file:modules/programs/imv][imv]]
+· [[file:modules/programs/onlyoffice][OnlyOffice]] · [[file:modules/system/audio.nix][EasyEffects]]
+· [[file:modules/programs/obs][OBS]] · [[file:modules/programs/spicetify][Spicetify]]
 
 ** Showcase
 
-#+caption: Clean desktop with the default wallpaper, floating Noctalia bar, and audio visualizer.
-[[file:assets/screenshots/01-clean.jpg]]
+#+caption: Tiled desktop: GeoMacs (~geoline.el~ with 2x Retina SVG ~geoline~), Foot (~microfetch~ + Starship Jetpack), Foot (~btop~), Noctalia bar, and audio visualizer over frosted Modus Vivendi Tinted glass.
+[[file:assets/screenshots/01-desktop.jpg]]
 
-#+caption: Centered Foot terminal (~microfetch~ and Starship Jetpack prompt) over frosted Modus Vivendi Tinted glass.
-[[file:assets/screenshots/02-terminal.jpg]]
+#+caption: Org-roam Zettelkasten note with live ~dvisvgm~ LaTeX preview and backlinks, jumping to GTD Dashboard and Elfeed.
+[[file:assets/screenshots/workflow-notes.gif]]
 
-#+caption: Tiled Emacs, Foot (~microfetch~ + Starship Jetpack), Foot (~btop~), and Noctalia bar over frosted Modus Vivendi Tinted glass.
-[[file:assets/screenshots/03-desktop.jpg]]
+#+caption: Novel Organizer, ~IBM Plex Serif~ drafting (~geo-serif-prose-mode~), offline prose diagnostics, Meow edit, and Hero KPI Writing Report.
+[[file:assets/screenshots/workflow-novel.gif]]
 
-#+caption: Emacs Org-mode learning index + Dirvish sidebar alongside Foot (~nix flake metadata~ and ~ls -la~ with Starship Jetpack prompt).
-[[file:assets/screenshots/05-emacs-org.jpg]]
+#+caption: GeoMacs GTD Dashboard (~geo-agenda-dashboard~) alongside Dirvish monochrome ~geo-codicon~ sidebar.
+[[file:assets/screenshots/05-geomacs-gtd.jpg]]
+
+#+caption: GeoMacs Novel Organizer (~geo-novel-organizer~) alongside a chapter in ~IBM Plex Serif~ (~geo-serif-prose-mode~).
+[[file:assets/screenshots/06-geomacs-novel.jpg]]
+
+#+caption: Tiled Foot panes running ~microfetch~, ~bat~, ~git show | delta~, and ~btop~ in Modus Vivendi Tinted.
+[[file:assets/screenshots/07-terminal-cli.jpg]]
 
 #+caption: LibreWolf (Modus ~userChrome.css~ + Sidebery vertical tabs) with Noctalia bar and audio visualizer.
-[[file:assets/screenshots/06-apps.jpg]]
+[[file:assets/screenshots/08-librewolf.jpg]]
 
-#+caption: Noctalia Control Center frosted-glass panel over the active workspace.
-[[file:assets/screenshots/07-noctalia.jpg]]
+#+caption: PCManFM (~adw-gtk3-dark~ + single-layer glass), Zathura (Modus recolored 6x9" Trade PDF), and ~imv~ (~default-wallpaper.jpg~).
+[[file:assets/screenshots/09-files-media.jpg]]
+
+#+caption: Spicetify Hazy themed in Modus Vivendi Tinted.
+[[file:assets/screenshots/11-spicetify.jpg]]
 
 #+caption: Umbriel workspace overview.
-[[file:assets/screenshots/08-overview.jpg]]
+[[file:assets/screenshots/13-overview.jpg]]
+
+#+caption: Clean desktop with the default wallpaper (=isekaiJoucho.jpg=), floating Noctalia bar, and audio visualizer.
+[[file:assets/screenshots/14-clean.jpg]]
 
 ** Details
 
 | Component        | Setup                                                                                           |
 |------------------+-------------------------------------------------------------------------------------------------|
 | OS               | NixOS (unstable flake)                                                                          |
-| Compositor       | [[file:modules/desktops/umbriel][Umbriel]] 1.0.0 (Wayland)                                        |
+| Compositor       | [[file:modules/desktops/umbriel][Umbriel]] v1.0.0 (Wayland)                                       |
 | Shell & Bar      | [[file:modules/programs/noctalia][Noctalia]] v5.7.0                                                |
 | Color Scheme     | Modus Vivendi Tinted (60% glass, 4-pass blur, 12px radius)                                      |
 | Fonts            | [[file:modules/appearance/_style.nix][Lilex]] (code), IBM Plex Sans / Serif / Condensed, Symbols Nerd Font Mono |
 | Terminal & Shell | [[file:modules/programs/foot][Foot]] + [[file:modules/programs/fish][Fish]] + Starship (Jetpack) + ~microfetch~ |
-| Editor           | [[file:modules/programs/emacs][Emacs]] PGTK + Meow + custom ~geoline~ + Org-mode + Dirvish      |
+| Editor           | [[file:modules/programs/emacs][Emacs]] PGTK + Meow + SVG ~geoline~ + Org-roam / GTD / Elfeed + Novel Studio + Dirvish |
 | File Manager     | [[file:modules/programs/pcmanfm][PCManFM]] (~adw-gtk3-dark~ + single-layer glass)                   |
 | Browser          | [[file:modules/programs/librewolf][LibreWolf]] (Modus ~userChrome.css~ + Sidebery) / [[file:modules/programs/helium][Helium]] |
 | GTK / Icons      | [[file:modules/appearance/gtk][adw-gtk3-dark]] / [[file:modules/appearance/icons][Papirus-Dark]] / [[file:modules/appearance/cursor][Posy_Cursor]] |
@@ -63,15 +79,20 @@ config built around [[file:modules/desktops/umbriel][Umbriel]] and
 A plain PGTK Emacs config (no Doom, no Evil) in
 [[file:modules/programs/emacs][modules/programs/emacs]], every package from Nix.
 Meow handles modal editing with ~SPC~ as the keypad leader (~SPC v~ git,
-~SPC l~ code, ~SPC n~ notes, ~SPC o~ open), ~Esc~ returns to Normal and closes
-menus/prompts, and custom ~geoline~ renders the status line over
-~modus-vivendi-tinted~ (60% frosted glass). ~SPC o k~ / ~SPC h K~ opens the
+~SPC l~ code, ~SPC n~ notes, ~SPC o~ open, ~SPC W~ write), ~Esc~ returns to
+Normal and closes menus/prompts, and custom ~geoline~ renders the status line
+with 2x Retina SVG Polygon Progression state glyphs (~○ △ ◇ ⬠ ⬡~), git branch
+status, Flymake counters, and LSP/terminal endcaps over ~modus-vivendi-tinted~
+(60% frosted glass). ~SPC o k~ / ~SPC h K~ opens the
 [[file:modules/programs/emacs/org/keybindings.org][key guide]], and ~SPC ?~ opens the Meow cheatsheet.
 
+- *Note-Taking Suite* ([[file:modules/programs/emacs/lisp/notes.el][notes]], [[file:modules/programs/emacs/lisp/gtd.el][gtd]], [[file:modules/programs/emacs/lisp/feeds.el][feeds]]): Org-roam Zettelkasten with ~dvisvgm~ LaTeX previews, Org-babel (~d2~, ~mermaid~, Python, C, shell, Elisp), dynamic project ~README.org~ GTD agenda discovery (~geo-agenda-dashboard~), and 2-line Reeder Elfeed + ~elfeed-tube~.
+- *Novel Writing Suite* ([[file:modules/programs/emacs/lisp/novel.el][novel]], [[file:modules/programs/emacs/lisp/prose.el][prose]], [[file:modules/programs/emacs/lisp/writing.el][writing]]): Binder multi-file organizer (~geo-novel-organizer~), ~IBM Plex Serif~ mixed-pitch prose (~geo-serif-prose-mode~), 7-rule offline prose linter, daily streak and Hero KPI writing report, chapter snapshots, and Typst/Pandoc Trade/Beta/Shunn PDF and EPUB compilation.
+
 Languages: Go (~templ~), Rust, Zig, C/C++ (CMake), Python,
-JavaScript/TypeScript, Ruby (Rails/ERB), Common Lisp (SLY/SBCL), and Nix
-through Eglot and Tree-sitter, plus Emacs Lisp, Markdown, Org, shell, fish,
-YAML, JSON, TOML, and Dockerfile.
+JavaScript/TypeScript, HTML/CSS, Ruby (Rails/ERB), Common Lisp (SLY/SBCL), and
+Nix through Eglot and Tree-sitter, plus Emacs Lisp, Markdown, Org (~harper-ls~),
+shell, fish, YAML, JSON, TOML, and Dockerfile.
 
 ** Install
 
