@@ -1,0 +1,90 @@
+/* Modus Vivendi Tinted — Indie Audio & Music DBs (soundcloud.com, bandcamp.com, last.fm, musicbrainz.org, rateyourmusic.com, genius.com) */
+
+html:not([data-modus-paused]),
+html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) #app,
+html:not([data-modus-paused]) .l-container,
+html:not([data-modus-paused]) #pgBd,
+html:not([data-modus-paused]) #propOpenWrapper,
+html:not([data-modus-paused]) #page {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) header,
+html:not([data-modus-paused]) .header,
+html:not([data-modus-paused]) .masthead,
+html:not([data-modus-paused]) #menubar-wrapper,
+html:not([data-modus-paused]) #propBar,
+html:not([data-modus-paused]) .playControls__bg,
+html:not([data-modus-paused]) .playControls__inner,
+html:not([data-modus-paused]) .top-bar,
+html:not([data-modus-paused]) footer,
+html:not([data-modus-paused]) .footer {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .sc-background-white,
+html:not([data-modus-paused]) .sc-background-light,
+html:not([data-modus-paused]) .l-listen-wrapper,
+html:not([data-modus-paused]) .l-main,
+html:not([data-modus-paused]) .l-sidebar-right,
+html:not([data-modus-paused]) #trackInfoInner,
+html:not([data-modus-paused]) #discography,
+html:not([data-modus-paused]) .trackView,
+html:not([data-modus-paused]) .album_shortcut,
+html:not([data-modus-paused]) .page_section,
+html:not([data-modus-paused]) .content-top,
+html:not([data-modus-paused]) .widget,
+html:not([data-modus-paused]) .bubble,
+html:not([data-modus-paused]) .card,
+html:not([data-modus-paused]) table,
+html:not([data-modus-paused]) th,
+html:not([data-modus-paused]) td {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .sc-button,
+html:not([data-modus-paused]) button,
+html:not([data-modus-paused]) .dropdown-menu,
+html:not([data-modus-paused]) .modal_box {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) input,
+html:not([data-modus-paused]) textarea,
+html:not([data-modus-paused]) select {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border: 1px solid var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) a {
+  color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) .sc-text-light,
+html:not([data-modus-paused]) .sc-ministats,
+html:not([data-modus-paused]) .secondary-text {
+  color: var(--modus-fg-dim) !important;
+}
+
+html:not([data-modus-paused]) img,
+html:not([data-modus-paused]) video,
+html:not([data-modus-paused]) canvas,
+html:not([data-modus-paused]) .sc-artwork {
+  filter: none !important;
+}
+
+html:not([data-modus-paused]) code,
+html:not([data-modus-paused]) pre {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+}

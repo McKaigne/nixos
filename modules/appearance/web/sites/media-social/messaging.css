@@ -1,0 +1,93 @@
+/* Modus Vivendi Tinted — Web Messaging (WhatsApp, Telegram, Element, Slack, Teams, Signal, Messenger) */
+
+html:not([data-modus-paused]),
+html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) #app,
+html:not([data-modus-paused]) #Main,
+html:not([data-modus-paused]) .mx_MatrixChat {
+  --background-default: var(--modus-bg-canvas) !important;
+  --background-default-hover: var(--modus-bg-hover) !important;
+  --background-default-active: var(--modus-bg-selected) !important;
+  --panel-background: var(--modus-bg-surface) !important;
+  --panel-background-lighter: var(--modus-bg-elevated) !important;
+  --panel-header-background: var(--modus-bg-surface) !important;
+  --conversation-panel-background: var(--modus-bg-canvas) !important;
+  --incoming-background: var(--modus-bg-surface) !important;
+  --outgoing-background: var(--modus-bg-elevated) !important;
+  --compose-panel-background: var(--modus-bg-surface) !important;
+  --rich-text-panel-background: var(--modus-bg-surface) !important;
+  --primary: var(--modus-fg-main) !important;
+  --primary-strong: var(--modus-fg-main) !important;
+  --secondary: var(--modus-fg-dim) !important;
+  --border-default: var(--modus-border) !important;
+  --color-background: var(--modus-bg-canvas) !important;
+  --color-background-secondary: var(--modus-bg-surface) !important;
+  --color-text: var(--modus-fg-main) !important;
+  --color-text-secondary: var(--modus-fg-dim) !important;
+  --color-primary: var(--modus-accent) !important;
+  --cpd-color-bg-canvas-default: var(--modus-bg-canvas) !important;
+  --cpd-color-bg-subtle-primary: var(--modus-bg-surface) !important;
+  --cpd-color-bg-subtle-secondary: var(--modus-bg-elevated) !important;
+  --cpd-color-text-primary: var(--modus-fg-main) !important;
+  --cpd-color-text-secondary: var(--modus-fg-dim) !important;
+  --cpd-color-border-interactive-primary: var(--modus-border) !important;
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+/* WhatsApp, Telegram, Element, Slack layout shells */
+html:not([data-modus-paused]) #side,
+html:not([data-modus-paused]) .LeftColumn,
+html:not([data-modus-paused]) .mx_LeftPanel,
+html:not([data-modus-paused]) .mx_SpacePanel,
+html:not([data-modus-paused]) .p-channel_sidebar,
+html:not([data-modus-paused]) .p-ia__nav,
+html:not([data-modus-paused]) header,
+html:not([data-modus-paused]) footer {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) #main,
+html:not([data-modus-paused]) .MiddleColumn,
+html:not([data-modus-paused]) .mx_RoomView,
+html:not([data-modus-paused]) .p-workspace__primary_view,
+html:not([data-modus-paused]) .p-message_pane {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) [role="dialog"],
+html:not([data-modus-paused]) [role="menu"],
+html:not([data-modus-paused]) .c-menu,
+html:not([data-modus-paused]) .mx_ContextualMenu {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) input,
+html:not([data-modus-paused]) textarea,
+html:not([data-modus-paused]) [contenteditable="true"] {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) a {
+  color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) img,
+html:not([data-modus-paused]) video,
+html:not([data-modus-paused]) canvas {
+  filter: none !important;
+}
+
+html:not([data-modus-paused]) code,
+html:not([data-modus-paused]) pre {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+}

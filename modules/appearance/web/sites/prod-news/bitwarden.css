@@ -1,0 +1,92 @@
+/* Modus Vivendi Tinted — Bitwarden Web Vault */
+
+html:not([data-modus-paused]) {
+  color-scheme: dark;
+  --color-background: var(--modus-bg-canvas);
+  --color-background-alt: var(--modus-bg-surface);
+  --color-background-alt2: var(--modus-bg-elevated);
+  --color-background-alt3: var(--modus-bg-elevated);
+  --color-background-alt4: var(--modus-bg-surface);
+  --color-text-main: var(--modus-fg-main);
+  --color-text-muted: var(--modus-fg-dim);
+  --color-text-alt: var(--modus-fg-alt);
+  --color-border-primary: var(--modus-border);
+  --color-border-secondary: var(--modus-border);
+  --color-primary-600: var(--modus-accent);
+  --color-primary-700: var(--modus-accent2);
+  --color-danger-600: var(--modus-red);
+  --color-success-600: var(--modus-green);
+  --color-warning-600: var(--modus-yellow);
+  --color-info-600: var(--modus-blue);
+}
+
+html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) app-root,
+html:not([data-modus-paused]) main {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) header,
+html:not([data-modus-paused]) nav,
+html:not([data-modus-paused]) aside,
+html:not([data-modus-paused]) bit-nav,
+html:not([data-modus-paused]) .tw-bg-background,
+html:not([data-modus-paused]) .tw-bg-background-alt,
+html:not([data-modus-paused]) .card {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) table,
+html:not([data-modus-paused]) thead,
+html:not([data-modus-paused]) tbody,
+html:not([data-modus-paused]) tr,
+html:not([data-modus-paused]) td,
+html:not([data-modus-paused]) th {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) tr:hover,
+html:not([data-modus-paused]) bit-nav-item:hover {
+  background-color: var(--modus-bg-hover) !important;
+}
+
+html:not([data-modus-paused]) [aria-current="page"],
+html:not([data-modus-paused]) .active {
+  background-color: var(--modus-bg-selected) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) input,
+html:not([data-modus-paused]) textarea,
+html:not([data-modus-paused]) select {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) [role="dialog"],
+html:not([data-modus-paused]) [role="menu"],
+html:not([data-modus-paused]) .modal-content {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) a {
+  color: var(--modus-blue) !important;
+}
+
+html:not([data-modus-paused]) code,
+html:not([data-modus-paused]) pre,
+html:not([data-modus-paused]) kbd,
+html:not([data-modus-paused]) samp,
+html:not([data-modus-paused]) .tw-font-mono {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-alt) !important;
+}

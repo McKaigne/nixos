@@ -1,0 +1,92 @@
+/* Modus Vivendi Tinted — Discord (discord.com, canary.discord.com, ptb.discord.com) */
+
+html:not([data-modus-paused]),
+html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) .theme-dark,
+html:not([data-modus-paused]) .theme-light,
+html:not([data-modus-paused]) .visual-refresh {
+  --background-primary: var(--modus-bg-canvas) !important;
+  --background-secondary: var(--modus-bg-surface) !important;
+  --background-secondary-alt: var(--modus-bg-surface) !important;
+  --background-tertiary: var(--modus-bg-canvas) !important;
+  --background-accent: var(--modus-bg-elevated) !important;
+  --background-floating: var(--modus-bg-elevated) !important;
+  --background-nested-floating: var(--modus-bg-elevated) !important;
+  --background-mobile-primary: var(--modus-bg-canvas) !important;
+  --background-mobile-secondary: var(--modus-bg-surface) !important;
+  --background-modifier-hover: var(--modus-bg-hover) !important;
+  --background-modifier-active: var(--modus-bg-selected) !important;
+  --background-modifier-selected: var(--modus-bg-selected) !important;
+  --background-modifier-accent: var(--modus-border) !important;
+  --bg-base-primary: var(--modus-bg-canvas) !important;
+  --bg-base-secondary: var(--modus-bg-surface) !important;
+  --bg-base-tertiary: var(--modus-bg-canvas) !important;
+  --bg-surface-raised: var(--modus-bg-surface) !important;
+  --bg-surface-overlay: var(--modus-bg-elevated) !important;
+  --channeltextarea-background: var(--modus-bg-surface) !important;
+  --chat-background: var(--modus-bg-canvas) !important;
+  --chat-border: var(--modus-border) !important;
+  --input-background: var(--modus-bg-surface) !important;
+  --modal-background: var(--modus-bg-elevated) !important;
+  --modal-footer-background: var(--modus-bg-surface) !important;
+  --header-primary: var(--modus-fg-main) !important;
+  --header-secondary: var(--modus-fg-dim) !important;
+  --text-normal: var(--modus-fg-main) !important;
+  --text-muted: var(--modus-fg-dim) !important;
+  --text-link: var(--modus-accent) !important;
+  --text-positive: var(--modus-green) !important;
+  --text-warning: var(--modus-yellow) !important;
+  --text-danger: var(--modus-red) !important;
+  --channels-default: var(--modus-fg-dim) !important;
+  --channel-icon: var(--modus-fg-dim) !important;
+  --interactive-normal: var(--modus-fg-alt) !important;
+  --interactive-hover: var(--modus-fg-main) !important;
+  --interactive-active: var(--modus-fg-main) !important;
+  --interactive-muted: var(--modus-fg-dim) !important;
+  --brand-experiment: var(--modus-accent) !important;
+  --brand-experiment-560: var(--modus-accent2) !important;
+  --scrollbar-thin-thumb: var(--modus-border) !important;
+  --scrollbar-auto-thumb: var(--modus-border) !important;
+  --scrollbar-auto-track: transparent !important;
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) [class*="chatContent_"],
+html:not([data-modus-paused]) [class*="messagesWrapper_"],
+html:not([data-modus-paused]) [class*="scroller_"] {
+  background-color: var(--modus-bg-canvas) !important;
+}
+
+html:not([data-modus-paused]) [class*="sidebar_"],
+html:not([data-modus-paused]) [class*="panels_"],
+html:not([data-modus-paused]) [class*="members_"],
+html:not([data-modus-paused]) [class*="container_"][class*="themed_"] {
+  background-color: var(--modus-bg-surface) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) [class*="menu_"],
+html:not([data-modus-paused]) [class*="popout_"],
+html:not([data-modus-paused]) [role="dialog"],
+html:not([data-modus-paused]) [role="menu"] {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) img,
+html:not([data-modus-paused]) video,
+html:not([data-modus-paused]) [class*="avatar_"] {
+  filter: none !important;
+}
+
+html:not([data-modus-paused]) code,
+html:not([data-modus-paused]) pre,
+html:not([data-modus-paused]) [class*="codeBlockText_"],
+html:not([data-modus-paused]) [class*="inlineCode_"] {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}

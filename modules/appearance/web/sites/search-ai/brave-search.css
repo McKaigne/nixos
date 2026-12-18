@@ -1,0 +1,109 @@
+/* Modus Vivendi Tinted — Brave Search (search.brave.com) */
+
+html:not([data-modus-paused]) {
+  color-scheme: dark !important;
+  --color-background: var(--modus-bg-canvas) !important;
+  --color-surface: var(--modus-bg-surface) !important;
+  --color-surface-elevated: var(--modus-bg-elevated) !important;
+  --color-text: var(--modus-fg-main) !important;
+  --color-text-secondary: var(--modus-fg-dim) !important;
+  --color-link: var(--modus-blue) !important;
+  --color-link-visited: var(--modus-accent) !important;
+  --color-border: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]),
+html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) #wrapper,
+html:not([data-modus-paused]) main,
+html:not([data-modus-paused]) #results-container,
+html:not([data-modus-paused]) header,
+html:not([data-modus-paused]) #header,
+html:not([data-modus-paused]) footer {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+/* Search bar & form */
+html:not([data-modus-paused]) #searchform,
+html:not([data-modus-paused]) .searchbox,
+html:not([data-modus-paused]) #searchbox,
+html:not([data-modus-paused]) input[type="search"],
+html:not([data-modus-paused]) input[type="text"],
+html:not([data-modus-paused]) textarea,
+html:not([data-modus-paused]) .autocomplete,
+html:not([data-modus-paused]) .suggestions {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+/* Result cards, infoboxes, AI summary */
+html:not([data-modus-paused]) .snippet,
+html:not([data-modus-paused]) .card,
+html:not([data-modus-paused]) .infobox,
+html:not([data-modus-paused]) .summarizer-container,
+html:not([data-modus-paused]) [class*="chatllm"],
+html:not([data-modus-paused]) aside,
+html:not([data-modus-paused]) .modal,
+html:not([data-modus-paused]) .dropdown-menu,
+html:not([data-modus-paused]) .popover {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .tab-item.active,
+html:not([data-modus-paused]) [aria-selected="true"] {
+  color: var(--modus-accent) !important;
+  border-color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) button,
+html:not([data-modus-paused]) select,
+html:not([data-modus-paused]) .pill,
+html:not([data-modus-paused]) .btn {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) button:hover,
+html:not([data-modus-paused]) .pill:hover,
+html:not([data-modus-paused]) .suggestion:hover {
+  background-color: var(--modus-bg-hover) !important;
+}
+
+html:not([data-modus-paused]) a {
+  color: var(--modus-blue) !important;
+}
+
+html:not([data-modus-paused]) a:visited {
+  color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) cite,
+html:not([data-modus-paused]) .url,
+html:not([data-modus-paused]) .snippet-url {
+  color: var(--modus-fg-dim) !important;
+}
+
+html:not([data-modus-paused]) .snippet-description {
+  color: var(--modus-fg-alt) !important;
+}
+
+html:not([data-modus-paused]) code,
+html:not([data-modus-paused]) pre,
+html:not([data-modus-paused]) kbd {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) img,
+html:not([data-modus-paused]) svg,
+html:not([data-modus-paused]) canvas,
+html:not([data-modus-paused]) video {
+  background-color: transparent !important;
+}

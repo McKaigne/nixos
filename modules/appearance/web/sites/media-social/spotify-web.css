@@ -1,0 +1,79 @@
+/* Modus Vivendi Tinted — Spotify Web (open.spotify.com, accounts.spotify.com) */
+
+html:not([data-modus-paused]),
+html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) #main,
+html:not([data-modus-paused]) .Root,
+html:not([data-modus-paused]) .Root__top-container {
+  --background-base: var(--modus-bg-canvas) !important;
+  --background-highlight: var(--modus-bg-hover) !important;
+  --background-press: var(--modus-bg-selected) !important;
+  --background-elevated-base: var(--modus-bg-surface) !important;
+  --background-elevated-highlight: var(--modus-bg-elevated) !important;
+  --background-elevated-press: var(--modus-bg-selected) !important;
+  --background-tinted-base: var(--modus-bg-surface) !important;
+  --background-tinted-highlight: var(--modus-bg-hover) !important;
+  --text-base: var(--modus-fg-main) !important;
+  --text-subdued: var(--modus-fg-dim) !important;
+  --text-bright-accent: var(--modus-accent) !important;
+  --essential-base: var(--modus-fg-main) !important;
+  --essential-subdued: var(--modus-border) !important;
+  --essential-bright-accent: var(--modus-accent) !important;
+  --decorative-base: var(--modus-fg-main) !important;
+  --decorative-subdued: var(--modus-border) !important;
+  --extracted-entity-color: var(--modus-bg-canvas) !important;
+  --background-noise: none !important;
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) .Root__main-view,
+html:not([data-modus-paused]) .main-view-container,
+html:not([data-modus-paused]) .main-view-container__scroll-node,
+html:not([data-modus-paused]) .main-home-homeHeader,
+html:not([data-modus-paused]) .main-entityHeader-backgroundColor,
+html:not([data-modus-paused]) .main-entityHeader-overlay,
+html:not([data-modus-paused]) .main-actionBarBackground-background,
+html:not([data-modus-paused]) .main-topBar-background,
+html:not([data-modus-paused]) .main-topBar-overlay {
+  background-color: var(--modus-bg-canvas) !important;
+  background-image: none !important;
+}
+
+html:not([data-modus-paused]) .Root__nav-bar,
+html:not([data-modus-paused]) .Root__now-playing-bar,
+html:not([data-modus-paused]) .Root__right-sidebar,
+html:not([data-modus-paused]) aside,
+html:not([data-modus-paused]) footer[data-testid="now-playing-bar"] {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) [data-testid="context-menu"],
+html:not([data-modus-paused]) [role="menu"],
+html:not([data-modus-paused]) [role="dialog"],
+html:not([data-modus-paused]) input[data-testid="search-input"] {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .encore-dark-theme,
+html:not([data-modus-paused]) .encore-base-set {
+  --background-base: var(--modus-bg-canvas) !important;
+  --background-elevated-base: var(--modus-bg-surface) !important;
+  --text-base: var(--modus-fg-main) !important;
+  --text-subdued: var(--modus-fg-dim) !important;
+}
+
+html:not([data-modus-paused]) img[data-testid="cover-art-image"],
+html:not([data-modus-paused]) .main-image-image,
+html:not([data-modus-paused]) video {
+  filter: none !important;
+}
+
+html:not([data-modus-paused]) code,
+html:not([data-modus-paused]) pre {
+  font-family: var(--modus-font-mono) !important;
+}

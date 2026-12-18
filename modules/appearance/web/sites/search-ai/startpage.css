@@ -1,0 +1,91 @@
+/* Modus Vivendi Tinted — Startpage (startpage.com) */
+
+html:not([data-modus-paused]) {
+  color-scheme: dark !important;
+  --background-primary: var(--modus-bg-canvas) !important;
+  --background-secondary: var(--modus-bg-surface) !important;
+  --text-primary: var(--modus-fg-main) !important;
+  --text-secondary: var(--modus-fg-dim) !important;
+  --border-primary: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]),
+html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) #__next,
+html:not([data-modus-paused]) main,
+html:not([data-modus-paused]) header,
+html:not([data-modus-paused]) footer,
+html:not([data-modus-paused]) .layout-web,
+html:not([data-modus-paused]) .mainline-results {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) #q,
+html:not([data-modus-paused]) .search-form-home__input,
+html:not([data-modus-paused]) .search-form__input,
+html:not([data-modus-paused]) input[type="search"],
+html:not([data-modus-paused]) input[type="text"],
+html:not([data-modus-paused]) .autocomplete-list {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .w-gl__result,
+html:not([data-modus-paused]) .result,
+html:not([data-modus-paused]) .instant-answer,
+html:not([data-modus-paused]) .sidebar-results,
+html:not([data-modus-paused]) .card {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) button,
+html:not([data-modus-paused]) select,
+html:not([data-modus-paused]) .pagination__link {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) button:hover,
+html:not([data-modus-paused]) .autocomplete-item:hover {
+  background-color: var(--modus-bg-hover) !important;
+}
+
+html:not([data-modus-paused]) a,
+html:not([data-modus-paused]) .w-gl__result-title {
+  color: var(--modus-blue) !important;
+}
+
+html:not([data-modus-paused]) a:visited,
+html:not([data-modus-paused]) .w-gl__result-title:visited {
+  color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) .w-gl__result-url,
+html:not([data-modus-paused]) cite {
+  color: var(--modus-fg-dim) !important;
+}
+
+html:not([data-modus-paused]) .w-gl__description {
+  color: var(--modus-fg-alt) !important;
+}
+
+html:not([data-modus-paused]) code,
+html:not([data-modus-paused]) pre,
+html:not([data-modus-paused]) kbd {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) img,
+html:not([data-modus-paused]) svg,
+html:not([data-modus-paused]) canvas,
+html:not([data-modus-paused]) video {
+  background-color: transparent !important;
+}

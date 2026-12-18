@@ -1,0 +1,151 @@
+/* Modus Vivendi Tinted — YouTube (youtube.com, m.youtube.com, music.youtube.com, studio.youtube.com) */
+
+html:not([data-modus-paused]),
+html:not([data-modus-paused])[dark],
+html:not([data-modus-paused]) ytd-app,
+html:not([data-modus-paused]) ytmusic-app {
+  --yt-spec-base-background: var(--modus-bg-canvas) !important;
+  --yt-spec-raised-background: var(--modus-bg-surface) !important;
+  --yt-spec-menu-background: var(--modus-bg-elevated) !important;
+  --yt-spec-inverted-background: var(--modus-fg-main) !important;
+  --yt-spec-additive-background: var(--modus-bg-hover) !important;
+  --yt-spec-outline: var(--modus-border) !important;
+  --yt-spec-10-percent-layer: var(--modus-border) !important;
+  --yt-spec-text-primary: var(--modus-fg-main) !important;
+  --yt-spec-text-secondary: var(--modus-fg-dim) !important;
+  --yt-spec-text-disabled: var(--modus-fg-dim) !important;
+  --yt-spec-call-to-action: var(--modus-accent) !important;
+  --yt-spec-themed-blue: var(--modus-blue) !important;
+  --yt-spec-brand-link-text: var(--modus-accent) !important;
+  --yt-spec-badge-chip-background: var(--modus-bg-elevated) !important;
+  --yt-spec-touch-response: var(--modus-bg-hover) !important;
+  --ytd-searchbox-background: var(--modus-bg-surface) !important;
+  --ytd-searchbox-legacy-button-color: var(--modus-bg-elevated) !important;
+  --ytd-searchbox-legacy-button-border-color: var(--modus-border) !important;
+  --ytd-searchbox-text-color: var(--modus-fg-main) !important;
+  --ytcp-general-background-a: var(--modus-bg-canvas) !important;
+  --ytcp-general-background-b: var(--modus-bg-surface) !important;
+  --ytcp-menu-background: var(--modus-bg-elevated) !important;
+  --ytcp-text-primary: var(--modus-fg-main) !important;
+  --ytcp-text-secondary: var(--modus-fg-dim) !important;
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) #page-manager,
+html:not([data-modus-paused]) #content,
+html:not([data-modus-paused]) ytd-browse,
+html:not([data-modus-paused]) ytd-watch-flexy,
+html:not([data-modus-paused]) ytd-search,
+html:not([data-modus-paused]) #primary,
+html:not([data-modus-paused]) #secondary {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) #masthead-container,
+html:not([data-modus-paused]) ytd-masthead,
+html:not([data-modus-paused]) #guide-content,
+html:not([data-modus-paused]) #guide-inner-content,
+html:not([data-modus-paused]) tp-yt-app-drawer #contentContainer,
+html:not([data-modus-paused]) ytd-mini-guide-renderer,
+html:not([data-modus-paused]) ytd-mini-guide-entry-renderer,
+html:not([data-modus-paused]) ytmusic-nav-bar,
+html:not([data-modus-paused]) ytmusic-player-bar {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) ytd-searchbox #container.ytd-searchbox,
+html:not([data-modus-paused]) yt-searchbox .ytSearchboxComponentInputBox,
+html:not([data-modus-paused]) input#search,
+html:not([data-modus-paused]) .ytSearchboxComponentInput {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) #search-icon-legacy.ytd-searchbox,
+html:not([data-modus-paused]) .ytSearchboxComponentSearchButton {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) tp-yt-paper-dialog,
+html:not([data-modus-paused]) ytd-multi-page-menu-renderer,
+html:not([data-modus-paused]) tp-yt-paper-listbox,
+html:not([data-modus-paused]) ytd-menu-popup-renderer,
+html:not([data-modus-paused]) .ytp-popup,
+html:not([data-modus-paused]) .ytp-settings-menu,
+html:not([data-modus-paused]) .sbsb_a {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border: 1px solid var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) #chips-wrapper.ytd-feed-filter-chip-bar-renderer,
+html:not([data-modus-paused]) yt-chip-cloud-renderer {
+  background-color: var(--modus-bg-canvas) !important;
+}
+
+html:not([data-modus-paused]) yt-chip-cloud-chip-renderer[chip-style="STYLE_DEFAULT"],
+html:not([data-modus-paused]) yt-chip-cloud-chip-renderer[chip-style="STYLE_HOME_FILTER"] {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border: 1px solid var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) yt-chip-cloud-chip-renderer[selected] {
+  background-color: var(--modus-bg-selected) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) #description.ytd-watch-metadata,
+html:not([data-modus-paused]) ytd-watch-metadata #description-inner,
+html:not([data-modus-paused]) ytd-playlist-panel-renderer #container,
+html:not([data-modus-paused]) ytd-live-chat-frame,
+html:not([data-modus-paused]) yt-live-chat-renderer {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) ytd-comment-renderer,
+html:not([data-modus-paused]) ytd-comment-view-model {
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) a.yt-simple-endpoint,
+html:not([data-modus-paused]) .yt-core-attributed-string__link {
+  color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) #video-title,
+html:not([data-modus-paused]) h1.ytd-watch-metadata {
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) #metadata-line,
+html:not([data-modus-paused]) ytd-channel-name,
+html:not([data-modus-paused]) #owner-sub-count {
+  color: var(--modus-fg-dim) !important;
+}
+
+/* Preserve video player, thumbnails, and channel avatars untouched */
+html:not([data-modus-paused]) .html5-video-player,
+html:not([data-modus-paused]) .html5-video-player video,
+html:not([data-modus-paused]) ytd-thumbnail img,
+html:not([data-modus-paused]) yt-img-shadow img {
+  filter: none !important;
+}
+
+html:not([data-modus-paused]) code,
+html:not([data-modus-paused]) pre {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+}

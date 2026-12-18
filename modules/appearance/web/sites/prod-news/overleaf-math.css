@@ -1,0 +1,88 @@
+/* Modus Vivendi Tinted — Overleaf & Math Tools (Desmos, GeoGebra, WolframAlpha, Symbolab) */
+/* Themes chrome, file trees, toolbars, and LaTeX editors while keeping PDF pages & math canvases readable. */
+
+html:not([data-modus-paused]) {
+  color-scheme: dark;
+}
+
+html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) main,
+html:not([data-modus-paused]) #ide-body,
+html:not([data-modus-paused]) .ide-react-main,
+html:not([data-modus-paused]) .dcg-container {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+/* Overleaf / Desmos / GeoGebra / Wolfram chrome, headers, sidebars, file tree */
+html:not([data-modus-paused]) header,
+html:not([data-modus-paused]) nav,
+html:not([data-modus-paused]) aside,
+html:not([data-modus-paused]) .toolbar,
+html:not([data-modus-paused]) .toolbar-header,
+html:not([data-modus-paused]) .toolbar-editor,
+html:not([data-modus-paused]) .toolbar-pdf,
+html:not([data-modus-paused]) .file-tree,
+html:not([data-modus-paused]) .file-tree-inner,
+html:not([data-modus-paused]) .outline-container,
+html:not([data-modus-paused]) .dcg-exppanel-outer,
+html:not([data-modus-paused]) .dcg-header-desktop {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+/* LaTeX / CodeMirror editor surface */
+html:not([data-modus-paused]) .cm-editor,
+html:not([data-modus-paused]) .cm-gutters,
+html:not([data-modus-paused]) .ace_editor,
+html:not([data-modus-paused]) .ace_gutter {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+  font-family: var(--modus-font-mono) !important;
+}
+
+/* PDF viewer surround (keep .page / canvas readable, never invert PDF pages) */
+html:not([data-modus-paused]) .pdf-viewer,
+html:not([data-modus-paused]) .pdfjs-viewer {
+  background-color: var(--modus-bg-surface) !important;
+}
+
+html:not([data-modus-paused]) .pdfViewer .page,
+html:not([data-modus-paused]) .pdfViewer canvas,
+html:not([data-modus-paused]) .dcg-graph-inner canvas {
+  filter: none !important;
+}
+
+/* Cards, logs, WolframAlpha pods */
+html:not([data-modus-paused]) .card,
+html:not([data-modus-paused]) .pod,
+html:not([data-modus-paused]) .logs-pane,
+html:not([data-modus-paused]) [role="dialog"],
+html:not([data-modus-paused]) [role="menu"] {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) input,
+html:not([data-modus-paused]) textarea,
+html:not([data-modus-paused]) select {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) a {
+  color: var(--modus-blue) !important;
+}
+
+html:not([data-modus-paused]) code,
+html:not([data-modus-paused]) pre,
+html:not([data-modus-paused]) kbd,
+html:not([data-modus-paused]) samp {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-alt) !important;
+}

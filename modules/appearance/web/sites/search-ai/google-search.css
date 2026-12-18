@@ -1,0 +1,145 @@
+/* Modus Vivendi Tinted — Google Search (google.com/search, google.*) */
+
+html:not([data-modus-paused]) {
+  color-scheme: dark !important;
+  --CO-bg-canvas: var(--modus-bg-canvas);
+  --xhUGwc: var(--modus-bg-canvas) !important;
+  --m3-sys-color-surface: var(--modus-bg-surface) !important;
+}
+
+html:not([data-modus-paused]),
+html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) #main,
+html:not([data-modus-paused]) #cnt,
+html:not([data-modus-paused]) #rcnt,
+html:not([data-modus-paused]) #center_col,
+html:not([data-modus-paused]) #searchform,
+html:not([data-modus-paused]) .sfbg,
+html:not([data-modus-paused]) .minidiv .sfbg,
+html:not([data-modus-paused]) #appbar,
+html:not([data-modus-paused]) #hdtb,
+html:not([data-modus-paused]) #hdtbSum,
+html:not([data-modus-paused]) #top_nav,
+html:not([data-modus-paused]) #fbar,
+html:not([data-modus-paused]) .f6F9Be,
+html:not([data-modus-paused]) #footcnt {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+/* Search input, autocomplete dropdown, and pills */
+html:not([data-modus-paused]) .RNNXgb,
+html:not([data-modus-paused]) .SDkEP,
+html:not([data-modus-paused]) .aajZCb,
+html:not([data-modus-paused]) .UUbT9,
+html:not([data-modus-paused]) .OBMEnb,
+html:not([data-modus-paused]) input[name="q"],
+html:not([data-modus-paused]) textarea[name="q"],
+html:not([data-modus-paused]) .gLFyf {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .sbhl,
+html:not([data-modus-paused]) .sbl1:hover,
+html:not([data-modus-paused]) .G43f7e > li:hover {
+  background-color: var(--modus-bg-hover) !important;
+}
+
+/* Result cards, Knowledge Panel, People Also Ask, AI Overview */
+html:not([data-modus-paused]) .g,
+html:not([data-modus-paused]) .MjjYud,
+html:not([data-modus-paused]) .kp-blk,
+html:not([data-modus-paused]) .I6TXqe,
+html:not([data-modus-paused]) .xpdopen,
+html:not([data-modus-paused]) .g-blk,
+html:not([data-modus-paused]) .c2xzTb,
+html:not([data-modus-paused]) .wDYxhc,
+html:not([data-modus-paused]) .related-question-pair,
+html:not([data-modus-paused]) .YNk70c,
+html:not([data-modus-paused]) .u7yw9,
+html:not([data-modus-paused]) .Lv2E3d,
+html:not([data-modus-paused]) [data-attrid],
+html:not([data-modus-paused]) g-card,
+html:not([data-modus-paused]) g-section-with-header {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .MjjYud > div,
+html:not([data-modus-paused]) .tF2Cxc,
+html:not([data-modus-paused]) .yuRUbf {
+  background-color: transparent !important;
+}
+
+/* Filter chips, tabs, pagination, buttons */
+html:not([data-modus-paused]) .hdtb-mitem.hdtb-msel,
+html:not([data-modus-paused]) [aria-selected="true"],
+html:not([data-modus-paused]) .nPDzT[aria-current="page"] {
+  color: var(--modus-accent) !important;
+  border-color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) .chip,
+html:not([data-modus-paused]) .nfdoRb,
+html:not([data-modus-paused]) .Lu57id,
+html:not([data-modus-paused]) g-raised-button,
+html:not([data-modus-paused]) button,
+html:not([data-modus-paused]) select {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) button:hover,
+html:not([data-modus-paused]) .chip:hover {
+  background-color: var(--modus-bg-hover) !important;
+}
+
+/* Typography & links */
+html:not([data-modus-paused]) a,
+html:not([data-modus-paused]) a h3,
+html:not([data-modus-paused]) .LC20lb {
+  color: var(--modus-blue) !important;
+}
+
+html:not([data-modus-paused]) a:visited,
+html:not([data-modus-paused]) a:visited h3,
+html:not([data-modus-paused]) a:visited .LC20lb {
+  color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) cite,
+html:not([data-modus-paused]) .tjvcx,
+html:not([data-modus-paused]) .ylgVCe,
+html:not([data-modus-paused]) .VwiC3b,
+html:not([data-modus-paused]) .MUxGbd,
+html:not([data-modus-paused]) .qLRx3b {
+  color: var(--modus-fg-dim) !important;
+}
+
+html:not([data-modus-paused]) .VwiC3b,
+html:not([data-modus-paused]) .hgKElc,
+html:not([data-modus-paused]) .ILfuVd {
+  color: var(--modus-fg-alt) !important;
+}
+
+/* Code blocks */
+html:not([data-modus-paused]) code,
+html:not([data-modus-paused]) pre,
+html:not([data-modus-paused]) kbd {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+/* Preserve media */
+html:not([data-modus-paused]) img,
+html:not([data-modus-paused]) svg,
+html:not([data-modus-paused]) canvas,
+html:not([data-modus-paused]) video {
+  background-color: transparent !important;
+}

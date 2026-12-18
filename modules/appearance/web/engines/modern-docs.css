@@ -1,0 +1,153 @@
+/* Modus Vivendi Tinted — Modern Docs Engine
+ * Covers VitePress, Astro Starlight, GitBook, and Mintlify documentation sites.
+ */
+
+html:not([data-modus-paused]):has(.VPNav, .sl-container, #__docusaurus, meta[name="generator"][content*="VitePress" i], meta[name="generator"][content*="GitBook" i]) {
+  color-scheme: dark !important;
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+
+  /* VitePress tokens */
+  --vp-c-bg: var(--modus-bg-canvas);
+  --vp-c-bg-alt: var(--modus-bg-surface);
+  --vp-c-bg-elv: var(--modus-bg-elevated);
+  --vp-c-bg-soft: var(--modus-bg-surface);
+  --vp-c-text-1: var(--modus-fg-main);
+  --vp-c-text-2: var(--modus-fg-alt);
+  --vp-c-text-3: var(--modus-fg-dim);
+  --vp-c-divider: var(--modus-border);
+  --vp-c-border: var(--modus-border);
+  --vp-c-brand-1: var(--modus-blue);
+  --vp-c-brand-2: var(--modus-accent2);
+  --vp-c-brand-3: var(--modus-accent);
+  --vp-nav-bg-color: var(--modus-bg-surface);
+  --vp-sidebar-bg-color: var(--modus-bg-surface);
+  --vp-code-block-bg: var(--modus-bg-surface);
+  --vp-code-bg: var(--modus-bg-surface);
+  --vp-font-family-mono: var(--modus-font-mono);
+
+  /* Astro Starlight tokens */
+  --sl-color-bg: var(--modus-bg-canvas);
+  --sl-color-bg-nav: var(--modus-bg-surface);
+  --sl-color-bg-sidebar: var(--modus-bg-surface);
+  --sl-color-bg-inline-code: var(--modus-bg-surface);
+  --sl-color-bg-accent: var(--modus-bg-selected);
+  --sl-color-text: var(--modus-fg-main);
+  --sl-color-text-accent: var(--modus-blue);
+  --sl-color-hairline: var(--modus-border);
+  --sl-color-hairline-light: var(--modus-border);
+  --sl-color-white: var(--modus-fg-main);
+  --sl-color-gray-1: var(--modus-fg-main);
+  --sl-color-gray-2: var(--modus-fg-alt);
+  --sl-color-gray-3: var(--modus-fg-dim);
+  --sl-color-gray-4: var(--modus-border);
+  --sl-color-gray-5: var(--modus-bg-elevated);
+  --sl-color-gray-6: var(--modus-bg-surface);
+  --sl-font-mono: var(--modus-font-mono);
+}
+
+html:not([data-modus-paused]):has(.VPNav, .sl-container, #__docusaurus, meta[name="generator"][content*="VitePress" i], meta[name="generator"][content*="GitBook" i]) :is(
+  body,
+  .VPContent,
+  .VPDoc,
+  .VPDocAside,
+  .sl-container,
+  .main-pane,
+  .gitbook-root,
+  #content-area,
+  main,
+  article
+) {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(.VPNav, .sl-container, #__docusaurus, meta[name="generator"][content*="VitePress" i], meta[name="generator"][content*="GitBook" i]) :is(
+  .VPNav,
+  .VPNavBar,
+  .VPSidebar,
+  .VPLocalNav,
+  .VPFooter,
+  .VPFeature,
+  .custom-block,
+  .sidebar-pane,
+  .right-sidebar,
+  .starlight-aside,
+  [data-testid="space.sidebar"],
+  [data-testid="page.desktopTableOfContents"],
+  #navbar,
+  #sidebar,
+  .callout,
+  header,
+  nav,
+  footer
+) {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(.VPNav, .sl-container, #__docusaurus, meta[name="generator"][content*="VitePress" i], meta[name="generator"][content*="GitBook" i]) :is(
+  h1, h2, h3, h4, h5, h6,
+  p, li,
+  .vp-doc,
+  .sl-markdown-content,
+  .mdx-content
+) {
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]):has(.VPNav, .sl-container, #__docusaurus, meta[name="generator"][content*="VitePress" i], meta[name="generator"][content*="GitBook" i]) a {
+  color: var(--modus-blue) !important;
+}
+
+html:not([data-modus-paused]):has(.VPNav, .sl-container, #__docusaurus, meta[name="generator"][content*="VitePress" i], meta[name="generator"][content*="GitBook" i]) :is(
+  pre,
+  code,
+  kbd,
+  samp,
+  .vp-code-group,
+  .expressive-code
+) {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-alt) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(.VPNav, .sl-container, #__docusaurus, meta[name="generator"][content*="VitePress" i], meta[name="generator"][content*="GitBook" i]) :is(
+  input,
+  textarea,
+  select,
+  .DocSearch-Button
+) {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(.VPNav, .sl-container, #__docusaurus, meta[name="generator"][content*="VitePress" i], meta[name="generator"][content*="GitBook" i]) :is(
+  button,
+  .VPButton
+) {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(.VPNav, .sl-container, #__docusaurus, meta[name="generator"][content*="VitePress" i], meta[name="generator"][content*="GitBook" i]) :is(
+  button:hover,
+  .VPButton:hover
+) {
+  background-color: var(--modus-bg-hover) !important;
+}
+
+html:not([data-modus-paused]):has(.VPNav, .sl-container, #__docusaurus, meta[name="generator"][content*="VitePress" i], meta[name="generator"][content*="GitBook" i]) :is(
+  img,
+  video,
+  canvas,
+  svg
+) {
+  filter: none !important;
+}

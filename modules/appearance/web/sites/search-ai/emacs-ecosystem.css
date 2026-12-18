@@ -1,0 +1,102 @@
+/* Modus Vivendi Tinted — Emacs Ecosystem (gnu.org/software/emacs, melpa.org, elpa.gnu.org, emacswiki.org, orgmode.org) */
+
+html:not([data-modus-paused]) {
+  color-scheme: dark !important;
+}
+
+html:not([data-modus-paused]),
+html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) main,
+html:not([data-modus-paused]) header,
+html:not([data-modus-paused]) footer,
+html:not([data-modus-paused]) #header,
+html:not([data-modus-paused]) #content,
+html:not([data-modus-paused]) #footer,
+html:not([data-modus-paused]) .inner,
+html:not([data-modus-paused]) .container,
+html:not([data-modus-paused]) .section,
+html:not([data-modus-paused]) .outline-2,
+html:not([data-modus-paused]) .outline-text-2,
+html:not([data-modus-paused]) div.banner,
+html:not([data-modus-paused]) div.banner.hero {
+  background: var(--modus-bg-canvas) !important;
+  background-color: var(--modus-bg-canvas) !important;
+  background-image: none !important;
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) nav,
+html:not([data-modus-paused]) nav#main,
+html:not([data-modus-paused]) nav#main #translate,
+html:not([data-modus-paused]) aside,
+html:not([data-modus-paused]) .navbar,
+html:not([data-modus-paused]) .panel,
+html:not([data-modus-paused]) .well,
+html:not([data-modus-paused]) .card,
+html:not([data-modus-paused]) .sidebar,
+html:not([data-modus-paused]) .outline-3,
+html:not([data-modus-paused]) .outline-4,
+html:not([data-modus-paused]) div.banner.grey,
+html:not([data-modus-paused]) div.banner p.bubble,
+html:not([data-modus-paused]) #table-of-contents,
+html:not([data-modus-paused]) #postamble,
+html:not([data-modus-paused]) .org-src-container,
+html:not([data-modus-paused]) #org-demo,
+html:not([data-modus-paused]) blockquote,
+html:not([data-modus-paused]) input[type="search"],
+html:not([data-modus-paused]) input[type="text"],
+html:not([data-modus-paused]) textarea,
+html:not([data-modus-paused]) select {
+  background: var(--modus-bg-surface) !important;
+  background-color: var(--modus-bg-surface) !important;
+  background-image: none !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .columns .outline-3 {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+html:not([data-modus-paused]) button,
+html:not([data-modus-paused]) .btn,
+html:not([data-modus-paused]) input[type="submit"] {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) table,
+html:not([data-modus-paused]) th,
+html:not([data-modus-paused]) td {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) a {
+  color: var(--modus-blue) !important;
+}
+
+html:not([data-modus-paused]) a:visited {
+  color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) code,
+html:not([data-modus-paused]) pre,
+html:not([data-modus-paused]) kbd,
+html:not([data-modus-paused]) samp,
+html:not([data-modus-paused]) .src {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) img,
+html:not([data-modus-paused]) svg,
+html:not([data-modus-paused]) canvas,
+html:not([data-modus-paused]) video {
+  background-color: transparent !important;
+}

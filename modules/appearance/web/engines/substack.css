@@ -1,0 +1,137 @@
+/* Modus Vivendi Tinted — Substack Engine
+ * Covers Substack publications, newsletters, and reader pages.
+ */
+
+html:not([data-modus-paused]):has(link[href*="substackcdn.com"], meta[content*="Substack" i]) {
+  color-scheme: dark !important;
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+
+  --background_color: var(--modus-bg-canvas);
+  --bg_color: var(--modus-bg-canvas);
+  --web_bg_color: var(--modus-bg-canvas);
+  --cover_bg_color: var(--modus-bg-surface);
+  --background_pop: var(--modus-accent);
+  --print_on_background_color: var(--modus-fg-main);
+  --print_secondary: var(--modus-fg-dim);
+  --border_color: var(--modus-border);
+  --color-bg-primary: var(--modus-bg-canvas);
+  --color-bg-secondary: var(--modus-bg-surface);
+  --color-fg-primary: var(--modus-fg-main);
+  --color-fg-secondary: var(--modus-fg-dim);
+}
+
+html:not([data-modus-paused]):has(link[href*="substackcdn.com"], meta[content*="Substack" i]) :is(
+  body,
+  #main,
+  main,
+  .main-menu,
+  .reader2-post-container,
+  .post,
+  .single-post,
+  .available-content,
+  .body.markup,
+  .publication-content,
+  .home-page
+) {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(link[href*="substackcdn.com"], meta[content*="Substack" i]) :is(
+  header,
+  nav,
+  footer,
+  .topbar,
+  .navbar,
+  .subscribe-widget,
+  .post-preview,
+  .comment-list,
+  .comment,
+  .modal-content,
+  .popover,
+  .pencraft.pc-bg-white,
+  .footer,
+  .footnote,
+  .pullquote,
+  blockquote
+) {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(link[href*="substackcdn.com"], meta[content*="Substack" i]) :is(
+  h1, h2, h3, h4, h5, h6,
+  p, li, span,
+  .post-title,
+  .subtitle
+) {
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]):has(link[href*="substackcdn.com"], meta[content*="Substack" i]) :is(
+  .subtitle,
+  .post-meta,
+  .post-date,
+  .byline-names,
+  figcaption
+) {
+  color: var(--modus-fg-dim) !important;
+}
+
+html:not([data-modus-paused]):has(link[href*="substackcdn.com"], meta[content*="Substack" i]) a {
+  color: var(--modus-blue) !important;
+}
+
+html:not([data-modus-paused]):has(link[href*="substackcdn.com"], meta[content*="Substack" i]) a:visited {
+  color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]):has(link[href*="substackcdn.com"], meta[content*="Substack" i]) :is(
+  pre,
+  code,
+  kbd,
+  samp
+) {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-alt) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(link[href*="substackcdn.com"], meta[content*="Substack" i]) :is(
+  input,
+  textarea,
+  select
+) {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(link[href*="substackcdn.com"], meta[content*="Substack" i]) :is(
+  button,
+  .button
+) {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(link[href*="substackcdn.com"], meta[content*="Substack" i]) :is(
+  button:hover,
+  .button:hover
+) {
+  background-color: var(--modus-bg-hover) !important;
+}
+
+html:not([data-modus-paused]):has(link[href*="substackcdn.com"], meta[content*="Substack" i]) :is(
+  img,
+  video,
+  canvas,
+  svg
+) {
+  filter: none !important;
+}

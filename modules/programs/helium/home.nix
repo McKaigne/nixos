@@ -28,13 +28,14 @@
         button_background = [29 34 53];
       };
     });
+    modusWeb = import ../../appearance/web/_mk-extension.nix {inherit pkgs;};
     heliumUnwrapped = pkgs.helium-widevine;
     helium = heliumUnwrapped.overrideAttrs (oldAttrs: {
       postFixup =
         (oldAttrs.postFixup or "")
         + ''
           wrapProgram "$out/bin/helium" \
-            --add-flags "--enable-features=WaylandWindowDecorations,HeliumMiddleClickAutoscroll --load-extension=${modusTheme}"
+            --add-flags "--enable-features=WaylandWindowDecorations,HeliumMiddleClickAutoscroll --load-extension=${modusTheme},${modusWeb}"
         '';
     });
     widevine = "${pkgs.widevine-cdm}/share/google/chrome/WidevineCdm";

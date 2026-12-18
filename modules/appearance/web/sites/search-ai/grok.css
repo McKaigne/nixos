@@ -1,0 +1,54 @@
+/* Modus Vivendi Tinted — Grok (grok.com) */
+
+html:not([data-modus-paused]) {
+  color-scheme: dark !important;
+  --background: var(--modus-bg-canvas) !important;
+  --foreground: var(--modus-fg-main) !important;
+  --card: var(--modus-bg-surface) !important;
+  --popover: var(--modus-bg-surface) !important;
+  --secondary: var(--modus-bg-elevated) !important;
+  --muted: var(--modus-bg-surface) !important;
+  --muted-foreground: var(--modus-fg-dim) !important;
+  --border: var(--modus-border) !important;
+  --input: var(--modus-bg-surface) !important;
+}
+
+html:not([data-modus-paused]),
+html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) main,
+html:not([data-modus-paused]) header {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) nav,
+html:not([data-modus-paused]) aside,
+html:not([data-modus-paused]) textarea,
+html:not([data-modus-paused]) input[type="text"],
+html:not([data-modus-paused]) input[type="search"],
+html:not([data-modus-paused]) [role="dialog"],
+html:not([data-modus-paused]) [role="menu"] {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) a {
+  color: var(--modus-blue) !important;
+}
+
+html:not([data-modus-paused]) code,
+html:not([data-modus-paused]) pre,
+html:not([data-modus-paused]) kbd {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) img,
+html:not([data-modus-paused]) svg,
+html:not([data-modus-paused]) canvas,
+html:not([data-modus-paused]) video {
+  background-color: transparent !important;
+}

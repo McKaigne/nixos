@@ -199,7 +199,7 @@ browser {
 }
 
 /* Container indicator: tinted glass capsule with icon + label. */
-#userContext-icons:not(.container-anchor-pinned) {
+#userContext-icons:not([hidden]):not(.container-anchor-pinned) {
   display: inline-flex !important;
   align-items: center !important;
   gap: 5px !important;
@@ -212,8 +212,8 @@ browser {
   transition: background-color 140ms ease, border-color 140ms ease !important;
 }
 
-#userContext-icons:not(.container-anchor-pinned):hover,
-#userContext-icons:not(.container-anchor-pinned)[open] {
+#userContext-icons:not([hidden]):not(.container-anchor-pinned):hover,
+#userContext-icons:not([hidden]):not(.container-anchor-pinned)[open] {
   background-color: color-mix(in srgb, var(--identity-tab-color, @ACCENT@) 22%, transparent) !important;
   border-color: color-mix(in srgb, var(--identity-tab-color, @ACCENT@) 50%, transparent) !important;
 }
@@ -236,8 +236,8 @@ browser {
   transition: color 140ms ease !important;
 }
 
-#userContext-icons:not(.container-anchor-pinned):hover #userContext-label,
-#userContext-icons:not(.container-anchor-pinned)[open] #userContext-label {
+#userContext-icons:not([hidden]):not(.container-anchor-pinned):hover #userContext-label,
+#userContext-icons:not([hidden]):not(.container-anchor-pinned)[open] #userContext-label {
   color: color-mix(in srgb, var(--identity-tab-color, var(--theme-fg)) 48%, var(--theme-fg)) !important;
 }
 

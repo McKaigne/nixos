@@ -1,0 +1,91 @@
+/* Modus Vivendi Tinted — Hacker News (news.ycombinator.com) */
+
+html:not([data-modus-paused]),
+html:not([data-modus-paused]) body {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) table#hnmain {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border: 1px solid var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) table#hnmain > tbody > tr:first-child > td,
+html:not([data-modus-paused]) td[bgcolor="#ff6600"] {
+  background-color: var(--modus-bg-elevated) !important;
+  border-bottom: 1px solid var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) .pagetop,
+html:not([data-modus-paused]) .pagetop a,
+html:not([data-modus-paused]) .hnname a {
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) .hnname a {
+  color: var(--modus-accent) !important;
+  font-weight: 600 !important;
+}
+
+html:not([data-modus-paused]) .titleline > a,
+html:not([data-modus-paused]) .commtext a,
+html:not([data-modus-paused]) a {
+  color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) .titleline > a:visited {
+  color: var(--modus-accent2) !important;
+}
+
+html:not([data-modus-paused]) .rank,
+html:not([data-modus-paused]) .sitebit,
+html:not([data-modus-paused]) .sitestr,
+html:not([data-modus-paused]) .subtext,
+html:not([data-modus-paused]) .subline,
+html:not([data-modus-paused]) .comhead,
+html:not([data-modus-paused]) .yclinks,
+html:not([data-modus-paused]) .age a {
+  color: var(--modus-fg-dim) !important;
+}
+
+html:not([data-modus-paused]) .commtext,
+html:not([data-modus-paused]) .c00,
+html:not([data-modus-paused]) .toptext {
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) .c5a,
+html:not([data-modus-paused]) .c73,
+html:not([data-modus-paused]) .c82,
+html:not([data-modus-paused]) .c88,
+html:not([data-modus-paused]) .c9c,
+html:not([data-modus-paused]) .cae,
+html:not([data-modus-paused]) .cbe,
+html:not([data-modus-paused]) .cce,
+html:not([data-modus-paused]) .cdd {
+  color: var(--modus-fg-dim) !important;
+}
+
+html:not([data-modus-paused]) input,
+html:not([data-modus-paused]) textarea,
+html:not([data-modus-paused]) select {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+  border: 1px solid var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) input[type="submit"],
+html:not([data-modus-paused]) button {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border: 1px solid var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) code,
+html:not([data-modus-paused]) pre {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+}

@@ -1,0 +1,144 @@
+/* Modus Vivendi Tinted — MkDocs Engine
+ * Covers MkDocs Material and classic MkDocs themes.
+ */
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="mkdocs" i], body[data-md-color-scheme]) {
+  color-scheme: dark !important;
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+
+  /* MkDocs Material design tokens */
+  --md-default-bg-color: var(--modus-bg-canvas);
+  --md-default-bg-color--light: var(--modus-bg-surface);
+  --md-default-bg-color--lighter: var(--modus-bg-elevated);
+  --md-default-fg-color: var(--modus-fg-main);
+  --md-default-fg-color--light: var(--modus-fg-alt);
+  --md-default-fg-color--lighter: var(--modus-fg-dim);
+  --md-default-fg-color--lightest: var(--modus-border);
+  --md-primary-fg-color: var(--modus-bg-surface);
+  --md-primary-bg-color: var(--modus-fg-main);
+  --md-accent-fg-color: var(--modus-accent);
+  --md-typeset-color: var(--modus-fg-main);
+  --md-typeset-a-color: var(--modus-blue);
+  --md-code-bg-color: var(--modus-bg-surface);
+  --md-code-fg-color: var(--modus-fg-alt);
+  --md-admonition-bg-color: var(--modus-bg-surface);
+  --md-admonition-fg-color: var(--modus-fg-main);
+  --md-footer-bg-color: var(--modus-bg-surface);
+  --md-footer-bg-color--dark: var(--modus-bg-canvas);
+  --md-footer-fg-color: var(--modus-fg-main);
+  --md-footer-fg-color--light: var(--modus-fg-dim);
+  --md-code-font: var(--modus-font-mono);
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="mkdocs" i], body[data-md-color-scheme]) :is(
+  body,
+  .md-container,
+  .md-main,
+  .md-main__inner,
+  .md-content,
+  .md-content__inner,
+  .md-typeset,
+  .col-md-9
+) {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="mkdocs" i], body[data-md-color-scheme]) :is(
+  .md-header,
+  .md-tabs,
+  .md-sidebar,
+  .md-sidebar__scrollwrap,
+  .md-nav,
+  .md-search__form,
+  .md-search__output,
+  .md-footer,
+  .md-footer-meta,
+  .md-typeset .admonition,
+  .md-typeset details,
+  .md-typeset .tabbed-set,
+  .navbar,
+  .bs-sidebar,
+  .well
+) {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="mkdocs" i], body[data-md-color-scheme]) :is(
+  .md-typeset .admonition-title,
+  .md-typeset summary,
+  .md-typeset table:not([class]) th,
+  .md-nav__link--active
+) {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="mkdocs" i], body[data-md-color-scheme]) :is(
+  .md-typeset table:not([class]) td
+) {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="mkdocs" i], body[data-md-color-scheme]) :is(
+  h1, h2, h3, h4, h5, h6,
+  p, li
+) {
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="mkdocs" i], body[data-md-color-scheme]) a {
+  color: var(--modus-blue) !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="mkdocs" i], body[data-md-color-scheme]) :is(
+  pre,
+  code,
+  kbd,
+  samp,
+  .highlight,
+  .highlighttable,
+  .md-typeset pre,
+  .md-typeset code
+) {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-alt) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="mkdocs" i], body[data-md-color-scheme]) :is(
+  input,
+  textarea,
+  select,
+  .md-search__input
+) {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="mkdocs" i], body[data-md-color-scheme]) :is(
+  .md-nav__link:hover,
+  .md-search-result__link:hover,
+  .md-button:hover
+) {
+  background-color: var(--modus-bg-hover) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="mkdocs" i], body[data-md-color-scheme]) :is(
+  img,
+  video,
+  canvas,
+  svg
+) {
+  filter: none !important;
+}

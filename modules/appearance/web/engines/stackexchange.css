@@ -1,0 +1,221 @@
+/* Modus Vivendi Tinted — Stack Exchange Engine
+ * Covers Stack Overflow and 180+ Stack Exchange network sites.
+ */
+
+html:not([data-modus-paused]):has(body.unified-theme, .s-topbar, #question-header) {
+  color-scheme: dark !important;
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+
+  /* Stacks design tokens */
+  --white: var(--modus-bg-canvas);
+  --black: var(--modus-fg-main);
+  --black-025: var(--modus-bg-surface);
+  --black-050: var(--modus-bg-surface);
+  --black-075: var(--modus-bg-elevated);
+  --black-100: var(--modus-border);
+  --black-150: var(--modus-border);
+  --black-200: var(--modus-border);
+  --black-300: var(--modus-fg-dim);
+  --black-400: var(--modus-fg-dim);
+  --black-500: var(--modus-fg-dim);
+  --black-600: var(--modus-fg-alt);
+  --black-700: var(--modus-fg-main);
+  --black-800: var(--modus-fg-main);
+  --black-900: var(--modus-fg-main);
+  --theme-body-background-color: var(--modus-bg-canvas);
+  --theme-content-background-color: var(--modus-bg-canvas);
+  --theme-topbar-background-color: var(--modus-bg-surface);
+  --theme-header-background-color: var(--modus-bg-surface);
+  --theme-footer-background-color: var(--modus-bg-surface);
+  --theme-body-font-color: var(--modus-fg-main);
+  --theme-link-color: var(--modus-blue);
+  --theme-link-color-hover: var(--modus-accent2);
+  --theme-link-color-visited: var(--modus-accent);
+  --theme-post-title-color: var(--modus-fg-main);
+  --theme-tag-background-color: var(--modus-bg-elevated);
+  --theme-tag-color: var(--modus-fg-alt);
+  --theme-tag-border-color: var(--modus-border);
+  --bc-light: var(--modus-border);
+  --bc-medium: var(--modus-border);
+  --bc-dark: var(--modus-border);
+  --fc-dark: var(--modus-fg-main);
+  --fc-medium: var(--modus-fg-alt);
+  --fc-light: var(--modus-fg-dim);
+  --ff-mono: var(--modus-font-mono);
+}
+
+html:not([data-modus-paused]):has(body.unified-theme, .s-topbar, #question-header) :is(
+  body,
+  .container,
+  #content,
+  #mainbar,
+  #sidebar,
+  #left-sidebar,
+  .left-sidebar,
+  .left-sidebar--sticky-container,
+  #question-header,
+  .question-page,
+  .answers-subheader
+) {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(body.unified-theme, .s-topbar, #question-header) :is(
+  .s-topbar,
+  .s-sidebarwidget,
+  .s-card,
+  .s-post-summary,
+  .s-notice,
+  .s-popover,
+  .s-modal--dialog,
+  .s-banner,
+  .site-footer,
+  #footer,
+  .owner,
+  .user-info,
+  .wmd-preview,
+  .snippet-code
+) {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(body.unified-theme, .s-topbar, #question-header) :is(
+  .s-sidebarwidget--header,
+  .s-tag,
+  .post-tag,
+  .s-badge,
+  .s-pagination--item
+) {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-alt) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(body.unified-theme, .s-topbar, #question-header) :is(
+  h1, h2, h3, h4, h5, h6,
+  .s-prose,
+  .s-prose p,
+  .s-prose li,
+  .comment-copy,
+  .question-hyperlink,
+  .answer-hyperlink
+) {
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]):has(body.unified-theme, .s-topbar, #question-header) :is(
+  .relativetime,
+  .comment-date,
+  .s-post-summary--stats-item,
+  .user-details,
+  .site-footer--link,
+  .s-description
+) {
+  color: var(--modus-fg-dim) !important;
+}
+
+html:not([data-modus-paused]):has(body.unified-theme, .s-topbar, #question-header) a:not(.s-btn):not(.s-tag):not(.post-tag) {
+  color: var(--modus-blue) !important;
+}
+
+html:not([data-modus-paused]):has(body.unified-theme, .s-topbar, #question-header) a:not(.s-btn):not(.s-tag):not(.post-tag):visited {
+  color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]):has(body.unified-theme, .s-topbar, #question-header) :is(
+  pre,
+  code,
+  kbd,
+  samp,
+  .s-code-block,
+  pre.s-code-block,
+  .s-prose pre,
+  .s-prose code,
+  .hljs
+) {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-alt) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(body.unified-theme, .s-topbar, #question-header) :is(
+  .s-prose blockquote,
+  blockquote
+) {
+  background-color: var(--modus-bg-surface) !important;
+  border-left-color: var(--modus-accent) !important;
+  color: var(--modus-fg-alt) !important;
+}
+
+html:not([data-modus-paused]):has(body.unified-theme, .s-topbar, #question-header) :is(
+  input,
+  textarea,
+  select,
+  .s-input,
+  .s-textarea,
+  .s-select > select,
+  .wmd-input
+) {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(body.unified-theme, .s-topbar, #question-header) :is(
+  .s-btn,
+  button.s-btn__outlined,
+  .s-navigation--item
+) {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(body.unified-theme, .s-topbar, #question-header) :is(
+  .s-btn:hover,
+  .s-navigation--item:hover,
+  .s-topbar--item:hover,
+  .nav-links .nav-links--link:hover
+) {
+  background-color: var(--modus-bg-hover) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]):has(body.unified-theme, .s-topbar, #question-header) .s-btn__primary {
+  background-color: var(--modus-bg-selected) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]):has(body.unified-theme, .s-topbar, #question-header) :is(
+  .s-prose table th,
+  .s-table th
+) {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(body.unified-theme, .s-topbar, #question-header) :is(
+  .s-prose table td,
+  .s-table td
+) {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(body.unified-theme, .s-topbar, #question-header) :is(
+  img,
+  video,
+  canvas,
+  svg
+) {
+  filter: none !important;
+}

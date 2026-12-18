@@ -1,0 +1,81 @@
+/* Modus Vivendi Tinted — Browser Extension & Userscript Stores (Chrome Web Store, AMO, GreasyFork, OpenUserJS, Userstyles) */
+
+html:not([data-modus-paused]) {
+  color-scheme: dark;
+  --gm3-sys-color-background: var(--modus-bg-canvas);
+  --gm3-sys-color-surface: var(--modus-bg-canvas);
+  --gm3-sys-color-surface-container: var(--modus-bg-surface);
+  --gm3-sys-color-surface-container-high: var(--modus-bg-elevated);
+  --gm3-sys-color-on-surface: var(--modus-fg-main);
+  --gm3-sys-color-on-surface-variant: var(--modus-fg-dim);
+  --gm3-sys-color-outline: var(--modus-border);
+  --gm3-sys-color-primary: var(--modus-accent);
+}
+
+html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) main,
+html:not([data-modus-paused]) #react-app,
+html:not([data-modus-paused]) .Page-content,
+html:not([data-modus-paused]) .width-constraint {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) header,
+html:not([data-modus-paused]) nav,
+html:not([data-modus-paused]) aside,
+html:not([data-modus-paused]) footer,
+html:not([data-modus-paused]) #main-header,
+html:not([data-modus-paused]) .Header {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+/* Extension cards, AMO cards, GreasyFork script lists */
+html:not([data-modus-paused]) .Card,
+html:not([data-modus-paused]) .Card-contents,
+html:not([data-modus-paused]) .SearchResult,
+html:not([data-modus-paused]) .Addon-details,
+html:not([data-modus-paused]) .script-list > li,
+html:not([data-modus-paused]) .list-option-group,
+html:not([data-modus-paused]) [role="listitem"],
+html:not([data-modus-paused]) table,
+html:not([data-modus-paused]) tr,
+html:not([data-modus-paused]) td,
+html:not([data-modus-paused]) th {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) [role="dialog"],
+html:not([data-modus-paused]) [role="menu"],
+html:not([data-modus-paused]) .DropdownMenu-items {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) input,
+html:not([data-modus-paused]) textarea,
+html:not([data-modus-paused]) select {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) a {
+  color: var(--modus-blue) !important;
+}
+
+html:not([data-modus-paused]) code,
+html:not([data-modus-paused]) pre,
+html:not([data-modus-paused]) kbd,
+html:not([data-modus-paused]) samp,
+html:not([data-modus-paused]) .code-container {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-alt) !important;
+  border-color: var(--modus-border) !important;
+}

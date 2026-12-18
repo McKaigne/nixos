@@ -1,0 +1,104 @@
+/* Modus Vivendi Tinted — Microsoft 365 (Outlook, OneDrive, Teams, Office, SharePoint) */
+
+html:not([data-modus-paused]) {
+  color-scheme: dark;
+  --colorNeutralBackground1: var(--modus-bg-canvas);
+  --colorNeutralBackground2: var(--modus-bg-surface);
+  --colorNeutralBackground3: var(--modus-bg-elevated);
+  --colorNeutralBackground4: var(--modus-bg-elevated);
+  --colorNeutralBackground1Hover: var(--modus-bg-hover);
+  --colorNeutralBackground1Selected: var(--modus-bg-selected);
+  --colorNeutralForeground1: var(--modus-fg-main);
+  --colorNeutralForeground2: var(--modus-fg-dim);
+  --colorNeutralForeground3: var(--modus-fg-dim);
+  --colorNeutralStroke1: var(--modus-border);
+  --colorNeutralStroke2: var(--modus-border);
+  --colorBrandBackground: var(--modus-accent);
+  --colorBrandForeground1: var(--modus-accent);
+  --colorBrandForegroundLink: var(--modus-blue);
+  --neutralLighterAlt: var(--modus-bg-canvas);
+  --neutralLighter: var(--modus-bg-surface);
+  --neutralLight: var(--modus-bg-elevated);
+  --neutralPrimary: var(--modus-fg-main);
+  --neutralSecondary: var(--modus-fg-dim);
+  --themePrimary: var(--modus-accent);
+}
+
+html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) #app,
+html:not([data-modus-paused]) #MainModule,
+html:not([data-modus-paused]) .ms-Fabric,
+html:not([data-modus-paused]) main {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+/* Suite header, left nav, reading pane toolbars */
+html:not([data-modus-paused]) #O365_NavHeader,
+html:not([data-modus-paused]) .o365cs-base,
+html:not([data-modus-paused]) header,
+html:not([data-modus-paused]) nav,
+html:not([data-modus-paused]) aside,
+html:not([data-modus-paused]) .ms-Nav,
+html:not([data-modus-paused]) .ms-CommandBar,
+html:not([data-modus-paused]) [role="menubar"],
+html:not([data-modus-paused]) [role="toolbar"] {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+/* Mail list items, Teams messages, OneDrive rows */
+html:not([data-modus-paused]) [role="listbox"],
+html:not([data-modus-paused]) [role="option"],
+html:not([data-modus-paused]) [role="row"],
+html:not([data-modus-paused]) .ms-DetailsRow,
+html:not([data-modus-paused]) .ms-List-cell {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) [role="option"]:hover,
+html:not([data-modus-paused]) [role="row"]:hover,
+html:not([data-modus-paused]) .ms-DetailsRow:hover {
+  background-color: var(--modus-bg-hover) !important;
+}
+
+html:not([data-modus-paused]) [aria-selected="true"] {
+  background-color: var(--modus-bg-selected) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+/* Inputs, modals, context menus */
+html:not([data-modus-paused]) input,
+html:not([data-modus-paused]) textarea,
+html:not([data-modus-paused]) select,
+html:not([data-modus-paused]) .ms-TextField-fieldGroup,
+html:not([data-modus-paused]) .ms-SearchBox {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) [role="dialog"],
+html:not([data-modus-paused]) [role="menu"],
+html:not([data-modus-paused]) .ms-Callout,
+html:not([data-modus-paused]) .ms-ContextualMenu-container {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) a {
+  color: var(--modus-blue) !important;
+}
+
+html:not([data-modus-paused]) code,
+html:not([data-modus-paused]) pre,
+html:not([data-modus-paused]) kbd,
+html:not([data-modus-paused]) samp {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-alt) !important;
+}

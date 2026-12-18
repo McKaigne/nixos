@@ -15,11 +15,9 @@
       defaultSearchProviderEnabled = true;
       defaultSearchProviderSearchURL = "https://www.google.com/search?q={searchTerms}";
 
-      # Kept barebones: Helium is here for the Akko web driver and VIA, so
-      # Dark Reader is its only extension. It ships uBlock Origin built in.
-      extensions = [
-        "eimadpbcbfnmbkopoojfekhnkhdbieeh" # Dark Reader
-      ];
+      # Kept barebones: Helium ships uBlock Origin built in, and modus-web
+      # (loaded unpacked via home.nix) replaces Dark Reader.
+      extensions = [];
 
       extraOpts = {
         # Let Helium follow the GTK Modus Vivendi Tinted theme (configured via

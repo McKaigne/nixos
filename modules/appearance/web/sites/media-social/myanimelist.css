@@ -1,0 +1,142 @@
+/* Modus Vivendi Tinted — MyAnimeList (myanimelist.net) */
+
+html:not([data-modus-paused]),
+html:not([data-modus-paused]).dark-mode,
+html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) body.page-common,
+html:not([data-modus-paused]) .wrapper,
+html:not([data-modus-paused]) #myanimelist,
+html:not([data-modus-paused]) #contentWrapper,
+html:not([data-modus-paused]) #content {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+/* Header, navbar, profile bar, footer */
+html:not([data-modus-paused]) #headerSmall,
+html:not([data-modus-paused]) #menu,
+html:not([data-modus-paused]) #nav,
+html:not([data-modus-paused]) .header-profile,
+html:not([data-modus-paused]) #footer-block,
+html:not([data-modus-paused]) .page-common #headerSmall,
+html:not([data-modus-paused]) .page-common #menu,
+html:not([data-modus-paused]) .header-notification-dropdown,
+html:not([data-modus-paused]) .header-menu-dropdown,
+html:not([data-modus-paused]) .header-search-results {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .page-common #nav li a,
+html:not([data-modus-paused]) .page-common #nav ul {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .page-common #nav li a:hover,
+html:not([data-modus-paused]) .page-common #nav ul li a:hover {
+  background-color: var(--modus-bg-hover) !important;
+}
+
+/* Headings & section bars */
+html:not([data-modus-paused]) .h1,
+html:not([data-modus-paused]) h1,
+html:not([data-modus-paused]) h2,
+html:not([data-modus-paused]) .header-title,
+html:not([data-modus-paused]) .h1-title {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+/* Top lists, rankings, detail cards, stats, seasonal grids, forums */
+html:not([data-modus-paused]) .top-ranking-table,
+html:not([data-modus-paused]) .top-ranking-table tr.ranking-list,
+html:not([data-modus-paused]) .top-ranking-table td,
+html:not([data-modus-paused]) .borderClass,
+html:not([data-modus-paused]) .bgColor1,
+html:not([data-modus-paused]) .bgColor2,
+html:not([data-modus-paused]) .leftside,
+html:not([data-modus-paused]) .rightside,
+html:not([data-modus-paused]) .widget,
+html:not([data-modus-paused]) .widget-content,
+html:not([data-modus-paused]) .seasonal-anime,
+html:not([data-modus-paused]) .seasonal-anime-list .seasonal-anime,
+html:not([data-modus-paused]) .review-element,
+html:not([data-modus-paused]) .stats-block,
+html:not([data-modus-paused]) .score-label,
+html:not([data-modus-paused]) .user-status-block,
+html:not([data-modus-paused]) .forum_boardrow1,
+html:not([data-modus-paused]) .forum_boardrow2,
+html:not([data-modus-paused]) .mal-modal,
+html:not([data-modus-paused]) .mal-dialog,
+html:not([data-modus-paused]) table,
+html:not([data-modus-paused]) td,
+html:not([data-modus-paused]) th {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .dark-unit,
+html:not([data-modus-paused]) .spaceit_pad,
+html:not([data-modus-paused]) .detail-characters-list .left-column,
+html:not([data-modus-paused]) .detail-characters-list .right-column,
+html:not([data-modus-paused]) .anime-detail-header-stats,
+html:not([data-modus-paused]) .manga-detail-header-stats,
+html:not([data-modus-paused]) .horiznav_nav {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .horiznav_nav ul li a.horiznav_active {
+  background-color: var(--modus-bg-selected) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) .btn-rect,
+html:not([data-modus-paused]) .btn-profile-submit,
+html:not([data-modus-paused]) .inputButton,
+html:not([data-modus-paused]) button {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border: 1px solid var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) input,
+html:not([data-modus-paused]) textarea,
+html:not([data-modus-paused]) select,
+html:not([data-modus-paused]) .inputtext,
+html:not([data-modus-paused]) #topSearchText {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border: 1px solid var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) a {
+  color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) .lightLink,
+html:not([data-modus-paused]) .dark_text,
+html:not([data-modus-paused]) .information,
+html:not([data-modus-paused]) .di-ib.mt4 {
+  color: var(--modus-fg-dim) !important;
+}
+
+/* Crisp covers, thumbnails, and avatars */
+html:not([data-modus-paused]) img,
+html:not([data-modus-paused]) .picSurround img {
+  filter: none !important;
+}
+
+html:not([data-modus-paused]) code,
+html:not([data-modus-paused]) pre {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+}

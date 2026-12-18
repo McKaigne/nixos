@@ -1,0 +1,98 @@
+/* Modus Vivendi Tinted — Amazon */
+
+html:not([data-modus-paused]) {
+  color-scheme: dark;
+}
+
+html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) #a-page,
+html:not([data-modus-paused]) #dp-container,
+html:not([data-modus-paused]) .s-main-slot,
+html:not([data-modus-paused]) #search {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+/* Top nav, subnav, sidebar filters, footer */
+html:not([data-modus-paused]) #navbar,
+html:not([data-modus-paused]) #nav-belt,
+html:not([data-modus-paused]) #nav-main,
+html:not([data-modus-paused]) #nav-subnav,
+html:not([data-modus-paused]) #s-refinements,
+html:not([data-modus-paused]) #navFooter {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+/* Product cards, buybox, review cards, white boxes */
+html:not([data-modus-paused]) .a-box,
+html:not([data-modus-paused]) .a-box-inner,
+html:not([data-modus-paused]) .a-cardui,
+html:not([data-modus-paused]) .s-card-container,
+html:not([data-modus-paused]) .a-color-base-background,
+html:not([data-modus-paused]) #rightCol,
+html:not([data-modus-paused]) #buybox,
+html:not([data-modus-paused]) .celwidget,
+html:not([data-modus-paused]) table.a-bordered td,
+html:not([data-modus-paused]) table.a-bordered th {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+/* Popovers, autocomplete, cart flyout */
+html:not([data-modus-paused]) .a-popover-wrapper,
+html:not([data-modus-paused]) .a-popover-inner,
+html:not([data-modus-paused]) #nav-flyout-iss-anchor,
+html:not([data-modus-paused]) .nav-coreFlyout,
+html:not([data-modus-paused]) .autocomplete-results-container {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+/* Search bar & inputs */
+html:not([data-modus-paused]) input,
+html:not([data-modus-paused]) textarea,
+html:not([data-modus-paused]) select,
+html:not([data-modus-paused]) #twotabsearchtextbox,
+html:not([data-modus-paused]) .nav-search-field {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+/* Buttons & prices */
+html:not([data-modus-paused]) .a-button-inner {
+  background: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .a-button-primary .a-button-inner {
+  background: var(--modus-accent) !important;
+  color: var(--modus-bg-canvas) !important;
+}
+
+html:not([data-modus-paused]) .a-price,
+html:not([data-modus-paused]) .a-color-price {
+  color: var(--modus-green) !important;
+}
+
+html:not([data-modus-paused]) .a-color-secondary {
+  color: var(--modus-fg-dim) !important;
+}
+
+html:not([data-modus-paused]) a {
+  color: var(--modus-blue) !important;
+}
+
+html:not([data-modus-paused]) code,
+html:not([data-modus-paused]) pre,
+html:not([data-modus-paused]) kbd,
+html:not([data-modus-paused]) samp {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-alt) !important;
+}

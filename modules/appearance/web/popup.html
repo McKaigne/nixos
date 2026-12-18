@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modus Web</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <main class="popup">
+    <header class="header">
+      <div class="title-row">
+        <span class="title">Modus Web</span>
+        <span id="status-badge" class="badge badge-active">Active</span>
+      </div>
+      <div id="current-host" class="host">—</div>
+    </header>
+
+    <section class="actions">
+      <button id="toggle-btn" class="btn" type="button" disabled>
+        Pause on this site
+      </button>
+    </section>
+
+    <section class="paused-section">
+      <h2 class="section-title">Paused sites</h2>
+      <ul id="paused-list" class="paused-list"></ul>
+      <p id="paused-empty" class="empty-msg">No paused sites</p>
+    </section>
+  </main>
+</body>
+</html>

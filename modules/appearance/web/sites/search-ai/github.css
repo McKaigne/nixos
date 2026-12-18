@@ -1,0 +1,124 @@
+/* Modus Vivendi Tinted — GitHub & Gist (github.com, gist.github.com) */
+
+html:not([data-modus-paused]) {
+  color-scheme: dark !important;
+  --bgColor-default: var(--modus-bg-canvas) !important;
+  --bgColor-muted: var(--modus-bg-surface) !important;
+  --bgColor-inset: var(--modus-bg-canvas) !important;
+  --bgColor-emphasis: var(--modus-bg-elevated) !important;
+  --bgColor-neutral-muted: var(--modus-bg-surface) !important;
+  --bgColor-attention-muted: var(--modus-bg-surface) !important;
+  --fgColor-default: var(--modus-fg-main) !important;
+  --fgColor-muted: var(--modus-fg-dim) !important;
+  --fgColor-accent: var(--modus-blue) !important;
+  --fgColor-link: var(--modus-blue) !important;
+  --borderColor-default: var(--modus-border) !important;
+  --borderColor-muted: var(--modus-border) !important;
+  --color-canvas-default: var(--modus-bg-canvas) !important;
+  --color-canvas-subtle: var(--modus-bg-surface) !important;
+  --color-canvas-inset: var(--modus-bg-canvas) !important;
+  --color-fg-default: var(--modus-fg-main) !important;
+  --color-fg-muted: var(--modus-fg-dim) !important;
+  --color-border-default: var(--modus-border) !important;
+  --color-border-muted: var(--modus-border) !important;
+  --color-accent-fg: var(--modus-blue) !important;
+  --color-header-bg: var(--modus-bg-canvas) !important;
+}
+
+html:not([data-modus-paused]),
+html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) .AppHeader,
+html:not([data-modus-paused]) .Header,
+html:not([data-modus-paused]) main,
+html:not([data-modus-paused]) .application-main,
+html:not([data-modus-paused]) .repository-content,
+html:not([data-modus-paused]) .footer {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) .Box,
+html:not([data-modus-paused]) .Box-header,
+html:not([data-modus-paused]) .Box-body,
+html:not([data-modus-paused]) .Box-row,
+html:not([data-modus-paused]) .timeline-comment,
+html:not([data-modus-paused]) .timeline-comment-header,
+html:not([data-modus-paused]) .comment-body,
+html:not([data-modus-paused]) .BorderGrid-cell,
+html:not([data-modus-paused]) .SelectMenu-modal,
+html:not([data-modus-paused]) .dropdown-menu,
+html:not([data-modus-paused]) .Overlay,
+html:not([data-modus-paused]) .ActionListWrap,
+html:not([data-modus-paused]) .react-code-file-contents,
+html:not([data-modus-paused]) .blob-wrapper {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .form-control,
+html:not([data-modus-paused]) .form-select,
+html:not([data-modus-paused]) input[type="text"],
+html:not([data-modus-paused]) input[type="search"],
+html:not([data-modus-paused]) textarea,
+html:not([data-modus-paused]) select {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .btn,
+html:not([data-modus-paused]) .Button--secondary {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .btn:hover,
+html:not([data-modus-paused]) .Box-row:hover,
+html:not([data-modus-paused]) .ActionListItem:hover {
+  background-color: var(--modus-bg-hover) !important;
+}
+
+html:not([data-modus-paused]) .UnderlineNav-item.selected,
+html:not([data-modus-paused]) .UnderlineNav-item[aria-current="page"] {
+  border-bottom-color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) a {
+  color: var(--modus-blue);
+}
+
+html:not([data-modus-paused]) .markdown-body {
+  background-color: transparent !important;
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) .markdown-body table th,
+html:not([data-modus-paused]) .markdown-body table td {
+  background-color: var(--modus-bg-surface) !important;
+  border-color: var(--modus-border) !important;
+}
+
+/* Preserve syntax highlighting spans; enforce Lilex on code/pre */
+html:not([data-modus-paused]) code,
+html:not([data-modus-paused]) pre,
+html:not([data-modus-paused]) kbd,
+html:not([data-modus-paused]) .blob-code-inner,
+html:not([data-modus-paused]) .react-code-text,
+html:not([data-modus-paused]) .cm-editor {
+  font-family: var(--modus-font-mono) !important;
+}
+
+html:not([data-modus-paused]) .markdown-body pre,
+html:not([data-modus-paused]) .highlight pre {
+  background-color: var(--modus-bg-elevated) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) img,
+html:not([data-modus-paused]) svg,
+html:not([data-modus-paused]) canvas,
+html:not([data-modus-paused]) video {
+  background-color: transparent !important;
+}

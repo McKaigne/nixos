@@ -1,0 +1,240 @@
+/* Modus Vivendi Tinted — MediaWiki Engine
+ * Covers Wikipedia, Arch Wiki, wiki.nixos.org, nixos.wiki, cppreference,
+ * Fandom, Wiki.gg, Miraheze (Vector 2022, Vector legacy, Monobook, Timeless).
+ */
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="MediaWiki" i], body.mediawiki) {
+  color-scheme: dark !important;
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+
+  /* Vector 2022 & Codex design tokens */
+  --background-color-base: var(--modus-bg-canvas);
+  --background-color-neutral: var(--modus-bg-surface);
+  --background-color-neutral-subtle: var(--modus-bg-surface);
+  --background-color-interactive: var(--modus-bg-elevated);
+  --background-color-interactive-subtle: var(--modus-bg-surface);
+  --background-color-disabled: var(--modus-bg-elevated);
+  --background-color-progressive: var(--modus-blue);
+  --background-color-progressive-subtle: var(--modus-bg-selected);
+  --color-base: var(--modus-fg-main);
+  --color-emphasized: var(--modus-fg-main);
+  --color-subtle: var(--modus-fg-dim);
+  --color-placeholder: var(--modus-fg-dim);
+  --color-progressive: var(--modus-blue);
+  --color-progressive--hover: var(--modus-accent2);
+  --color-progressive--active: var(--modus-accent);
+  --color-visited: var(--modus-accent);
+  --color-destructive: var(--modus-red);
+  --border-color-base: var(--modus-border);
+  --border-color-subtle: var(--modus-border);
+  --border-color-muted: var(--modus-border);
+  --border-color-interactive: var(--modus-border);
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="MediaWiki" i], body.mediawiki) :is(
+  body,
+  #mw-page-base,
+  #mw-head-base,
+  .mw-page-container,
+  .mw-page-container-inner,
+  .mw-body,
+  #content,
+  #bodyContent,
+  .mw-content-container,
+  #mw-content-container,
+  #mw-wrapper,
+  #globalWrapper,
+  #column-content,
+  .vector-header-container,
+  .vector-sticky-header,
+  .mw-header,
+  #mw-header-container,
+  #mw-head,
+  #mw-panel,
+  #column-one,
+  #mw-site-navigation,
+  #mw-related-navigation,
+  .mw-footer-container,
+  #footer
+) {
+  background-color: var(--modus-bg-canvas) !important;
+  background-image: none !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="MediaWiki" i], body.mediawiki) :is(
+  .vector-pinned-container,
+  .vector-toc,
+  .vector-dropdown-content,
+  .vector-menu-content,
+  .vector-pinnable-element,
+  .mw-portlet .vector-menu-content,
+  .portlet .pBody,
+  #toc,
+  .toc,
+  .infobox,
+  .infobox th,
+  .infobox td,
+  .navbox,
+  .navbox-inner,
+  .navbox-list,
+  .navbox-group,
+  .navbox-abovebelow,
+  .catlinks,
+  .mw-message-box,
+  .ambox,
+  .tmbox,
+  .ombox,
+  .fmbox,
+  .cmbox,
+  .thumbinner,
+  .mw-search-profile-tabs,
+  .cdx-menu,
+  .cdx-dialog,
+  .oo-ui-popupWidget-popup,
+  .oo-ui-menuSelectWidget,
+  .suggestions-results,
+  .t-navbar,
+  .t-dsc-table,
+  .archwiki-template-message,
+  .archwiki-template-box
+) {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="MediaWiki" i], body.mediawiki) :is(
+  .navbox-title,
+  .wikitable > tr > th,
+  .wikitable > * > tr > th,
+  table.wikitable th,
+  .mw-datatable th,
+  .t-dsc-hitem td,
+  .t-dsc-header td
+) {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="MediaWiki" i], body.mediawiki) :is(
+  table.wikitable,
+  table.wikitable td,
+  .mw-datatable,
+  .mw-datatable td,
+  .t-dsc-table td
+) {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="MediaWiki" i], body.mediawiki) :is(
+  h1, h2, h3, h4, h5, h6,
+  .mw-heading,
+  .mw-first-heading
+) {
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="MediaWiki" i], body.mediawiki) :is(
+  p, li, dd, dt, blockquote, figcaption, .mw-parser-output
+) {
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="MediaWiki" i], body.mediawiki) :is(
+  .vector-toc-numb,
+  .mw-editsection,
+  .mw-editsection-bracket,
+  .thumbcaption,
+  .mw-footer,
+  #footer-info,
+  #footer-places
+) {
+  color: var(--modus-fg-dim) !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="MediaWiki" i], body.mediawiki) a {
+  color: var(--modus-blue) !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="MediaWiki" i], body.mediawiki) a:visited {
+  color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="MediaWiki" i], body.mediawiki) a.new {
+  color: var(--modus-red) !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="MediaWiki" i], body.mediawiki) :is(
+  pre,
+  code,
+  kbd,
+  samp,
+  tt,
+  .mw-code,
+  .mw-highlight,
+  .mw-highlight pre
+) {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-alt) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="MediaWiki" i], body.mediawiki) :is(
+  input,
+  textarea,
+  select,
+  #searchInput,
+  .cdx-text-input__input,
+  .oo-ui-textInputWidget input
+) {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="MediaWiki" i], body.mediawiki) :is(
+  button,
+  .cdx-button,
+  .mw-ui-button,
+  .oo-ui-buttonElement-button
+) {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="MediaWiki" i], body.mediawiki) :is(
+  button:hover,
+  .cdx-button:hover,
+  .mw-ui-button:hover,
+  .vector-menu-content li a:hover,
+  .suggestions-result-current
+) {
+  background-color: var(--modus-bg-hover) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+/* Preserve math SVGs/formulas cleanly on dark background */
+html:not([data-modus-paused]):has(meta[name="generator"][content*="MediaWiki" i], body.mediawiki) :is(
+  .mwe-math-fallback-image-inline,
+  .mwe-math-fallback-image-display
+) {
+  filter: invert(1) hue-rotate(180deg) !important;
+  background-color: transparent !important;
+}
+
+html:not([data-modus-paused]):has(meta[name="generator"][content*="MediaWiki" i], body.mediawiki) :is(
+  img:not(.mwe-math-fallback-image-inline):not(.mwe-math-fallback-image-display),
+  video,
+  canvas
+) {
+  filter: none !important;
+}

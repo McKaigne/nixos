@@ -1,0 +1,69 @@
+/* Modus Vivendi Tinted — Bluesky (bsky.app) */
+
+html:not([data-modus-paused]),
+html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) #root {
+  --background: var(--modus-bg-canvas) !important;
+  --backgroundLight: var(--modus-bg-surface) !important;
+  --text: var(--modus-fg-main) !important;
+  --textLight: var(--modus-fg-dim) !important;
+  --border: var(--modus-border) !important;
+  --link: var(--modus-accent) !important;
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) .theme--light,
+html:not([data-modus-paused]) .theme--dark,
+html:not([data-modus-paused]) .theme--dim {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) [data-testid="homeScreenFeedTabs"],
+html:not([data-modus-paused]) [data-testid="leftNav"],
+html:not([data-modus-paused]) [data-testid="rightNav"],
+html:not([data-modus-paused]) [data-testid="bottomBar"],
+html:not([data-modus-paused]) nav {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) [data-testid="feedItem"],
+html:not([data-modus-paused]) [data-testid="postThreadItem"] {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) [role="dialog"],
+html:not([data-modus-paused]) [role="menu"],
+html:not([data-modus-paused]) [data-testid="composeFAB"] {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) input,
+html:not([data-modus-paused]) textarea {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) a {
+  color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) img,
+html:not([data-modus-paused]) video {
+  filter: none !important;
+}
+
+html:not([data-modus-paused]) code,
+html:not([data-modus-paused]) pre {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+}

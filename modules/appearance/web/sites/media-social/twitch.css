@@ -1,0 +1,85 @@
+/* Modus Vivendi Tinted — Twitch (twitch.tv) */
+
+html:not([data-modus-paused]),
+html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) .tw-root--theme-dark,
+html:not([data-modus-paused]) .tw-root--theme-light {
+  --color-background-base: var(--modus-bg-canvas) !important;
+  --color-background-body: var(--modus-bg-canvas) !important;
+  --color-background-alt: var(--modus-bg-surface) !important;
+  --color-background-alt-2: var(--modus-bg-elevated) !important;
+  --color-background-float: var(--modus-bg-elevated) !important;
+  --color-background-input: var(--modus-bg-surface) !important;
+  --color-background-input-focus: var(--modus-bg-elevated) !important;
+  --color-background-interactable-hover: var(--modus-bg-hover) !important;
+  --color-background-interactable-active: var(--modus-bg-selected) !important;
+  --color-background-button-primary-default: var(--modus-accent) !important;
+  --color-background-button-primary-hover: var(--modus-accent2) !important;
+  --color-background-button-secondary-default: var(--modus-bg-elevated) !important;
+  --color-background-button-secondary-hover: var(--modus-bg-hover) !important;
+  --color-border-base: var(--modus-border) !important;
+  --color-border-input: var(--modus-border) !important;
+  --color-border-input-focus: var(--modus-accent) !important;
+  --color-text-base: var(--modus-fg-main) !important;
+  --color-text-alt: var(--modus-fg-dim) !important;
+  --color-text-alt-2: var(--modus-fg-alt) !important;
+  --color-text-link: var(--modus-accent) !important;
+  --color-text-button-primary: var(--modus-bg-canvas) !important;
+  --color-text-button-secondary: var(--modus-fg-main) !important;
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) .top-nav__menu,
+html:not([data-modus-paused]) .side-nav__overlay-wrapper,
+html:not([data-modus-paused]) .side-nav,
+html:not([data-modus-paused]) .channel-root__right-column,
+html:not([data-modus-paused]) .chat-shell,
+html:not([data-modus-paused]) .stream-chat,
+html:not([data-modus-paused]) .stream-chat-header {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .chat-input__textarea textarea,
+html:not([data-modus-paused]) input[type="search"],
+html:not([data-modus-paused]) input[type="text"],
+html:not([data-modus-paused]) .tw-input {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .tw-balloon,
+html:not([data-modus-paused]) [role="dialog"],
+html:not([data-modus-paused]) [role="menu"] {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .channel-info-content,
+html:not([data-modus-paused]) .about-section__panel,
+html:not([data-modus-paused]) .tw-card {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) a {
+  color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) video,
+html:not([data-modus-paused]) .video-player,
+html:not([data-modus-paused]) .tw-avatar img {
+  filter: none !important;
+}
+
+html:not([data-modus-paused]) code,
+html:not([data-modus-paused]) pre {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+}
