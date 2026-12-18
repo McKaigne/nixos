@@ -716,17 +716,15 @@ Optional FONT-FAMILY overrides `geo-font'.  ARGS are forwarded to `svg-lib-tag'.
         ;; 2px hairline matches the calm `rw' register instead of reading like an
         ;; error or neon alert.
         (let ((strip-rw (geo-mix-colors border bg-bar-active 0.45))
-              (strip-mod (geo-mix-colors yellow-cooler bg-bar-active 0.70))
-              (strip-ro (geo-mix-colors magenta-cooler bg-bar-active 0.62))
               (strip-inact (geo-mix-colors border bg-bar-inactive 0.22)))
           (geo-set-face 'geoline-status-rw :inherit nil :family geo-font
                          :foreground strip-rw :background strip-rw)
-          (geo-set-face 'geoline-status-mod :inherit nil :family geo-font
-                         :foreground strip-mod :background strip-mod)
-          (geo-set-face 'geoline-status-ro :inherit nil :family geo-font
-                         :foreground strip-ro :background strip-ro)
           (geo-set-face 'geoline-status-inactive :inherit nil :family geo-font
                          :foreground strip-inact :background strip-inact))
+        (geo-set-face 'geoline-status-mod :inherit nil :family geo-font
+                       :foreground yellow-warmer :background 'unspecified)
+        (geo-set-face 'geoline-status-ro :inherit nil :family geo-font
+                       :foreground magenta-cooler :background 'unspecified)
         (geo-set-face 'geoline-status-narrow :inherit nil :family geo-font
                        :foreground cyan-cooler :weight 'semibold)
         (geo-set-face 'geoline-macro :inherit nil :family geo-font
@@ -749,13 +747,18 @@ Optional FONT-FAMILY overrides `geo-font'.  ARGS are forwarded to `svg-lib-tag'.
                        :foreground yellow-warmer :weight 'bold)
         (geo-set-face 'geoline-vc-conflict :inherit nil :family geo-font
                        :foreground magenta-warmer :weight 'bold)
+        (geo-set-face 'geoline-diff-added :inherit nil :family geo-font
+                       :foreground green-cooler :weight 'regular)
+        (geo-set-face 'geoline-diff-deleted :inherit nil :family geo-font
+                       :foreground red-faint :weight 'regular)
         (geo-set-face 'geoline-check-ok :inherit nil :family geo-font
                        :foreground green-cooler :weight 'regular)
         (geo-set-face 'geoline-check-error :inherit nil :family geo-font
-                       :foreground red-cooler :weight 'bold)
+                       :foreground red-faint :weight 'bold)
         (geo-set-face 'geoline-check-warning :inherit nil :family geo-font
                        :foreground yellow-warmer :weight 'bold)
-        (geo-set-face 'geoline-check-note :inherit nil :family geo-font :foreground cyan-cooler)
+        (geo-set-face 'geoline-check-note :inherit nil :family geo-font
+                       :foreground green-cooler :weight 'bold)
         (geo-set-face 'compilation-error :family geo-font :foreground red-cooler :weight 'bold)
         (geo-set-face 'compilation-warning :family geo-font :foreground yellow-warmer :weight 'bold)
         (geo-set-face 'compilation-info :family geo-font :foreground green-cooler :weight 'semibold)

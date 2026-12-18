@@ -6,20 +6,24 @@
 ;; - Surface (`ui.el`): darker quiet strip (`60%` `bg-dim` over `bg-main`) on the
 ;;   active window with balanced vertical padding and zero borders; unfocused
 ;;   splits recede onto a darker `25%` strip.
-;; - Left: fixed-slot Polygon Progression Meow state (`○' normal, `△' insert,
-;;   `◇' motion, `⬠' keypad, `⬡' beacon), subdued 2px vertical RO/MOD/RW hairline,
-;;   `buffer-name', and dimmed `Mode · project <branch> ▴A▿D' context.
+;; - Left: 2x Retina SVG Polygon Progression Meow state (`○' normal, `△' insert,
+;;   `◇' motion, `⬠' keypad, `⬡' beacon), `buffer-name' with warm amber `•'
+;;   modified dot, and parenthesized `(Mode • ro • nrw • project <branch> ▴A▿D)'.
 ;; - Right (`mode-line-format-right-align'): transient macro dot & `iedit' count,
 ;;   capture/sheet/words context, Flymake counters (silent when clean, Octicon
-;;   sync while checking), and `line:col:scroll'.
+;;   sync while checking), `line:col:scroll', and terminal/LSP endcap.
 
 ;;; Code:
 
 (require 'cl-lib)
 
 (defvar flymake-mode-line-counters)
+(defvar flymake-mode-line-error-counter)
+(defvar flymake-mode-line-warning-counter)
+(defvar flymake-mode-line-note-counter)
 (defvar iedit-occurrences-overlays)
 
+(declare-function nerd-icons-codicon "nerd-icons" (icon-name &rest args))
 (declare-function nerd-icons-mdicon "nerd-icons" (icon-name &rest args))
 (declare-function nerd-icons-octicon "nerd-icons" (icon-name &rest args))
 (declare-function pdf-cache-number-of-pages "pdf-cache" ())
@@ -62,11 +66,11 @@
 
 (defface geoline-status-mod
   '((t :inherit warning))
-  "Face for the modified vertical hairline in `geoline'.")
+  "Face for the modified dot `•' in `geoline'.")
 
 (defface geoline-status-ro
   '((t :inherit font-lock-constant-face))
-  "Face for the read-only vertical hairline in `geoline'.")
+  "Face for the read-only indicator `ro' in `geoline'.")
 
 (defface geoline-status-inactive
   '((t :inherit shadow))
@@ -116,6 +120,14 @@
   '((t :inherit font-lock-builtin-face :weight bold))
   "Face for VCS conflict/removed indicator `!' in `geoline'.")
 
+(defface geoline-diff-added
+  '((t :inherit success))
+  "Face for added line counts `▴N' in `geoline'.")
+
+(defface geoline-diff-deleted
+  '((t :inherit error))
+  "Face for deleted line counts `▿N' in `geoline'.")
+
 (defface geoline-check-ok
   '((t :inherit success))
   "Face for clean Flymake status in `geoline'.")
@@ -134,11 +146,10 @@
 
 ;;; Padding & Window State
 
-;; 29px height at 72% ascent yields 21px ascent + 8px descent, matching
-;; Noto Sans Math's 8px descent so FreeSans (△) and Noto Sans Math both lock
-;; `window-mode-line-height' to 29px across all states.
+;; 34px height at 74% ascent yields ~25px ascent + 9px descent for an airy
+;; lambda-line bar height across all states.
 (defconst geoline--pad
-  (propertize " " 'display '(space :width (0) :height (29) :ascent 72))
+  (propertize " " 'display '(space :width (0) :height (34) :ascent 74))
   "Zero-width vertical cushion giving the bar balanced top/bottom padding.")
 
 (defvar-local geo--header-line-padded nil
@@ -152,7 +163,7 @@
                (geoline--contains-pad-p (cdr form))))))
 
 (defun geo-pad-header-line (&rest _)
-  "Lock GUI `header-line-format' height to 29px to match `geoline'."
+  "Lock GUI `header-line-format' height to 34px to match `geoline'."
   (when (and (display-graphic-p)
              header-line-format
              (not (derived-mode-p 'dirvish-mode))
@@ -245,26 +256,86 @@
               (puthash frame (cons key table) geoline--meow-slot-cache)
               table)))))))
 
+(defvar geoline--svg-cache (make-hash-table :test 'equal)
+  "Cache mapping `(STATE . COLOR)' to propertized 2x Retina SVG strings.")
+
+(defun geoline--clear-caches (&rest _)
+  "Clear cached Meow SVG images and slot spacers on theme changes."
+  (clrhash geoline--svg-cache)
+  (clrhash geoline--meow-slot-cache))
+
+(add-hook 'enable-theme-functions #'geoline--clear-caches)
+
+(defun geoline--regular-polygon-points (n cx cy r)
+  "Return SVG `points' string for an N-gon centered at (CX, CY) with radius R."
+  (mapconcat
+   (lambda (i)
+     (let ((angle (+ (- (/ float-pi 2.0))
+                     (* i (/ (* 2.0 float-pi) n)))))
+       (format "%.2f,%.2f"
+               (+ cx (* r (cos angle)))
+               (+ cy (* r (sin angle))))))
+   (number-sequence 0 (1- n))
+   " "))
+
+(defun geoline--meow-svg (state color)
+  "Return a 2x Retina 16x16 SVG indicator for Meow STATE in COLOR."
+  (let ((key (cons state color)))
+    (or (gethash key geoline--svg-cache)
+        (let* ((shape
+                (pcase state
+                  ('normal "<circle cx=\"8\" cy=\"8\" r=\"5.4\"/>")
+                  ('insert "<polygon points=\"8,2.6 13.6,12.6 2.4,12.6\"/>")
+                  ('motion "<polygon points=\"8,2.2 13.6,8 8,13.8 2.4,8\"/>")
+                  ('keypad (format "<polygon points=\"%s\"/>"
+                                   (geoline--regular-polygon-points 5 8.0 8.2 5.6)))
+                  ('beacon (format "<polygon points=\"%s\"/>"
+                                   (geoline--regular-polygon-points 6 8.0 8.0 5.6)))
+                  (_ "<circle cx=\"8\" cy=\"8\" r=\"5.4\"/>")))
+               (svg (format
+                     "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"%s\" stroke-width=\"1.6\" stroke-linejoin=\"round\">%s</svg>"
+                     color shape))
+               (img (create-image svg 'svg t
+                                  :scale 0.5
+                                  :ascent 'center
+                                  :mask 'heuristic))
+               (str (propertize " " 'display img)))
+          (puthash key str geoline--svg-cache)
+          str))))
+
 (defun geoline--meow ()
-  "Render the active Meow state centered inside a fixed-width slot."
-  (let* ((state (and (bound-and-true-p meow-mode)
-                     (bound-and-true-p meow--current-state)))
-         (entry (assq state geoline--meow-states))
+  "Render the active Meow state as a 2x Retina SVG polygon (or TTY Unicode)."
+  (let* ((raw-state (and (bound-and-true-p meow-mode)
+                         (bound-and-true-p meow--current-state)))
+         (entry (assq raw-state geoline--meow-states))
+         (state (if entry (car entry) 'normal))
          (glyph (if entry (cadr entry) "○"))
-         (face (if entry
-                   (geoline--symbol-face (cddr entry))
-                 'geoline-symbol-faded))
-         (rendered (propertize glyph 'face face))
-         (pads (cdr (assoc glyph (geoline--meow-slots)))))
-    (if pads
-        (concat (car pads) rendered (cdr pads))
-      rendered)))
+         (active (geoline--active-p))
+         (target-face (if (and entry active) (cddr entry) 'geoline-symbol-faded)))
+    (if (and (display-graphic-p) (image-type-available-p 'svg))
+        (let ((color (or (face-foreground target-face nil t) "#888888")))
+          (geoline--meow-svg state color))
+      (let ((face (if entry
+                      (geoline--symbol-face (cddr entry))
+                    'geoline-symbol-faded)))
+        (propertize glyph 'face face)))))
 
 (defun geoline--icon (name face &optional fallback family)
-  "Render icon NAME in FAMILY (`md' or `oct') with FACE, or FALLBACK."
-  (let ((fn (if (eq family 'oct) #'nerd-icons-octicon #'nerd-icons-mdicon)))
-    (if (fboundp fn)
-        (funcall fn name :face face :v-adjust 0.0)
+  "Render icon NAME in FAMILY (`cod', `md', or `oct') with FACE, or FALLBACK.
+Explicitly preserves `:family' and `:inherit' so `nerd-icons-color-icons' nil
+never strips the face."
+  (let ((fn (pcase family
+              ('cod #'nerd-icons-codicon)
+              ('oct #'nerd-icons-octicon)
+              (_ #'nerd-icons-mdicon))))
+    (if (and (display-graphic-p) (fboundp fn))
+        (let* ((raw (funcall fn name :v-adjust 0.0))
+               (fam (or (plist-get (get-text-property 0 'face raw) :family)
+                        "Symbols Nerd Font Mono")))
+          (propertize (substring-no-properties raw)
+                      'face (list :family fam :inherit face)
+                      'display (get-text-property 0 'display raw)
+                      'rear-nonsticky t))
       (propertize (or fallback "") 'face face))))
 
 (defun geoline--live ()
@@ -327,22 +398,6 @@
        (or (string-prefix-p " *SIDE ::" (buffer-name))
            (eq (window-parameter nil 'window-side) 'left))))
 
-(defun geoline--status-bar ()
-  "Render a subdued 2px vertical hairline for RO / MOD / RW state."
-  (let* ((active (geoline--active-p))
-         (side (geoline--dirvish-side-p))
-         ;; Only file-visiting buffers (including indirect clones) have unsaved
-         ;; edits; non-file buffers (`ghostel', `eshell', `agent-shell') stay RW.
-         (modified (and (buffer-file-name (buffer-base-buffer))
-                        (buffer-modified-p)))
-         (face (cond ((not active) 'geoline-status-inactive)
-                     ((and buffer-read-only (not side)) 'geoline-status-ro)
-                     (modified 'geoline-status-mod)
-                     (t 'geoline-status-rw))))
-    (if (display-graphic-p)
-        (propertize " " 'display '(space :width (2) :height (14) :ascent 82) 'face face)
-      (propertize "│" 'face face))))
-
 (defconst geoline--mode-aliases
   '((emacs-lisp-mode . "Elisp")
     (lisp-interaction-mode . "Elisp")
@@ -392,7 +447,7 @@
              (clean (car (split-string raw "/"))))
         (unless (string-empty-p clean) clean))))
 
-(defun geoline--vc-context (name special)
+(defun geoline--vc-context (name special active)
   "Render `project <branch-icon> branch ▴A▿D' for the `geoline' metadata slot."
   (let* ((proj (and (not special)
                     geoline--project-cache
@@ -408,26 +463,36 @@
          (added (or (nth 2 entry) 0))
          (deleted (or (nth 3 entry) 0))
          (icon (geoline--icon "nf-md-source_branch" 'geoline-faint "⎇"))
-         (diff-str (cond
-                    ((> (+ added deleted) 0)
-                     (concat " "
-                             (when (> added 0) (format "▴%d" added))
-                             (when (> deleted 0) (format "▿%d" deleted))))
-                    ((memq st '(conflict removed missing)) " !")
-                    ((memq st '(edited added needs-update needs-merge)) " +")
-                    (t ""))))
+         (branch-str (when branch
+                       (propertize branch 'face
+                                   (if active 'geoline-vc-branch 'geoline-italic-faded))))
+         (diff-str
+          (cond
+           ((> (+ added deleted) 0)
+            (concat " "
+                    (if (> added 0)
+                        (propertize (format "▴%d" added) 'face
+                                    (if active 'geoline-diff-added 'geoline-faint))
+                      "")
+                    (if (> deleted 0)
+                        (propertize (format "▿%d" deleted) 'face
+                                    (if active 'geoline-diff-deleted 'geoline-faint))
+                      "")))
+           ((memq st '(conflict removed missing))
+            (propertize " !" 'face (if active 'geoline-vc-conflict 'geoline-faint)))
+           ((memq st '(edited added needs-update needs-merge))
+            (propertize " +" 'face (if active 'geoline-vc-edited 'geoline-faint)))
+           (t ""))))
     (cond
-     ((and proj branch)
+     ((and proj branch-str)
       (concat (propertize (concat proj " ") 'face 'geoline-faint)
-              icon
-              (propertize (concat " " branch diff-str) 'face 'geoline-faint)))
-     (branch
-      (concat icon
-              (propertize (concat " " branch diff-str) 'face 'geoline-faint)))
+              icon " " branch-str diff-str))
+     (branch-str
+      (concat icon " " branch-str diff-str))
      (proj (propertize proj 'face 'geoline-faint)))))
 
 (defun geoline--buffer ()
-  "Render `buffer-name  Mode · project <branch-icon> branch ▴A▿D'."
+  "Render `buffer-name [•] (Mode • [ro •] [nrw •] project branch ▴A▿D)'."
   (let* ((active (geoline--active-p))
          (side (geoline--dirvish-side-p))
          (special (or side (derived-mode-p 'org-agenda-mode 'org-capture-mode
@@ -447,19 +512,26 @@
                      ((derived-mode-p 'binder-sidebar-mode) "Binder")
                      ((derived-mode-p 'binder-notes-mode) "Chapter Notes")
                      (t (buffer-name))))
+         (modified (and (not side)
+                        (buffer-file-name (buffer-base-buffer))
+                        (buffer-modified-p)))
+         (mod-dot (when modified
+                    (propertize " •" 'face (geoline--face 'geoline-status-mod))))
          (mode (when-let* ((m (geoline--major-mode)))
                  (propertize m 'face 'geoline-faint)))
+         (ro (when (and buffer-read-only (not side))
+               (propertize "ro" 'face (geoline--face 'geoline-status-ro))))
          (nrw (when (buffer-narrowed-p)
                 (propertize "nrw" 'face (geoline--face 'geoline-status-narrow))))
-         (vc (unless side (geoline--vc-context name special)))
-         (lsp (when (and (not side) (bound-and-true-p eglot--managed-mode))
-                (propertize "lsp" 'face 'geoline-faint)))
+         (vc (unless side (geoline--vc-context name special active)))
          (items (seq-filter (lambda (s) (and s (not (string-empty-p s))))
-                            (list mode nrw vc lsp)))
+                            (list mode ro nrw vc)))
          (meta (when items
-                 (concat (propertize "  " 'face 'geoline-faint)
-                         (string-join items (propertize " · " 'face 'geoline-faint))))))
+                 (concat (propertize " (" 'face 'geoline-faint)
+                         (string-join items (propertize " • " 'face 'geoline-faint))
+                         (propertize ")" 'face 'geoline-faint)))))
     (concat (propertize name 'face (if active 'geoline-buffer-name 'geoline-faded))
+            (or mod-dot "")
             (or meta ""))))
 
 ;;; Right Segments
@@ -497,10 +569,18 @@
                          (flymake-running-backends)))
            (reported (and (fboundp 'flymake-reporting-backends)
                           (flymake-reporting-backends)))
-           (counters (string-trim (format-mode-line flymake-mode-line-counters))))
+           (parts
+            (cl-loop for (sym . face) in
+                     '((flymake-mode-line-error-counter . geoline-check-error)
+                       (flymake-mode-line-warning-counter . geoline-check-warning)
+                       (flymake-mode-line-note-counter . geoline-check-note))
+                     for raw = (and (boundp sym)
+                                    (string-trim (format-mode-line (symbol-value sym))))
+                     when (and raw (not (string-empty-p raw)))
+                     collect (propertize raw 'face (if active face 'geoline-faded)))))
       (cond
-       ((not (string-empty-p counters))
-        (if active counters (propertize counters 'face 'geoline-faded)))
+       (parts
+        (string-join parts " "))
        ((and running (cl-set-difference running reported))
         (geoline--icon "nf-oct-sync" 'geoline-faint "..." 'oct))))))
 
@@ -526,6 +606,13 @@
     (let ((words (geo-modeline-words)))
       (unless (string-empty-p words) words))))
 
+(defun geoline--endcap ()
+  "Render right-edge terminal/LSP indicator when `eglot' or `ghostel' is active."
+  (when (or (bound-and-true-p eglot--managed-mode)
+            (derived-mode-p 'ghostel-mode)
+            (bound-and-true-p ghostel-mode))
+    (geoline--icon "nf-cod-terminal" 'geoline-faint "" 'cod)))
+
 (defun geoline--right ()
   "Join right-side `geoline' context, Flymake counters, and cursor position."
   (if (geoline--dirvish-side-p)
@@ -538,7 +625,8 @@
            (ctx (when ctx-items
                   (string-join ctx-items (propertize " · " 'face 'geoline-faint))))
            (groups (seq-filter non-empty
-                               (list (geoline--live) ctx (geoline--flymake) (geoline--position)))))
+                               (list (geoline--live) ctx (geoline--flymake)
+                                     (geoline--position) (geoline--endcap)))))
       (if groups
           (string-join groups "  ")
         ""))))
@@ -547,8 +635,6 @@
   `((:eval (if (display-graphic-p) "  " " "))
     (:eval (when (display-graphic-p) geoline--pad))
     (:eval (geoline--meow))
-    (:eval (if (display-graphic-p) "  " " "))
-    (:eval (geoline--status-bar))
     (:eval (if (display-graphic-p) "  " " "))
     (:eval (geoline--buffer))
     "  "

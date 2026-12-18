@@ -215,7 +215,7 @@ With HERE, open it in `default-directory' instead."
   (dirvish-mode-line-bar-image-width nil)
   (dirvish-use-header-line t)
   (dirvish-use-mode-line nil)
-  (dirvish-header-line-height '(29 . 29))
+  (dirvish-header-line-height '(34 . 34))
   (dirvish-default-layout '(1 0.14 0.55))
   (dirvish-yank-new-name-style 'append-to-filename)
   (dirvish-quick-access-entries
