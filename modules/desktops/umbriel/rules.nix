@@ -13,17 +13,20 @@ in {
       }
     '';
     # Crisp frosted glass for opaque apps: Umbriel runs `window_effect` AFTER
-    # compositing `opacity = style.opacity` (0.60) over the blurred wallpaper,
-    # so dark glass backgrounds (`m <= 0.28`) stay bit-for-bit identical to
-    # `foot`'s `0.40 * blurred_wp` transmission while bright text/controls/thumbnails
-    # (`m >= 0.56`) lift cleanly back to `[255, 255, 255]`.
+    # compositing `opacity = style.opacity` (0.60) over the blurred wallpaper.
+    # Calibrate SDR sRGB #0d0e1c @ 0.60 to match `foot` (`gamma-correct-blending=yes`)
+    # by removing the dark sRGB pedestal (`+7..+12` RGB) while raising the
+    # foreground lift knee to `0.34..0.58` so bright purple wallpaper stays
+    # unlifted and text/controls/thumbnails return to `[255, 255, 255]`.
     crispGlass = dim: alpha:
       pkgs.writeText "crisp-glass.glsl" ''
         vec4 window(vec2 uv) {
           vec4 c = umbriel_sample(uv);
           float m = max(c.r, max(c.g, c.b));
-          float lift = smoothstep(0.28, 0.56, m);
-          vec3 rgb = mix(c.rgb, min(c.rgb / ${toString style.opacity}, vec3(1.0)), lift);
+          vec3 glass = max(c.rgb * 1.10 - vec3(0.036, 0.033, 0.030), vec3(0.0));
+          vec3 fg    = min(c.rgb / ${toString style.opacity}, vec3(1.0));
+          float lift = smoothstep(0.34, 0.58, m);
+          vec3 rgb   = mix(glass, fg, lift);
           return vec4(rgb * ${toString dim}, c.a) * ${alpha};
         }
       '';

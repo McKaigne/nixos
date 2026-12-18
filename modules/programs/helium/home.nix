@@ -5,13 +5,36 @@
     lib,
     ...
   }: let
+    # Minimal unpacked Chromium theme so Helium's frame, tab bar, omnibox, and
+    # New Tab Page render exact Modus Vivendi Tinted (#0d0e1c / #1d2235)
+    # instead of GTK's purple tint or Chromium's #202124 grey NTP.
+    modusTheme = pkgs.writeTextDir "manifest.json" (builtins.toJSON {
+      manifest_version = 3;
+      name = "Modus Vivendi Tinted";
+      version = "1.0";
+      theme.colors = {
+        frame = [13 14 28];
+        frame_inactive = [13 14 28];
+        toolbar = [13 14 28];
+        ntp_background = [13 14 28];
+        tab_background_text = [152 152 152];
+        tab_text = [255 255 255];
+        bookmark_text = [255 255 255];
+        omnibox_background = [29 34 53];
+        omnibox_text = [255 255 255];
+        ntp_text = [255 255 255];
+        ntp_link = [182 160 255];
+        toolbar_button_icon = [255 255 255];
+        button_background = [29 34 53];
+      };
+    });
     heliumUnwrapped = pkgs.helium-widevine;
     helium = heliumUnwrapped.overrideAttrs (oldAttrs: {
       postFixup =
         (oldAttrs.postFixup or "")
         + ''
           wrapProgram "$out/bin/helium" \
-            --add-flags "--enable-features=WaylandWindowDecorations,HeliumMiddleClickAutoscroll"
+            --add-flags "--enable-features=WaylandWindowDecorations,HeliumMiddleClickAutoscroll --load-extension=${modusTheme}"
         '';
     });
     widevine = "${pkgs.widevine-cdm}/share/google/chrome/WidevineCdm";
