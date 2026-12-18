@@ -1,7 +1,7 @@
 let
   style = import ../../appearance/_style.nix;
 in {
-  flake.modules.homeManager."desktop-umbriel" = {pkgs, ...}: let
+  flake.modules.homeManager."desktop-umbriel" = {pkgs, lib, ...}: let
     # Unfocused windows recede: darker, and faded by unfocusedOpacity (1.0,
     # no fade, in _style.nix). Samples are premultiplied, so fading scales
     # color and alpha together.
@@ -12,37 +12,40 @@ in {
         return vec4(c.rgb * ${toString (1.0 - style.unfocusedDim)}, c.a) * ${fade};
       }
     '';
-    # Selective Modus frosted glass for opaque apps: Umbriel only runs its
-    # backdrop blur pass when rule `opacity < 1.0` (or client surface alpha < 1).
-    # Pairing `opacity = 0.99` with this shader triggers backdrop blur while
-    # dropping only dark Modus backgrounds (linear luminance < 0.035) to
-    # `style.opacity` (0.60), keeping text, graphs, and controls at full brightness.
-    modusGlass = dim: alpha:
-      pkgs.writeText "modus-glass.glsl" ''
+    # Crisp frosted glass for opaque apps: Umbriel runs `window_effect` AFTER
+    # compositing `opacity = style.opacity` (0.60) over the blurred wallpaper,
+    # so dark glass backgrounds (`m <= 0.28`) stay bit-for-bit identical to
+    # `foot`'s `0.40 * blurred_wp` transmission while bright text/controls/thumbnails
+    # (`m >= 0.56`) lift cleanly back to `[255, 255, 255]`.
+    crispGlass = dim: alpha:
+      pkgs.writeText "crisp-glass.glsl" ''
         vec4 window(vec2 uv) {
           vec4 c = umbriel_sample(uv);
-          if (c.a < 0.05) return c * ${alpha};
-          vec3 rgb = c.rgb / c.a;
-          float lum = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
-          if (lum < 0.035) {
-            return vec4(rgb * ${toString dim} * ${toString style.opacity}, ${toString style.opacity}) * ${alpha};
-          }
-          return vec4(c.rgb * ${toString dim}, c.a) * ${alpha};
+          float m = max(c.r, max(c.g, c.b));
+          float lift = smoothstep(0.28, 0.56, m);
+          vec3 rgb = mix(c.rgb, min(c.rgb / ${toString style.opacity}, vec3(1.0)), lift);
+          return vec4(rgb * ${toString dim}, c.a) * ${alpha};
         }
       '';
   in {
-    programs.umbriel.settings.effects.preset = {
-      unfocused-darken = {
-        kind = "window";
-        shader = "${darken}";
-      };
-      modus-glass = {
-        kind = "window";
-        shader = "${modusGlass "1.0" "1.0"}";
-      };
-      modus-glass-darken = {
-        kind = "window";
-        shader = "${modusGlass (toString (1.0 - style.unfocusedDim)) fade}";
+    programs.umbriel.settings.effects = {
+      # Override animations.nix (`in_capture = false`) so crisp-glass and
+      # unfocused-darken render in screenshots/captures without affecting
+      # `block_capture = true` privacy rules.
+      in_capture = lib.mkForce true;
+      preset = {
+        unfocused-darken = {
+          kind = "window";
+          shader = "${darken}";
+        };
+        crisp-glass = {
+          kind = "window";
+          shader = "${crispGlass "1.0" "1.0"}";
+        };
+        crisp-glass-darken = {
+          kind = "window";
+          shader = "${crispGlass (toString (1.0 - style.unfocusedDim)) fade}";
+        };
       };
     };
 
@@ -90,40 +93,54 @@ in {
           match.is_focused = false;
           window_effect = "unfocused-darken";
         }
-        # Helium inherits Modus Vivendi Tinted from GTK (`use_system = true`)
-        # and gets subtle frosted glass over the wallpaper without washing out
-        # web content.
+        # Helium, EasyEffects, and Spotify use `opacity = style.opacity` (0.60)
+        # + `blur = true` + `crisp-glass` so their dark backgrounds match `foot`
+        # 1:1 while bright UI elements, graphs, and thumbnails lift back to full
+        # brightness.
         {
           match.app_id = "^helium$";
-          opacity = 0.86;
+          opacity = style.opacity;
           blur = true;
+          window_effect = "crisp-glass";
         }
-        # EasyEffects uses an opaque Kirigami palette (`ModusVivendiTintedEasyEffects`);
-        # `opacity = 0.99` triggers Umbriel's backdrop blur pass while `modus-glass`
-        # selectively turns only dark backgrounds translucent, keeping graphs and
-        # labels crisp.
+        {
+          match = {
+            app_id = "^helium$";
+            is_focused = false;
+          };
+          opacity = style.opacity;
+          blur = true;
+          window_effect = "crisp-glass-darken";
+        }
         {
           match.app_id = "^com\\.github\\.wwmm\\.easyeffects$";
-          opacity = 0.99;
+          opacity = style.opacity;
           blur = true;
-          window_effect = "modus-glass";
+          window_effect = "crisp-glass";
         }
         {
           match = {
             app_id = "^com\\.github\\.wwmm\\.easyeffects$";
             is_focused = false;
           };
-          opacity = 0.99;
+          opacity = style.opacity;
           blur = true;
-          window_effect = "modus-glass-darken";
+          window_effect = "crisp-glass-darken";
         }
-        # Spicetify Hazy renders a smooth album-cover gradient behind its UI, so
-        # uniform `opacity = 0.84` + `blur` blends Hazy with the desktop wallpaper
-        # without hard luminance cutoffs.
         {
           match.app_id = "^spotify$";
-          opacity = 0.84;
+          opacity = style.opacity;
           blur = true;
+          window_effect = "crisp-glass";
+        }
+        {
+          match = {
+            app_id = "^spotify$";
+            is_focused = false;
+          };
+          opacity = style.opacity;
+          blur = true;
+          window_effect = "crisp-glass-darken";
         }
         # {
         #   match.app_id = "^(steam_app_[0-9]+|gamescope)$";

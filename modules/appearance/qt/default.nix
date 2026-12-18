@@ -95,7 +95,12 @@
         inactiveBlend = rgb m.fg-dim;
       };
     };
-    kdeColorsFile = lib.generators.toINI {} kdeColors;
+    # lib.generators.toINI escapes `[` and `]` inside section names, which breaks
+    # KDE's `[Colors:Header][Inactive]` subgroup header.
+    toKdeIni = attrs:
+      lib.replaceStrings ["[Colors:Header\\]\\[Inactive]"] ["[Colors:Header][Inactive]"]
+      (lib.generators.toINI {} attrs);
+    kdeColorsFile = toKdeIni kdeColors;
   in {
     xdg.configFile = {
       "qt5ct/qt5ct.conf" = {
@@ -114,11 +119,15 @@
     xdg.dataFile."color-schemes/ModusVivendiTinted.colors".text = kdeColorsFile;
     # Kirigami tints list selections faintly, which turns #483d8a into a
     # muted violet on navy-black; EasyEffects selects in white,
-    # which the tint turns into a soft grey.
-    xdg.dataFile."color-schemes/ModusVivendiTintedEasyEffects.colors".text = lib.generators.toINI {} (lib.recursiveUpdate kdeColors {
+    # which the tint turns into a soft grey. Match Colors:Header to bg-main so
+    # EasyEffects's header and body share one seamless #0d0e1c sheet.
+    xdg.dataFile."color-schemes/ModusVivendiTintedEasyEffects.colors".text = toKdeIni (lib.recursiveUpdate kdeColors {
       General = {
         ColorScheme = "ModusVivendiTintedEasyEffects";
         Name = "Modus Vivendi Tinted (EasyEffects)";
+      };
+      "Colors:Header" = {
+        BackgroundNormal = rgb m.bg-main;
       };
       "Colors:Selection" = {
         BackgroundNormal = rgb m.fg-main;
