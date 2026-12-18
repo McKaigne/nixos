@@ -36,7 +36,7 @@
 
 (dolist (hook '(dired-mode-hook csv-mode-hook geo-sheet-mode-hook
                 sqlite-mode-hook minibuffer-setup-hook
-                biblio-selection-mode-hook))
+                biblio-selection-mode-hook binder-sidebar-mode-hook))
   (add-hook hook #'geo-dense-line-spacing))
 
 (set-face-attribute 'default nil :family geo-font :weight 'regular)
@@ -62,7 +62,27 @@
 (use-package nerd-icons
   :demand t
   :custom
-  (nerd-icons-font-family geo-icon-font))
+  (nerd-icons-font-family geo-icon-font)
+  (nerd-icons-color-icons nil)
+  :config
+  (setq nerd-icons-color-icons nil))
+
+(with-eval-after-load 'nerd-icons
+  (setq nerd-icons-color-icons nil))
+
+(defun geo-codicon (name face &optional v-adjust)
+  "Return Nerd Codicon NAME styled explicitly with FACE.
+Works reliably even when `nerd-icons-color-icons' is nil (which otherwise
+strips `:face' and lets underlying buffer faces bleed onto icons)."
+  (if (and (display-graphic-p) (fboundp 'nerd-icons-codicon))
+      (let* ((raw (nerd-icons-codicon name :v-adjust (or v-adjust 0.0)))
+             (fam (or (plist-get (get-text-property 0 'face raw) :family)
+                      "Symbols Nerd Font Mono")))
+        (propertize (substring-no-properties raw)
+                    'face (list :family fam :inherit face)
+                    'display (get-text-property 0 'display raw)
+                    'rear-nonsticky t))
+    ""))
 
 (defvar geo-nerd-icons-colors
   '((red . red) (lred . red-faint) (dred . red-warmer) (red-alt . red-cooler)
@@ -199,6 +219,38 @@
 (defface geo-agenda-rule
   '((t :inherit geo-faded))
   "Face for flush continuous horizontal dividers in GTD agenda buffers.")
+
+(defface geo-card-row
+  '((t :inherit default :extend t))
+  "Face for full-width card rows in Obsidian-style property and feed cards.")
+
+(defface geo-card-header
+  '((t :inherit geo-faded :weight semibold))
+  "Face for tracked micro-headers above card blocks.")
+
+(defface geo-card-sub-header
+  '((t :inherit geo-faded :weight semibold))
+  "Face for column label sub-headers inside fused card headers.")
+
+(defface geo-card-key
+  '((t :inherit geo-faded))
+  "Face for card key labels and muted metadata.")
+
+(defface geo-card-val
+  '((t :inherit default))
+  "Face for card values.")
+
+(defface geo-card-meta
+  '((t :inherit geo-faded))
+  "Face for secondary card metadata.")
+
+(defface geo-card-title
+  '((t :inherit default :weight semibold))
+  "Face for unread or primary card titles.")
+
+(defface geo-card-title-read
+  '((t :inherit geo-faded :weight regular))
+  "Face for read or muted card titles.")
 
 (defvar geo-label-cache (make-hash-table :test #'equal))
 
@@ -721,7 +773,8 @@ Optional FONT-FAMILY overrides `geo-font'.  ARGS are forwarded to `svg-lib-tag'.
         (geo-set-face 'org-agenda-structure :inherit nil :family geo-font
                        :foreground text :weight 'semibold :height 1.15)
         (geo-set-face 'org-super-agenda-header :inherit nil :family geo-font
-                       :foreground fg-alt :weight 'semibold :height 0.88
+                       :foreground fg-dim :background 'unspecified
+                       :weight 'semibold :height 0.86
                        :overline nil :underline nil)
         (geo-set-face 'org-agenda-date :inherit nil :family geo-font
                        :foreground fg-dim :weight 'semibold :underline nil)
@@ -745,7 +798,7 @@ Optional FONT-FAMILY overrides `geo-font'.  ARGS are forwarded to `svg-lib-tag'.
         (geo-set-face 'org-upcoming-deadline :inherit nil :family geo-font
                        :foreground yellow-warmer)
         (geo-set-face 'org-imminent-deadline :inherit nil :family geo-font
-                       :foreground red-faint :weight 'bold)
+                       :foreground text :weight 'semibold)
         ;; Elfeed & shr
         (geo-set-face 'elfeed-search-date-face :inherit 'geo-faded :family geo-font
                        :foreground 'unspecified)
@@ -769,6 +822,29 @@ Optional FONT-FAMILY overrides `geo-font'.  ARGS are forwarded to `svg-lib-tag'.
                        :foreground green :weight 'regular)
         (geo-set-face 'elfeed-show-misc-face :inherit 'geo-faded :family geo-font
                        :foreground 'unspecified)
+        ;; Shared Obsidian-style card faces (`geo-card-*') — transparent on `bg-main'
+        (geo-set-face 'geo-card-row :inherit nil :family geo-font
+                       :background 'unspecified :extend nil)
+        (geo-set-face 'geo-card-header :inherit nil :family geo-font
+                       :height 0.84 :weight 'semibold
+                       :foreground fg-dim
+                       :background 'unspecified :extend nil)
+        (geo-set-face 'geo-card-sub-header :inherit nil :family geo-font
+                       :height 0.80 :weight 'semibold
+                       :foreground faded
+                       :background 'unspecified :extend nil)
+        (geo-set-face 'dired-directory :inherit nil :foreground text :weight 'semibold)
+        (geo-set-face 'nerd-icons-dired-dir-face :inherit nil :foreground text :weight 'semibold)
+        (geo-set-face 'geo-card-key :inherit nil :family geo-font
+                       :height 0.92 :foreground faded :background 'unspecified)
+        (geo-set-face 'geo-card-val :inherit nil :family geo-font
+                       :height 0.94 :foreground text :background 'unspecified)
+        (geo-set-face 'geo-card-meta :inherit nil :family geo-font
+                       :height 0.90 :foreground fg-dim :background 'unspecified)
+        (geo-set-face 'geo-card-title :inherit nil :family geo-font
+                       :weight 'semibold :foreground text :background 'unspecified)
+        (geo-set-face 'geo-card-title-read :inherit nil :family geo-font
+                       :weight 'regular :foreground faded :background 'unspecified)
         (geo-set-face 'shr-h1 :inherit nil :family geo-font
                        :height 1.25 :weight 'bold :foreground text)
         (geo-set-face 'shr-h2 :inherit nil :family geo-font
@@ -798,7 +874,49 @@ Optional FONT-FAMILY overrides `geo-font'.  ARGS are forwarded to `svg-lib-tag'.
         (geo-set-face 'geo-agenda-rule :inherit nil
                        :underline (list :color (geo-mix-colors border bg-main 0.45) :position t)
                        :extend t :height 0.4)
-        (geo-set-face 'olivetti-fringe :inherit nil :background 'unspecified))
+        (geo-set-face 'olivetti-fringe :inherit nil :background 'unspecified)
+        ;; Writing suite: Binder, Focus, Org-remark, WordNet, Dictionary, Prose
+        (geo-set-face 'binder-sidebar-missing :foreground red-faint :background 'unspecified)
+        (geo-set-face 'binder-sidebar-highlight :inherit nil :background hl-bg :extend t)
+        (geo-set-face 'binder-sidebar-tags :inherit 'geo-faded :foreground 'unspecified)
+        (geo-set-face 'binder-sidebar-marked :foreground yellow-warmer)
+        (geo-set-face 'focus-unfocused :foreground (geo-mix-colors faded bg-main 0.55))
+        (geo-set-face 'org-remark-highlighter
+                      :inherit nil :foreground 'unspecified
+                      :background (geo-mix-colors yellow-warmer bg-main 0.16)
+                      :underline (list :color (geo-mix-colors yellow-cooler bg-main 0.65)
+                                       :position t))
+        (geo-set-face 'geo-prose-dialogue
+                      :inherit nil :foreground fg-alt :background 'unspecified :underline nil)
+        (geo-set-face 'geo-prose-passive
+                      :inherit nil :foreground 'unspecified :background 'unspecified
+                      :underline (list :color yellow-cooler :position t))
+        (geo-set-face 'geo-prose-filler
+                      :inherit nil :foreground 'unspecified :background 'unspecified
+                      :underline (list :color (geo-mix-colors fg-dim bg-main 0.70)
+                                       :position t))
+        (geo-set-face 'geo-prose-illusion
+                      :inherit nil :foreground 'unspecified
+                      :background (geo-mix-colors red bg-main 0.16)
+                      :underline (list :color red-faint :position t))
+        (geo-set-face 'geo-prose-confused
+                      :inherit nil :foreground 'unspecified
+                      :background (geo-mix-colors red bg-main 0.16)
+                      :underline (list :color red-faint :position t))
+        (geo-set-face 'geo-prose-cliche
+                      :inherit nil :foreground 'unspecified :background 'unspecified
+                      :underline (list :color (geo-mix-colors magenta-cooler bg-main 0.72)
+                                       :position t))
+        (geo-set-face 'geo-prose-repetition
+                      :inherit nil :foreground 'unspecified
+                      :background (geo-mix-colors bg-lavender bg-main 0.55)
+                      :underline nil)
+        (geo-set-face 'wordnut-title-face :inherit nil :family geo-font
+                      :foreground text :weight 'bold)
+        (geo-set-face 'dictionary-word-definition-face :inherit nil :family geo-font
+                      :foreground text)
+        (geo-set-face 'dictionary-button-face :inherit nil :family geo-font
+                      :foreground salient))
       (geo-set-face 'corfu-border :background border)
       (geo-set-face 'completion-preview :inherit 'geo-faded :foreground 'unspecified)
       (geo-set-face 'completion-preview-common :inherit 'geo-faded
@@ -878,7 +996,8 @@ Optional FONT-FAMILY overrides `geo-font'.  ARGS are forwarded to `svg-lib-tag'.
                                corfu corfu-popupinfo marginalia consult which-key eldoc-box
                                hl-line csv-mode avy ace-window iedit iedit-lib wgrep
                                flymake sideline sideline-flymake eglot geoline embrace
-                               sly web-mode agent-shell devdocs))
+                               sly web-mode agent-shell devdocs
+                               binder focus org-remark wordnut dictionary prose novel))
               (with-eval-after-load feature
                 (geo-quiet-faces)))))
 
@@ -1042,7 +1161,9 @@ terminal's own background, so it gets the theme's for the derivation."
   (hl-line-mode -1))
 
 (dolist (hook '(ghostel-mode-hook pdf-view-mode-hook nov-mode-hook
-                vundo-mode-hook))
+                vundo-mode-hook binder-sidebar-mode-hook
+                geo-writing-report-mode-hook geo-writing-history-mode-hook
+                elfeed-search-mode-hook))
   (add-hook hook #'geo-disable-hl-line))
 
 (defun geo-keyword-tag (keyword)
@@ -1109,7 +1230,8 @@ Active/urgent keywords use body text color; deferred/done keywords use faded."
     "\\`\\*Occur\\*" "\\`\\*Flymake diagnostics" "\\`\\*eldoc" "\\`\\*Messages\\*"
     "\\`\\*Warnings\\*" "\\`\\*Backtrace\\*" "\\`\\*Compile-Log\\*" "\\`\\*Apropos\\*"
     "\\`\\*Async Shell Command\\*" "\\`\\*Shell Command Output\\*"
-    "\\`\\*Embark \\(?:Export\\|Collect\\)" "\\`\\*vc-diff\\*" "\\`\\*Man ")
+    "\\`\\*Embark \\(?:Export\\|Collect\\)" "\\`\\*vc-diff\\*" "\\`\\*Man "
+    "\\`\\*Dictionary\\*" "\\`\\*WordNut\\*")
   "Buffers shown in the bottom popup instead of a normal window.")
 
 (defun geo-popup-buffer-p (buffer &optional _action)

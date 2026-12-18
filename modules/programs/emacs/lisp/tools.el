@@ -211,6 +211,7 @@ With HERE, open it in `default-directory' instead."
   (dirvish-side-width 38)
   (dirvish-window-fringe 6)
   (dirvish-subtree-state-style 'nerd)
+  (dirvish-nerd-icons-height 0.95)
   (dirvish-mode-line-bar-image-width nil)
   (dirvish-use-header-line t)
   (dirvish-use-mode-line nil)
@@ -223,6 +224,7 @@ With HERE, open it in `default-directory' instead."
      ("c" "~/code/" "Code")
      ("l" "~/code/learning/" "Learning")
      ("n" "~/notes/" "Notes")
+     ("w" "~/writing/" "Writing")
      ("s" "~/school/" "School")
      ("L" "~/library/" "Library")
      ("m" "~/media/" "Media")
@@ -251,6 +253,8 @@ With HERE, open it in `default-directory' instead."
   (define-fringe-bitmap 'dirvish-vc-gutter [7] nil 3 '(center repeated))
   ;; Align Dirvish header-line & subtree icons with `geoline's Codicons
   ;; and middot metadata rather than oversized `🔍' / `⌂' / Octicon defaults.
+  (with-eval-after-load 'nerd-icons
+    (setq nerd-icons-color-icons nil))
   (setq dirvish-path-separators
         (list (concat "  " (nerd-icons-codicon "nf-cod-home" :v-adjust 0.0))
               (concat "  " (nerd-icons-codicon "nf-cod-root_folder" :v-adjust 0.0))

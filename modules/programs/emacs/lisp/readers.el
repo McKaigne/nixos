@@ -12,6 +12,7 @@
   (pdf-view-display-size 'fit-width)
   (pdf-view-use-scaling t)
   (pdf-view-use-imagemagick nil)
+  (pdf-view-image-relief 0)
   (pdf-annot-activate-created-annotations t)
   :hook (pdf-view-mode . geo-pdf-setup)
   :config

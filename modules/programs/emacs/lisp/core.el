@@ -53,6 +53,8 @@
       sentence-end-double-space nil)
 (make-directory (geo-state-file "desktop/") t)
 (make-directory (geo-state-file "tabspaces/") t)
+(with-eval-after-load 'project
+  (add-to-list 'project-vc-extra-root-markers ".binder.el"))
 ;; Keep backup and auto-save directories owner-only regardless of umask.
 (dolist (dir '("auto-save/" "backup/"))
   (let ((path (geo-state-file dir)))

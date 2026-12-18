@@ -228,6 +228,7 @@ Escape to the program. ~C-.~ stays with GeoMacs.
 | ~SPC U~   | undo tree         | ~vundo~                      |
 | ~SPC v~   | +git              | /menu below/                 |
 | ~SPC w~   | +window           | /menu below/                 |
+| ~SPC W~   | +write            | /menu below/                 |
 | ~SPC z~   | +folds            | /menu below/                 |
 | =SPC ~=   | side windows      | ~window-toggle-side-windows~ |
 
@@ -411,8 +412,6 @@ Escape to the program. ~C-.~ stays with GeoMacs.
 | ~SPC n t~ | +table                    | /menu below/                     |
 | ~SPC n T~ | tangle code blocks        | ~org-babel-tangle~               |
 | ~SPC n v~ | paste clipboard image     | ~geo-org-paste-image~            |
-| ~SPC n w~ | +writing                  | /menu below/                     |
-| ~SPC n W~ | writing mode              | ~geo-writing-mode~               |
 | ~SPC n x~ | extract subtree to note   | ~org-roam-extract-subtree~       |
 | ~SPC n z~ | +transclusion             | /menu below/                     |
 
@@ -443,27 +442,6 @@ Escape to the program. ~C-.~ stays with GeoMacs.
 | ~SPC n t R~ | delete row           | ~org-table-kill-row~                      |
 | ~SPC n t s~ | sort lines           | ~org-table-sort-lines~                    |
 | ~SPC n t w~ | wrap region          | ~org-table-wrap-region~                   |
-
-*** ~SPC n w~ writing
-
-A novel is a folder with a ~.binder.el~ file listing its chapter files in order; ~SPC n w a~ in a new folder offers to start one. Opening a chapter turns on writing mode: the current paragraph stays bright and the rest dims (~focus-mode~), ~logos-focus-mode~ enables clean section-by-section narrowing without changing margins, ~"~ types curly quotes and ~--~ / ~---~ type dashes (~typo-mode~), and ~harper-ls~ (via Eglot + Flymake) runs prose and grammar diagnostics. ~SPC n w t~ optionally keeps the cursor line centered vertically. Resize and center the frame with Umbriel (~Mod+R~, ~Mod+C~).
-
-| Key         | Action               | Command                   |
-|-------------+----------------------+---------------------------|
-| ~SPC n w [~ | previous section     | ~logos-backward-page-dwim~ |
-| ~SPC n w ]~ | next section         | ~logos-forward-page-dwim~ |
-| ~SPC n w a~ | add chapter          | ~binder-add-file~         |
-| ~SPC n w b~ | chapter sidebar      | ~binder-toggle-sidebar~   |
-| ~SPC n w c~ | compile and export   | ~geo-novel-compile~      |
-| ~SPC n w f~ | focus section        | ~logos-focus-mode~        |
-| ~SPC n w g~ | session word goal    | ~geo-writing-goal~       |
-| ~SPC n w i~ | chapter notes        | ~binder-toggle-notes~     |
-| ~SPC n w k~ | prose lint (harper)  | ~geo-prose-lint-mode~    |
-| ~SPC n w n~ | next chapter              | ~binder-next~              |
-| ~SPC n w o~ | centered prose (olivetti) | ~olivetti-mode~            |
-| ~SPC n w p~ | previous chapter          | ~binder-previous~          |
-| ~SPC n w t~ | typewriter centering      | ~geo-typewriter-mode~      |
-| ~SPC n w w~ | writing mode              | ~geo-writing-mode~         |
 
 *** ~SPC n z~ transclusion
 
@@ -686,6 +664,76 @@ A novel is a folder with a ~.binder.el~ file listing its chapter files in order;
 | ~SPC w w~ | ace window            | ~ace-window~                 |
 | ~SPC w W~ | previous window       | ~geo-window-previous~       |
 | ~SPC w x~ | close popups          | ~geo-close-popups~          |
+
+** ~SPC W~ write
+
+A novel is a folder with a ~.binder.el~ file listing its chapter files in order; ~SPC W N~ creates a new project under ~~/writing/~, or ~SPC W a~ adds a chapter inside any folder. Opening a chapter turns on writing mode (~SPC W w~): ~olivetti-mode~ centers the prose column, ~focus-mode~ keeps the current paragraph bright while dimming the rest, ~logos-focus-mode~ narrows cleanly section by section without changing margins, ~"~ types curly quotes and ~--~ / ~---~ type dashes (~typo-mode~), and ~harper-ls~ (via Eglot + Flymake) or offline prose checks (~SPC W x~) catch grammar and style issues. ~SPC W t~ keeps the cursor line centered vertically, ~SPC W F~ toggles a serif book font, and ~SPC W o~ opens the Manuscript Organizer. Resize and center the frame with Umbriel (~Mod+R~, ~Mod+C~).
+
+| Key       | Action                      | Command                        |
+|-----------+-----------------------------+--------------------------------|
+| ~SPC W [~ | previous section            | ~logos-backward-page-dwim~     |
+| ~SPC W ]~ | next section                | ~logos-forward-page-dwim~      |
+| ~SPC W a~ | add chapter                 | ~binder-add-file~              |
+| ~SPC W b~ | chapter sidebar             | ~binder-toggle-sidebar~        |
+| ~SPC W c~ | centered prose (olivetti)   | ~olivetti-mode~                |
+| ~SPC W d~ | cuttings trash (palimpsest) | ~palimpsest-mode~              |
+| ~SPC W e~ | compile / export novel      | ~geo-novel-compile~            |
+| ~SPC W f~ | focus section (logos)       | ~logos-focus-mode~             |
+| ~SPC W F~ | serif book font             | ~geo-serif-prose-mode~         |
+| ~SPC W g~ | session word goal           | ~geo-writing-goal~             |
+| ~SPC W h~ | hemingway lock              | ~geo-hemingway-mode~           |
+| ~SPC W H~ | writing history & streaks   | ~geo-writing-history~          |
+| ~SPC W i~ | chapter notes               | ~binder-toggle-notes~          |
+| ~SPC W k~ | prose lint (harper)         | ~geo-prose-lint-mode~          |
+| ~SPC W l~ | thesaurus (synonyms)        | ~synosaurus-choose-and-replace~ |
+| ~SPC W L~ | wordnet browser             | ~wordnut-search~               |
+| ~SPC W m~ | +margin notes               | /menu below/                   |
+| ~SPC W n~ | next chapter                | ~binder-next~                  |
+| ~SPC W N~ | new novel project           | ~geo-novel-new~                |
+| ~SPC W o~ | manuscript organizer        | ~geo-novel-organizer~          |
+| ~SPC W p~ | previous chapter            | ~binder-previous~              |
+| ~SPC W r~ | writing report              | ~geo-writing-report~           |
+| ~SPC W s~ | +snapshots                  | /menu below/                   |
+| ~SPC W t~ | typewriter centering        | ~geo-typewriter-mode~          |
+| ~SPC W w~ | writing mode (zen)          | ~geo-writing-mode~             |
+| ~SPC W x~ | prose checks (offline)      | ~geo-prose-check-mode~         |
+
+*** ~SPC W m~ margin notes
+
+| Key         | Action              | Command                 |
+|-------------+---------------------+-------------------------|
+| ~SPC W m m~ | highlight / mark    | ~org-remark-mark~       |
+| ~SPC W m o~ | open margin note    | ~org-remark-open~       |
+| ~SPC W m n~ | next margin note    | ~org-remark-view-next~  |
+| ~SPC W m p~ | prev margin note    | ~org-remark-view-prev~  |
+| ~SPC W m d~ | remove margin note  | ~org-remark-remove~     |
+| ~SPC W m t~ | toggle margin notes | ~org-remark-toggle~     |
+
+*** ~SPC W s~ snapshots
+
+| Key         | Action           | Command                    |
+|-------------+------------------+----------------------------|
+| ~SPC W s s~ | save snapshot    | ~geo-novel-snapshot~       |
+| ~SPC W s d~ | diff snapshot    | ~geo-novel-snapshot-diff~  |
+| ~SPC W s r~ | restore snapshot | ~geo-novel-snapshot-restore~ |
+
+*** Manuscript Organizer (~geo-novel-organizer-mode~)
+
+| Key   | Action                                                   |
+|-------+----------------------------------------------------------|
+| ~RET~ | open chapter                                             |
+| ~s~   | cycle status (~sketch -> draft -> revise -> done -> notes~) |
+| ~t~   | set chapter word target                                  |
+| ~p~   | set POV and setting                                      |
+| ~n~   | create and add new chapter                               |
+| ~a~   | add existing file to binder                              |
+| ~M-j~ | move chapter down in ~.binder.el~                        |
+| ~M-k~ | move chapter up in ~.binder.el~                          |
+| ~e~   | compile / export novel (~geo-novel-compile~)             |
+| ~r~   | whole-novel writing report (~geo-writing-report~)        |
+| ~h~   | writing history (~geo-writing-history~)                  |
+| ~g~   | refresh                                                  |
+| ~q~   | quit (also ~Esc~)                                        |
 
 ** ~SPC z~ folds
 

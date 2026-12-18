@@ -406,21 +406,46 @@
   ("w" "delete trailing whitespace" delete-trailing-whitespace)
   ("x" "debug" geo-debug-map))
 
-(geo-define-menu geo-novel-map
+(geo-define-menu geo-write-snapshot-map
+  ("s" "save snapshot" geo-novel-snapshot)
+  ("d" "diff snapshot" geo-novel-snapshot-diff)
+  ("r" "restore snapshot" geo-novel-snapshot-restore))
+
+(geo-define-menu geo-write-remark-map
+  ("m" "highlight / mark" org-remark-mark)
+  ("o" "open margin note" org-remark-open)
+  ("n" "next margin note" org-remark-view-next)
+  ("p" "prev margin note" org-remark-view-prev)
+  ("d" "remove margin note" org-remark-remove)
+  ("t" "toggle margin notes" org-remark-toggle))
+
+(geo-define-menu geo-write-map
   ("[" "previous section" logos-backward-page-dwim)
   ("]" "next section" logos-forward-page-dwim)
   ("a" "add chapter" binder-add-file)
   ("b" "chapter sidebar" binder-toggle-sidebar)
-  ("c" "compile and export" geo-novel-compile)
-  ("f" "focus section" logos-focus-mode)
+  ("c" "centered prose (olivetti)" olivetti-mode)
+  ("d" "cuttings trash (palimpsest)" palimpsest-mode)
+  ("e" "compile / export novel" geo-novel-compile)
+  ("f" "focus section (logos)" logos-focus-mode)
+  ("F" "serif book font" geo-serif-prose-mode)
   ("g" "session word goal" geo-writing-goal)
+  ("h" "hemingway lock" geo-hemingway-mode)
+  ("H" "writing history & streaks" geo-writing-history)
   ("i" "chapter notes" binder-toggle-notes)
   ("k" "prose lint (harper)" geo-prose-lint-mode)
+  ("l" "thesaurus (synonyms)" synosaurus-choose-and-replace)
+  ("L" "wordnet browser" wordnut-search)
+  ("m" "margin notes" geo-write-remark-map)
   ("n" "next chapter" binder-next)
-  ("o" "centered prose (olivetti)" olivetti-mode)
+  ("N" "new novel project" geo-novel-new)
+  ("o" "manuscript organizer" geo-novel-organizer)
   ("p" "previous chapter" binder-previous)
+  ("r" "writing report" geo-writing-report)
+  ("s" "snapshots" geo-write-snapshot-map)
   ("t" "typewriter centering" geo-typewriter-mode)
-  ("w" "writing mode" geo-writing-mode))
+  ("w" "writing mode (zen)" geo-writing-mode)
+  ("x" "prose checks (offline)" geo-prose-check-mode))
 
 (geo-define-menu geo-org-table-map
   ("-" "insert hline" org-table-insert-hline)
@@ -479,8 +504,6 @@
   ("t" "table" geo-org-table-map)
   ("T" "tangle code blocks" org-babel-tangle)
   ("v" "paste clipboard image" geo-org-paste-image)
-  ("w" "writing" geo-novel-map)
-  ("W" "writing mode" geo-writing-mode)
   ("x" "extract subtree to note" org-roam-extract-subtree)
   ("z" "transclusion" geo-transclusion-map))
 
@@ -801,6 +824,7 @@
  '("t" "toggle" geo-toggle-map)
  '("v" "git" geo-git-map)
  '("w" "window" geo-window-map)
+ '("W" "write" geo-write-map)
  '("z" "folds" geo-fold-map))
 
 (keymap-global-set "C-." #'embark-act)

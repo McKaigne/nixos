@@ -318,6 +318,7 @@
         poppler-utils
         vips
         harper
+        wordnet
         pandoc
         unzip
         rsync
@@ -585,6 +586,12 @@
           focus
           olivetti
           binder
+          mixed-pitch
+          synosaurus
+          wordnut
+          org-remark
+          palimpsest
+          org-wc
           ox-pandoc
           ox-epub
           ox-gfm
@@ -743,6 +750,7 @@
         (defvar geo-config-source "/etc/nixos/modules/programs/emacs/")
         (defvar geo-keybindings-file "/etc/nixos/modules/programs/emacs/org/keybindings.org")
         (defvar geo-org-directory "${orgDir}/")
+        (defvar geo-writing-directory (expand-file-name "~/writing/"))
         (defvar geo-ghostel-module-directory "${ghostelDir}/")
         (defvar geo-font "${style.font}")
         (defvar geo-font-size ${toString style.fontSize})
@@ -763,7 +771,7 @@
       orgDir=${lib.escapeShellArg orgDir}
       papersDir=${lib.escapeShellArg "${config.home.homeDirectory}/library/papers"}
       if [ -z "''${DRY_RUN_CMD:-}" ]; then
-        mkdir -p "$orgDir/roam" "$orgDir/roam/daily" "$orgDir/files" "$papersDir"
+        mkdir -p "$orgDir/roam" "$orgDir/roam/daily" "$orgDir/files" "$papersDir" "$HOME/writing"
         # Seed starter files only when absent so user edits and Syncthing state are never overwritten.
         if [ ! -e "$orgDir/gtd.org" ]; then
           cat > "$orgDir/gtd.org" <<'EOF'

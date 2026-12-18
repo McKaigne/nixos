@@ -1,4 +1,4 @@
-# Syncthing keeps notes, school, library, media, archive, code/learning and
+# Syncthing keeps notes, writing, school, library, media, archive, code/learning and
 # /var/lib/wallpapers identical on hyde and castor, continuously, whenever both
 # are on Tailscale (an offline machine catches up when it comes back). Edit
 # code/learning on one machine at a time so live .git metadata never
@@ -12,7 +12,7 @@ let
     hyde = "DGEOLLU-2C7K56D-TH5APDM-OGWSRQN-X3OYFJN-NGSCPGE-JXP65HJ-DKNL6AW";
     castor = "24FF3EJ-72TZYCG-SWJTCRJ-T2MYUYR-3BLSQLD-NOJ25RK-U3M3G3C-KTBR7A2";
   };
-  folders = ["notes" "school" "library" "media" "archive"];
+  folders = ["notes" "writing" "school" "library" "media" "archive"];
 
   # Build output and caches are regenerated on each machine; syncing them
   # would only churn. (?d) lets Syncthing delete them with their parent.
@@ -31,6 +31,9 @@ let
   extraIgnores = {
     archive = ''
       /Catalist-TUI
+    '';
+    writing = ''
+      (?d).build
     '';
   };
 

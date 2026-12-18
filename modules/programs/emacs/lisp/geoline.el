@@ -151,7 +151,7 @@
            (or (geoline--contains-pad-p (car form))
                (geoline--contains-pad-p (cdr form))))))
 
-(defun geo-pad-header-line ()
+(defun geo-pad-header-line (&rest _)
   "Lock GUI `header-line-format' height to 29px to match `geoline'."
   (when (and (display-graphic-p)
              header-line-format
@@ -375,7 +375,14 @@
     (web-mode . "Web")
     (elfeed-search-mode . "Elfeed")
     (elfeed-show-mode . "Article")
-    (biblio-selection-mode . "Biblio"))
+    (biblio-selection-mode . "Biblio")
+    (binder-sidebar-mode . "Chapters")
+    (binder-notes-mode . "Draft")
+    (geo-novel-organizer-mode . "Novel")
+    (geo-writing-report-mode . "Prose")
+    (geo-writing-history-mode . "Streak")
+    (wordnut-mode . "WordNet")
+    (dictionary-mode . "Dictionary"))
   "Concise major-mode labels.")
 
 (defun geoline--major-mode ()
@@ -424,11 +431,21 @@
   (let* ((active (geoline--active-p))
          (side (geoline--dirvish-side-p))
          (special (or side (derived-mode-p 'org-agenda-mode 'org-capture-mode
-                                           'elfeed-search-mode)))
+                                           'elfeed-search-mode
+                                           'geo-novel-organizer-mode
+                                           'geo-writing-report-mode
+                                           'geo-writing-history-mode
+                                           'binder-sidebar-mode
+                                           'binder-notes-mode)))
          (name (cond (side "Files")
                      ((derived-mode-p 'org-agenda-mode) "Agenda")
                      ((derived-mode-p 'org-capture-mode) "Capture")
                      ((derived-mode-p 'elfeed-search-mode) "Feeds")
+                     ((derived-mode-p 'geo-novel-organizer-mode) "Organizer")
+                     ((derived-mode-p 'geo-writing-report-mode) "Report")
+                     ((derived-mode-p 'geo-writing-history-mode) "History")
+                     ((derived-mode-p 'binder-sidebar-mode) "Binder")
+                     ((derived-mode-p 'binder-notes-mode) "Chapter Notes")
                      (t (buffer-name))))
          (mode (when-let* ((m (geoline--major-mode)))
                  (propertize m 'face 'geoline-faint)))
@@ -569,6 +586,9 @@
         (add-hook 'buffer-list-update-hook #'geo-pad-header-line)
         (with-eval-after-load 'magit
           (add-hook 'magit-post-refresh-hook #'geoline--context-refresh))
+        (with-eval-after-load 'binder
+          (advice-add 'binder-sidebar-refresh :after #'geo-pad-header-line)
+          (advice-add 'binder-notes-refresh :after #'geo-pad-header-line))
         (add-function :after after-focus-change-function #'geoline--refresh-focus)
         (dolist (hook '(embark-collect-mode-hook pdf-annot-list-mode-hook))
           (add-hook hook #'mode-line-invisible-mode))

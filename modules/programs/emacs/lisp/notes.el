@@ -142,6 +142,34 @@
   '((t :inherit geo-faded))
   "Face for line numbers on even lines inside Org `#+begin_src' blocks.")
 
+(defface geo-org-prop-row
+  '((t :extend t))
+  "Face for frontmatter property card rows in Org buffers.")
+
+(defface geo-org-prop-key
+  '((t :inherit geo-faded))
+  "Face for frontmatter property keys in Org buffers.")
+
+(defface geo-org-prop-val
+  '((t :inherit default))
+  "Face for frontmatter property values in Org buffers.")
+
+(defface geo-org-prop-header
+  '((t :inherit geo-faded :weight semibold))
+  "Face for the frontmatter PROPERTIES card header.")
+
+(defface geo-org-table-header
+  '((t :inherit geo-strong :extend t))
+  "Face for Org table header rows.")
+
+(defface geo-org-table-row
+  '((t :inherit default))
+  "Face for transparent Org table data rows.")
+
+(defface geo-org-table-sep
+  '((t :inherit geo-faded))
+  "Face for subtle vertical separators inside Org tables.")
+
 (defun geo-org-faces (&rest _)
   "Derive Org faces from the NANO roles, as NANO Emacs does."
   (pcase-dolist (`(,role . ,faces) geo-org-face-roles)
@@ -150,16 +178,17 @@
   (let* ((bg-main (or (modus-themes-get-color-value 'bg-main) "#0d0e1c"))
          (bg-dim (or (modus-themes-get-color-value 'bg-dim) (geo-shade 0.05)))
          (faded (or (geo-faded-color) (modus-themes-get-color-value 'fg-dim)))
+         (fg-dim (or (modus-themes-get-color-value 'fg-dim) faded))
+         (border (or (modus-themes-get-color-value 'border) faded))
          (salient (or (modus-themes-get-color-value 'blue-warmer) "#79a8ff"))
          (green (or (modus-themes-get-color-value 'green-cooler) "#11c777"))
          (text (or (modus-themes-get-color-value 'fg-main)
                    (geo-hex-color (face-foreground 'default nil t) 'fg-main)))
-         ;; Published-book subtle code-block lift; headers/footers float cleanly without boxes.
          (block-bg (geo-mix-colors bg-dim bg-main 0.32)))
     (geo-set-face 'org-block :family geo-font :background block-bg :extend t
                   :box nil :overline nil :underline nil)
-    (geo-set-face 'org-block-begin-line :inherit nil :family geo-italic-font
-                  :slant 'italic :weight 'regular :background 'unspecified
+    (geo-set-face 'org-block-begin-line :inherit nil :family geo-font
+                  :slant 'normal :weight 'semibold :background 'unspecified
                   :foreground faded :height 0.85 :extend nil
                   :box nil :overline nil :underline nil)
     (geo-set-face 'org-block-end-line :inherit nil :family geo-font
@@ -184,12 +213,30 @@
     (let ((odd-bg (geo-mix-colors bg-dim bg-main 0.24))
           (even-bg (geo-mix-colors bg-dim bg-main 0.48))
           (lineno-fg (geo-mix-colors faded bg-main 0.55)))
-      (geo-set-face 'geo-org-code-odd :inherit nil :background odd-bg :extend t)
-      (geo-set-face 'geo-org-code-even :inherit nil :background even-bg :extend t)
+      (geo-set-face 'geo-org-code-odd :inherit nil :family geo-font :weight 'regular
+                    :background odd-bg :extend t)
+      (geo-set-face 'geo-org-code-even :inherit nil :family geo-font :weight 'regular
+                    :background even-bg :extend t)
       (geo-set-face 'geo-org-code-lineno-odd :inherit nil :family geo-font :height 0.90
                     :foreground lineno-fg :background odd-bg)
       (geo-set-face 'geo-org-code-lineno-even :inherit nil :family geo-font :height 0.90
-                    :foreground lineno-fg :background even-bg)))
+                    :foreground lineno-fg :background even-bg))
+    (geo-set-face 'geo-org-prop-row :inherit nil :family geo-font
+                  :background 'unspecified :extend nil)
+    (geo-set-face 'geo-org-prop-key :inherit nil :family geo-font
+                  :height 0.92 :foreground faded :background 'unspecified)
+    (geo-set-face 'geo-org-prop-val :inherit nil :family geo-font
+                  :height 0.94 :foreground text :background 'unspecified)
+    (geo-set-face 'geo-org-prop-header :inherit nil :family geo-font
+                  :height 0.84 :weight 'semibold
+                  :foreground fg-dim :background 'unspecified :extend nil)
+    (geo-set-face 'geo-org-table-header :inherit nil :family geo-font
+                  :weight 'bold :foreground text
+                  :background 'unspecified :extend nil)
+    (geo-set-face 'geo-org-table-row :inherit nil :family geo-font
+                  :weight 'regular :background 'unspecified :extend nil)
+    (geo-set-face 'geo-org-table-sep :inherit nil :family geo-font
+                  :foreground faded :background 'unspecified))
   (dolist (face '(org-code org-verbatim org-table org-formula
                   org-checkbox org-checkbox-statistics-todo
                   org-checkbox-statistics-done org-meta-line
@@ -265,7 +312,7 @@
   (org-modern-priority nil)
   (org-modern-timestamp nil)
   (org-modern-progress nil)
-  (org-modern-table t)
+  (org-modern-table nil)
   (org-modern-table-vertical 1)
   (org-modern-table-horizontal 0.2)
   (org-modern-block-name '(("src" "" "")
@@ -542,6 +589,21 @@ Replace cleared or empty faces with REPLACEMENT."
       (overlay-put ov (pop props) (pop props)))
     ov))
 
+(defun geo-org--format-commas (n)
+  "Format integer N with thousands separators."
+  (let* ((digits (number-to-string (abs n)))
+         (i (length digits))
+         (parts nil))
+    (while (> i 0)
+      (let ((start (max 0 (- i 3))))
+        (push (substring digits start i) parts)
+        (setq i start)))
+    (concat (if (< n 0) "-" "") (string-join parts ","))))
+
+(defconst geo-org--prop-regexp
+  "^[ \t]*#\\+\\(filetags\\|bibliography\\|date\\|category\\|status\\|target\\|pov\\|setting\\|deadline\\|author\\|subtitle\\):[ \t]*\\(.*\\)$"
+  "Regexp matching Org frontmatter properties rendered as a card.")
+
 (defun geo-org--fontify-book-blocks (beg end)
   "Apply published-book styling to quote/example blocks, checklists, and filetags.
 Uses overlays for `line-prefix' and `wrap-prefix' so `visual-wrap-prefix-mode'
@@ -551,16 +613,16 @@ text-property resets cannot erase them, and respects Meow insert reveal."
       (save-excursion
         (let* ((case-fold-search t)
                (faded (or (geo-faded-color) "#86868e"))
-               (col-w (max 48
-                           (min 88
-                                (min (or (and (bound-and-true-p olivetti-mode)
-                                              (bound-and-true-p olivetti-body-width))
-                                         80)
-                                     (window-text-width)))))
                (region-beg
                 (progn
                   (goto-char beg)
                   (forward-line 0)
+                  (while (and (> (point) (point-min))
+                              (save-excursion
+                                (forward-line -1)
+                                (or (looking-at-p geo-org--prop-regexp)
+                                    (looking-at-p "^[ \t]*|"))))
+                    (forward-line -1))
                   (or (save-excursion
                         (when (re-search-backward
                                "^[ \t]*#\\+\\(?:begin\\|end\\)_\\(?:quote\\|example\\|src\\)\\_>\\|^\\*+ "
@@ -572,6 +634,10 @@ text-property resets cannot erase them, and respects Meow insert reveal."
                 (progn
                   (goto-char end)
                   (unless (bolp) (forward-line 1))
+                  (while (and (< (point) (point-max))
+                              (or (looking-at-p geo-org--prop-regexp)
+                                  (looking-at-p "^[ \t]*|")))
+                    (forward-line 1))
                   (or (save-excursion
                         (when (re-search-forward
                                "^[ \t]*#\\+\\(?:begin\\|end\\)_\\(?:quote\\|example\\|src\\)\\_>\\|^\\*+ "
@@ -629,12 +695,36 @@ text-property resets cannot erase them, and respects Meow insert reveal."
                           body-beg (if attrib-line (car attrib-line) end-bol) 'org-quote)
                          (dolist (ql quote-lines)
                            (pcase-let ((`(,lbol ,leol ,trimmed) ql))
-                             (let* ((pad (max 6 (/ (- col-w (min (length trimmed) (- col-w 12))) 2)))
-                                    (prefix (propertize " " 'display `(space :width ,pad))))
-                               (geo-org--make-book-overlay
-                                lbol leol
-                                'line-prefix prefix
-                                'wrap-prefix prefix))))
+                             (if (display-graphic-p)
+                                 (let* ((has-open (and (eq ql (car quote-lines))
+                                                       (not (string-match-p "\\`[\"“]" trimmed))))
+                                        (has-close (and (eq ql (car (last quote-lines)))
+                                                        (not (string-match-p "[\"”]\\'" trimmed))))
+                                        (sample (concat
+                                                 (when has-open (propertize "“ " 'face 'geo-org-quote-mark))
+                                                 (propertize trimmed 'face 'org-quote)
+                                                 (when has-close (propertize " ”" 'face 'geo-org-quote-mark))))
+                                        (half-px (/ (string-pixel-width sample (current-buffer)) 2))
+                                        (wrap-px (/ (string-pixel-width (propertize trimmed 'face 'org-quote)
+                                                                        (current-buffer))
+                                                    2))
+                                        (lprefix (propertize " " 'display `(space :align-to (- center (,half-px)))))
+                                        (wprefix (propertize " " 'display `(space :align-to (- center (,wrap-px))))))
+                                   (geo-org--make-book-overlay
+                                    lbol leol
+                                    'line-prefix lprefix
+                                    'wrap-prefix wprefix))
+                               (let* ((base-half (max 4 (/ (min (length trimmed) 68) 2)))
+                                      (half (if (and (= (length quote-lines) 1)
+                                                     (not (string-match-p "\\`[\"“]" trimmed)))
+                                                (1+ base-half)
+                                              base-half))
+                                      (lprefix (propertize " " 'display `(space :align-to (- center ,half))))
+                                      (wprefix (propertize " " 'display `(space :align-to (- center ,(min 32 half))))))
+                                 (geo-org--make-book-overlay
+                                  lbol leol
+                                  'line-prefix lprefix
+                                  'wrap-prefix wprefix)))))
                          (when quote-lines
                            (pcase-let ((`(,fbol ,feol ,ftrimmed) (car quote-lines))
                                        (`(,lbol ,leol ,ltrimmed) (car (last quote-lines))))
@@ -655,15 +745,9 @@ text-property resets cannot erase them, and respects Meow insert reveal."
                                   (max lbol (1- lpos)) lpos
                                   'after-string (propertize " ”" 'face 'geo-org-quote-mark))))))
                          (when attrib-line
-                           (pcase-let ((`(,abol ,aeol ,atrimmed) attrib-line))
+                           (pcase-let ((`(,abol ,aeol ,_atrimmed) attrib-line))
                              (with-silent-modifications
                                (put-text-property abol aeol 'face 'geo-org-quote-attribution))
-                             (let* ((pad (max 6 (/ (- col-w (min (length atrimmed) (- col-w 12))) 2)))
-                                    (prefix (propertize " " 'display `(space :width ,pad))))
-                               (geo-org--make-book-overlay
-                                abol aeol
-                                'line-prefix prefix
-                                'wrap-prefix prefix))
                              (unless (geo-org--delimiter-should-reveal-p abol aeol)
                                (save-excursion
                                  (goto-char abol)
@@ -676,19 +760,15 @@ text-property resets cannot erase them, and respects Meow insert reveal."
                            (remove-text-properties begin-bol begin-eol '(display nil)))
                        (geo-org--make-book-overlay
                         begin-bol (min (point-max) (1+ begin-eol))
-                        'face 'org-block-end-line)
-                       (geo-org--make-book-overlay
-                        begin-bol begin-eol
-                        'display ""))
+                        'face 'org-block-end-line
+                        'invisible t))
                      (if (geo-org--delimiter-should-reveal-p end-bol end-eol)
                          (with-silent-modifications
                            (remove-text-properties end-bol end-eol '(display nil)))
                        (geo-org--make-book-overlay
                         end-bol (min (point-max) (1+ end-eol))
-                        'face 'org-block-end-line)
-                       (geo-org--make-book-overlay
-                        end-bol end-eol
-                        'display "")))
+                        'face 'org-block-end-line
+                        'invisible t)))
                     ("example"
                      (when (< body-beg end-bol)
                        (geo-org--strip-block-face body-beg end-bol 'geo-org-example)
@@ -706,17 +786,50 @@ text-property resets cannot erase them, and respects Meow insert reveal."
                            (remove-text-properties begin-bol begin-eol '(display nil)))
                        (geo-org--make-book-overlay
                         begin-bol (min (point-max) (1+ begin-eol))
-                        'face 'org-block-end-line)
-                       (geo-org--make-book-overlay
-                        begin-bol begin-eol
-                        'display ""))
+                        'face 'org-block-end-line
+                        'invisible t))
                      (if (geo-org--delimiter-should-reveal-p end-bol end-eol)
                          (with-silent-modifications
                            (remove-text-properties end-bol end-eol '(display nil)))
                        (geo-org--make-book-overlay
-                        end-bol end-eol
-                        'display "")))
+                        end-bol (min (point-max) (1+ end-eol))
+                        'face 'org-block-end-line
+                        'invisible t)))
                     ("src"
+                     (if (geo-org--delimiter-should-reveal-p begin-bol begin-eol)
+                         (with-silent-modifications
+                           (remove-text-properties begin-bol begin-eol '(display nil)))
+                       (let* ((lang (save-excursion
+                                      (goto-char begin-bol)
+                                      (if (looking-at "^[ \t]*#\\+begin_src[ \t]+\\([^ \t\n]+\\)")
+                                          (upcase (match-string-no-properties 1))
+                                        "CODE")))
+                              (icon (cond
+                                     ((fboundp 'geo-codicon)
+                                      (geo-codicon "nf-cod-code" 'geo-org-prop-header))
+                                     ((and (display-graphic-p) (fboundp 'nerd-icons-codicon))
+                                      (nerd-icons-codicon "nf-cod-code" :face 'geo-org-prop-header :v-adjust 0.0))
+                                     (t ""))))
+                         (geo-org--make-book-overlay
+                          begin-bol (min (point-max) (1+ begin-eol))
+                          'face 'geo-org-prop-header)
+                         (geo-org--make-book-overlay
+                          begin-bol begin-eol
+                          'display ""
+                          'after-string
+                          (concat (propertize "  " 'face 'geo-org-prop-header)
+                                  icon
+                                  (propertize (concat (if (string-empty-p icon) "" "  ") lang)
+                                              'face 'geo-org-prop-header)))))
+                     (if (geo-org--delimiter-should-reveal-p end-bol end-eol)
+                         (with-silent-modifications
+                           (remove-text-properties end-bol end-eol '(display nil)))
+                       (geo-org--make-book-overlay
+                        end-bol (min (point-max) (1+ end-eol))
+                        'face 'org-block-end-line)
+                       (geo-org--make-book-overlay
+                        end-bol end-eol
+                        'display ""))
                      (when (< body-beg end-bol)
                        (geo-org--strip-block-face body-beg end-bol nil)
                        (let* ((nlines (max 1 (count-lines body-beg end-bol)))
@@ -759,45 +872,169 @@ text-property resets cannot erase them, and respects Meow insert reveal."
                     (geo-org--make-book-overlay
                      mb me
                      'display (geo-svg-checkbox state)))))))
-          ;; 3. Org `#+filetags:' as hollow monochrome SVG pills
-          (when (and (display-graphic-p) (fboundp 'geo-svg-tag))
-            (goto-char region-beg)
-            (while (re-search-forward "^[ \t]*#\\+filetags:[ \t]*\\(.*\\)$" region-end t)
-              (let ((lbol (match-beginning 0))
-                    (leol (match-end 0))
-                    (raw (match-string-no-properties 1)))
-                (unless (or (get-text-property lbol 'src-block)
-                            (geo-org--delimiter-should-reveal-p lbol leol))
-                  (when-let* ((tags (split-string raw ":" t "[ \t]+")))
-                    (let ((pills-str
-                           (mapconcat
-                            (lambda (tag)
-                              (propertize tag 'display (geo-svg-tag tag faded t)))
-                            tags
-                            (propertize " " 'display '(space :width (5))))))
-                      (geo-org--make-book-overlay
-                       lbol leol
-                       'display ""
-                       'after-string pills-str)))))))
-          ;; 4. Org `#+bibliography:' as quiet Nerd Icon + muted filename
-          (when (display-graphic-p)
-            (goto-char region-beg)
-            (while (re-search-forward "^[ \t]*#\\+bibliography:[ \t]*\\(.*\\)$" region-end t)
-              (let ((lbol (match-beginning 0))
-                    (leol (match-end 0))
-                    (basename (file-name-nondirectory
-                               (string-trim (match-string-no-properties 1)))))
-                (unless (or (string-empty-p basename)
-                            (get-text-property lbol 'src-block)
-                            (geo-org--delimiter-should-reveal-p lbol leol))
-                  (let ((icon (if (fboundp 'nerd-icons-codicon)
-                                  (nerd-icons-codicon "nf-cod-book" :face 'geo-org-faded :v-adjust 0.0)
-                                (propertize "bib" 'face 'geo-org-faded))))
-                    (geo-org--make-book-overlay
-                     lbol leol
-                     'display ""
-                     'after-string
-                     (concat icon " " (propertize basename 'face 'geo-org-faded))))))))
+          ;; 3. Unified Obsidian-style frontmatter PROPERTIES card
+          (goto-char region-beg)
+          (while (re-search-forward geo-org--prop-regexp region-end t)
+            (if (get-text-property (match-beginning 0) 'src-block)
+                (forward-line 1)
+              (let ((prop-lines nil))
+                (beginning-of-line)
+                (while (and (< (point) region-end)
+                            (looking-at geo-org--prop-regexp)
+                            (not (get-text-property (match-beginning 0) 'src-block)))
+                  (push (list (match-beginning 0)
+                              (match-end 0)
+                              (downcase (match-string-no-properties 1))
+                              (string-trim (match-string-no-properties 2)))
+                        prop-lines)
+                  (forward-line 1))
+                (setq prop-lines (nreverse prop-lines))
+                (let ((last-idx (1- (length prop-lines)))
+                      (idx 0))
+                  (dolist (pl prop-lines)
+                    (pcase-let ((`(,lbol ,leol ,key ,val) pl))
+                      (unless (geo-org--delimiter-should-reveal-p lbol leol)
+                        (geo-org--make-book-overlay
+                         lbol (min (point-max) (1+ leol))
+                         'face 'geo-org-prop-row)
+                        (let* ((display-key (if (equal key "filetags") "tags" key))
+                               (icon-name (pcase key
+                                            ("filetags" "nf-cod-tag")
+                                            ("status" "nf-cod-pulse")
+                                            ("bibliography" "nf-cod-book")
+                                            ("date" "nf-cod-calendar")
+                                            ("deadline" "nf-cod-watch")
+                                            ("category" "nf-cod-symbol_property")
+                                            ("target" "nf-cod-milestone")
+                                            ("pov" "nf-cod-account")
+                                            ("setting" "nf-cod-location")
+                                            ("author" "nf-cod-person")
+                                            (_ "nf-cod-symbol_property")))
+                               (icon (cond
+                                      ((fboundp 'geo-codicon)
+                                       (geo-codicon icon-name 'geo-org-prop-key))
+                                      ((and (display-graphic-p) (fboundp 'nerd-icons-codicon))
+                                       (nerd-icons-codicon icon-name :face 'geo-org-prop-key :v-adjust 0.0))
+                                      (t "")))
+                               (left-col (concat (propertize "  " 'face 'geo-org-prop-row)
+                                                 icon
+                                                 (propertize (concat (if (string-empty-p icon) "" "  ") display-key)
+                                                             'face 'geo-org-prop-key)))
+                               (spacer (propertize " " 'display '(space :align-to 18)
+                                                   'face 'geo-org-prop-row))
+                               (right-col
+                                (cond
+                                 ((string-empty-p val)
+                                  (propertize "—" 'face 'geo-org-prop-key))
+                                 ((and (equal key "status")
+                                       (display-graphic-p)
+                                       (fboundp 'geo-svg-tag))
+                                  (let ((pill-col (pcase (downcase val)
+                                                    ("done" "#11c777")
+                                                    ("revise" "#fec43f")
+                                                    ("draft" "#79a8ff")
+                                                    (_ "#86868e"))))
+                                    (propertize (upcase val)
+                                                'display (geo-svg-tag (upcase val) pill-col t))))
+                                 ((and (equal key "filetags")
+                                       (display-graphic-p)
+                                       (fboundp 'geo-svg-tag))
+                                  (let ((tags (split-string val ":" t "[ \t]+")))
+                                    (if tags
+                                        (mapconcat
+                                         (lambda (tag)
+                                           (propertize tag
+                                                       'display (geo-svg-tag tag faded t)
+                                                       'face 'geo-org-prop-row))
+                                         tags
+                                         (propertize " " 'display '(space :width (5))
+                                                     'face 'geo-org-prop-row))
+                                      (propertize "—" 'face 'geo-org-prop-key))))
+                                 ((equal key "bibliography")
+                                  (propertize (file-name-nondirectory val) 'face 'geo-org-prop-val))
+                                 ((and (equal key "target")
+                                       (string-match-p "\\`[0-9]+\\'" val))
+                                  (propertize (format "%s words"
+                                                      (geo-org--format-commas (string-to-number val)))
+                                              'face 'geo-org-prop-val))
+                                 (t
+                                  (propertize val 'face 'geo-org-prop-val))))
+                               (header-str (when (= idx 0)
+                                             (concat
+                                              (propertize "  " 'face 'geo-org-prop-header)
+                                              (cond
+                                               ((fboundp 'geo-codicon)
+                                                (geo-codicon "nf-cod-list_selection" 'geo-org-prop-header))
+                                               ((and (display-graphic-p) (fboundp 'nerd-icons-codicon))
+                                                (nerd-icons-codicon "nf-cod-list_selection"
+                                                                    :face 'geo-org-prop-header
+                                                                    :v-adjust 0.0))
+                                               (t ""))
+                                              (propertize "  PROPERTIES\n" 'face 'geo-org-prop-header)))))
+                          (apply #'geo-org--make-book-overlay
+                                 lbol leol
+                                 'display ""
+                                 'after-string (concat left-col spacer right-col)
+                                 (when header-str
+                                   (list 'before-string header-str))))))
+                    (cl-incf idx))))))
+          ;; 4. Obsidian Org Tables
+          (goto-char region-beg)
+          (while (re-search-forward "^[ \t]*|.*$" region-end t)
+            (if (get-text-property (match-beginning 0) 'src-block)
+                (forward-line 1)
+              (let ((trows nil)
+                    (hline-re "^[ \t]*|[-+]+|[ \t]*$"))
+                (beginning-of-line)
+                (while (and (< (point) region-end)
+                            (looking-at "^[ \t]*|.*$")
+                            (not (get-text-property (match-beginning 0) 'src-block)))
+                  (push (list (line-beginning-position)
+                              (line-end-position)
+                              (looking-at-p hline-re))
+                        trows)
+                  (forward-line 1))
+                (setq trows (nreverse trows))
+                (let* ((has-header (and (>= (length trows) 2)
+                                        (not (nth 2 (nth 0 trows)))
+                                        (nth 2 (nth 1 trows))))
+                       (data-idx 0)
+                       (row-idx 0))
+                  (dolist (tr trows)
+                    (pcase-let ((`(,lbol ,leol ,is-hline) tr))
+                      (unless (geo-org--delimiter-should-reveal-p lbol leol)
+                        (if is-hline
+                            (geo-org--make-book-overlay
+                             lbol (min (point-max) (1+ leol))
+                             'invisible t)
+                          (let* ((is-hdr (and has-header (= row-idx 0)))
+                                 (row-face (if is-hdr 'geo-org-table-header 'geo-org-table-row)))
+                            (unless is-hdr (cl-incf data-idx))
+                            (geo-org--make-book-overlay
+                             lbol (min (point-max) (1+ leol))
+                             'face row-face)
+                            ;; Preserve 1-cell Lilex monospace widths on bars.
+                            (save-excursion
+                              (goto-char lbol)
+                              (let ((pipes nil))
+                                (while (search-forward "|" leol t)
+                                  (push (cons (match-beginning 0) (match-end 0)) pipes))
+                                (setq pipes (nreverse pipes))
+                                (when pipes
+                                  (let ((first-p (car pipes))
+                                        (last-p (car (last pipes))))
+                                    (geo-org--make-book-overlay
+                                     (car first-p) (cdr first-p)
+                                     'display (propertize " " 'face row-face))
+                                    (when (not (equal first-p last-p))
+                                      (geo-org--make-book-overlay
+                                       (car last-p) (cdr last-p)
+                                       'display ""))
+                                    (dolist (mid (butlast (cdr pipes)))
+                                      (geo-org--make-book-overlay
+                                       (car mid) (cdr mid)
+                                       'display (propertize " " 'face row-face)))))))))))
+                    (cl-incf row-idx))))))
           (cons 'jit-lock-bounds (cons region-beg region-end)))))))
 
 (defun geo-org--book-blocks-sync-reveal ()
@@ -809,9 +1046,10 @@ text-property resets cannot erase them, and respects Meow insert reveal."
                              (forward-line 0)
                              (or (eq (get-text-property (point) 'face) 'geo-org-quote-attribution)
                                  (looking-at-p
-                                  (concat "^[ \t]*#\\+\\(?:begin\\|end\\)_\\(?:quote\\|example\\)\\_>"
-                                          "\\|^[ \t]*#\\+\\(?:filetags\\|bibliography\\):"
-                                          "\\|^[ \t]*[-+*] \\[[ X-]\\]\\(?: \\|$\\)")))))
+                                  (concat "^[ \t]*#\\+\\(?:begin\\|end\\)_\\(?:quote\\|example\\|src\\)\\_>"
+                                          "\\|^[ \t]*#\\+\\(?:filetags\\|bibliography\\|date\\|category\\|status\\|target\\|pov\\|setting\\|deadline\\|author\\|subtitle\\):"
+                                          "\\|^[ \t]*[-+*] \\[[ X-]\\]\\(?: \\|$\\)"
+                                          "\\|^[ \t]*|")))))
                   (cons (line-beginning-position) (line-end-position)))))
       (when (and geo-org--revealed-delimiter
                  (not (equal geo-org--revealed-delimiter cur)))

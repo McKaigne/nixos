@@ -4,5 +4,5 @@
   (file-name-directory (or load-file-name user-init-file)))
 (load (expand-file-name "paths.el" geo-config-directory) nil t)
 
-(dolist (file '(core ui geoline editing completion dev notes gtd research writing tools readers feeds keys))
+(dolist (file '(core ui geoline editing completion dev notes gtd research writing prose novel tools readers feeds keys))
   (load (expand-file-name (format "lisp/%s.el" file) geo-config-directory) nil t))

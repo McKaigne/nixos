@@ -95,94 +95,87 @@
                   'mouse-face 'highlight
                   'follow-link [elfeed-tag]))))
 
+(defun geo-elfeed--codicon (name face)
+  "Return Nerd Codicon NAME styled with FACE, falling back cleanly."
+  (cond
+   ((fboundp 'geo-codicon) (geo-codicon name face -0.05))
+   ((and (display-graphic-p) (fboundp 'nerd-icons-codicon))
+    (nerd-icons-codicon name :face face :v-adjust -0.05))
+   (t "")))
+
 (defun geo-elfeed--search-status-icon (tags)
-  "Return the leading status icon string for an entry with TAGS."
-  (let ((fav-p (memq 'fav tags))
-        (unread-p (memq 'unread tags))
-        (nerd-p (and (display-graphic-p) (fboundp 'nerd-icons-codicon))))
-    (cond
-     (fav-p
-      (if nerd-p
-          (nerd-icons-codicon "nf-cod-star_full"
-                              :face (list :foreground (geo-elfeed--search-tag-color 'fav))
-                              :v-adjust -0.05)
-        (propertize "★" 'face (list :foreground (geo-elfeed--search-tag-color 'fav)))))
-     (unread-p
-      (if nerd-p
-          (nerd-icons-codicon "nf-cod-circle_small_filled"
-                              :face 'geo-salient
-                              :v-adjust -0.05)
-        (propertize "•" 'face 'geo-salient)))
-     (t ""))))
+  "Return the leading unread dot for an entry with TAGS."
+  (if (memq 'unread tags)
+      (let ((blue (or (and (fboundp 'modus-themes-get-color-value)
+                           (modus-themes-get-color-value 'blue-warmer))
+                      "#79a8ff")))
+        (propertize "●" 'face (list :foreground blue)))
+    " "))
 
 (defun geo-elfeed-search-print-entry (entry)
-  "Print ENTRY to `elfeed-search' as a two-line editorial card on one buffer line."
-  (let* ((win (get-buffer-window (current-buffer)))
-         (win-w (if (window-live-p win) (window-width win) (frame-width)))
-         (title-w (max 20 (min 82 (- win-w 4))))
-         (tags (elfeed-entry-tags entry))
+  "Print ENTRY to `elfeed-search' in a 2-column Reeder / Readwise layout."
+  (let* ((tags (elfeed-entry-tags entry))
          (unread-p (memq 'unread tags))
          (icon (geo-elfeed--search-status-icon tags))
-         (gutter (propertize " " 'display '(space :align-to 3)))
          (raw-title (elfeed-cleanup (or (elfeed-meta--title entry) "")))
          (title-str (if (string-empty-p raw-title)
                         (or (elfeed-entry-link entry) "(untitled)")
                       raw-title))
-         (title-col (propertize (truncate-string-to-width title-str title-w 0 nil "…")
+         (title-col (propertize title-str
                                 'face (if unread-p
                                           'elfeed-search-unread-title-face
                                         'elfeed-search-title-face)
                                 'mouse-face 'highlight
                                 'follow-link [elfeed-entry]))
          (feed (elfeed-entry-feed entry))
-         (raw-feed (elfeed-cleanup (or (and feed (elfeed-meta--title feed)) "")))
-         (feed-str (truncate-string-to-width raw-feed 36 0 nil "…"))
+         (feed-str (elfeed-cleanup (or (and feed (elfeed-meta--title feed)) "")))
+         (topics (seq-take (geo-elfeed--display-topic-tags tags) 2))
          (date-str (format-time-string "%b %-d"
                                        (seconds-to-time (elfeed-entry-date entry))))
-         (topics (seq-take (geo-elfeed--display-topic-tags tags) 3))
          (statuses (cl-remove-if-not (lambda (tag) (memq tag tags))
-                                     geo-elfeed-status-tags))
-         (sep (propertize "  ·  " 'face 'geo-faded))
-         (tag-sep (propertize " · " 'face 'geo-faded))
-         (meta-line
-          (concat
-           "\n   "
-           (propertize feed-str 'face 'elfeed-search-feed-face)
-           sep
-           (propertize date-str 'face 'elfeed-search-date-face)
-           (if topics
-               (concat sep
-                       (mapconcat (lambda (tag)
-                                    (propertize (symbol-name tag)
-                                                'face 'elfeed-search-tag-face))
-                                  topics tag-sep))
-             ""))))
-    ;; Keep one real buffer line per entry (no literal `\n') so `elfeed-goto-line',
-    ;; `j'/`k' (`line-move-visual' nil), and line updates stay exact.  Emit the
-    ;; SVG status pills directly as buffer text properties (Emacs does not
-    ;; evaluate nested `'display' images inside a `'display' string).
-    (insert icon gutter title-col (propertize " " 'display meta-line))
+                                     geo-elfeed-status-tags)))
+    ;; Keep one real buffer line per entry so `elfeed-goto-line', `j'/`k'
+    ;; (`line-move-visual' nil), and `elfeed-search-selected' stay exact.
+    (insert "  "
+            icon
+            (propertize " " 'display '(space :align-to 5))
+            title-col
+            (propertize " " 'display '(space :align-to (- right 7)))
+            (propertize date-str 'face 'elfeed-search-date-face)
+            (propertize " " 'display "\n")
+            (propertize " " 'display '(space :align-to 5))
+            (propertize feed-str 'face 'elfeed-search-feed-face))
+    (when topics
+      (insert (propertize (concat "  ·  " (mapconcat #'symbol-name topics " · "))
+                          'face 'geo-faded)))
     (when statuses
-      (insert (propertize " " 'display "  "))
+      (let ((pill-cols (+ (cl-reduce #'+ statuses
+                                     :key (lambda (s) (+ (length (symbol-name s)) 2)))
+                          (max 0 (1- (length statuses))))))
+        (insert (propertize " " 'display `(space :align-to (- right ,pill-cols)))))
       (let ((first t))
         (dolist (tag statuses)
           (unless first
             (insert (propertize " " 'display '(space :width (4)))))
           (insert (geo-elfeed--search-status-pill tag))
           (setq first nil))))
-    (insert (propertize " " 'display "\n" 'face '(:height 0.45)))))
+    (insert (propertize " " 'display "\n" 'face '(:height 0.55)))))
 
 (defun geo-elfeed-search-header ()
   "Return the editorial header-line string for `elfeed-search-mode'."
   (let* ((filter-str (string-trim (or elfeed-search-filter "")))
          (view-name (or (cdr (assoc filter-str geo-elfeed-view-names))
                         (if (string-empty-p filter-str) "All" filter-str)))
+         (view-icon (let ((ic (geo-elfeed--codicon "nf-cod-rss" 'geo-faded)))
+                      (unless (string-empty-p ic) (concat ic " "))))
+         (view-label (concat (or view-icon "")
+                             (propertize view-name 'face 'elfeed-search-filter-face)))
          (sep (propertize "  ·  " 'face 'geoline-faint))
          (jobs (elfeed--header-jobs)))
     (if jobs
         (if (or (not elfeed-db) (zerop (elfeed-db-last-update)))
             jobs
-          (concat (propertize view-name 'face 'elfeed-search-filter-face)
+          (concat view-label
                   sep
                   (propertize jobs 'face 'geoline-faint)))
       (let* ((total (length elfeed-search-entries))
@@ -200,7 +193,7 @@
                            ((< delta 60) "< 1m ago")
                            (t (format "%s ago" (compat-call seconds-to-string delta t)))))
              (left (concat
-                    (propertize view-name 'face 'elfeed-search-filter-face)
+                    view-label
                     sep
                     count-str
                     sep
@@ -219,6 +212,16 @@
                                 'face 'geoline-faint)
                     (propertize hint 'face 'geoline-faint))
           left)))))
+
+(defun geo-elfeed--insert-prop-row (icon key val-fn)
+  "Insert one transparent Obsidian-style property row with ICON, KEY, and VAL-FN."
+  (let ((ic (geo-elfeed--codicon icon 'geo-card-key)))
+    (insert (propertize "  " 'face 'geo-card-row)
+            (if (string-empty-p ic) "" (concat ic (propertize "  " 'face 'geo-card-row)))
+            (propertize key 'face 'geo-card-key)
+            (propertize " " 'display '(space :align-to 16) 'face 'geo-card-row))
+    (funcall val-fn)
+    (insert "\n")))
 
 (defun geo-elfeed-show-refresh ()
   "Render the active Elfeed entry in a centered editorial magazine layout."
@@ -245,52 +248,67 @@
            (enclosures (elfeed-entry-enclosures entry))
            (content (elfeed-deref (elfeed-entry-content entry)))
            (type (elfeed-entry-content-type entry))
-           (sep (propertize " · " 'face 'geo-faded)))
+           (sep (propertize " · " 'face 'geo-card-key)))
       (setq list-buffers-directory title)
       (erase-buffer)
       (insert "\n")
       (insert (if (string-empty-p title)
                   (propertize "(Untitled)" 'face '(elfeed-show-title-face italic))
                 (propertize title 'face 'elfeed-show-title-face))
-              "\n")
-      ;; Editorial byline: Feed · Author · Date · Open ↗
-      (insert (propertize feed-title 'face 'elfeed-show-feed-face))
+              "\n\n")
+      ;; Transparent Obsidian-style Article Properties block
+      (let ((hdr-ic (geo-elfeed--codicon "nf-cod-note" 'geo-card-header)))
+        (insert (propertize "  " 'face 'geo-card-header)
+                (if (string-empty-p hdr-ic) "" (concat hdr-ic (propertize "  " 'face 'geo-card-header)))
+                (propertize "ARTICLE\n" 'face 'geo-card-header)))
+      (geo-elfeed--insert-prop-row
+       "nf-cod-rss" "feed"
+       (lambda () (insert (propertize feed-title 'face '(elfeed-show-feed-face geo-card-val)))))
       (when (and author-str (not (string-empty-p author-str)))
-        (insert sep (propertize author-str 'face 'elfeed-show-author-face)))
-      (insert sep (propertize nicedate 'face 'geo-faded))
-      (when (and link (not (string-empty-p link)))
-        (insert sep)
-        (elfeed-insert-link link "Open ↗"))
-      (insert "\n")
-      ;; Tags row (status pills + topic tags)
+        (geo-elfeed--insert-prop-row
+         "nf-cod-person" "author"
+         (lambda () (insert (propertize author-str 'face 'geo-card-val)))))
+      (geo-elfeed--insert-prop-row
+       "nf-cod-calendar" "date"
+       (lambda () (insert (propertize nicedate 'face 'geo-card-val))))
       (when (or status-tags topic-tags)
-        (let ((first t))
-          (dolist (tag status-tags)
-            (unless first (insert " "))
-            (insert (geo-elfeed--status-pill tag))
-            (setq first nil))
-          (when topic-tags
-            (unless first (insert "  "))
-            (let ((topic-first t))
-              (dolist (tag topic-tags)
-                (unless topic-first (insert sep))
-                (insert (propertize (symbol-name tag)
-                                    'face 'elfeed-show-tag-face
-                                    'mouse-face 'highlight
-                                    'elfeed-tag tag
-                                    'follow-link [elfeed-tag]))
-                (setq topic-first nil)))))
-        (insert "\n"))
-      ;; Enclosures (if any)
+        (geo-elfeed--insert-prop-row
+         "nf-cod-tag" "tags"
+         (lambda ()
+           (let ((first t))
+             (dolist (tag status-tags)
+               (unless first
+                 (insert (propertize " " 'display '(space :width (5)) 'face 'geo-card-row)))
+               (insert (geo-elfeed--status-pill tag))
+               (setq first nil))
+             (when topic-tags
+               (unless first (insert (propertize "  " 'face 'geo-card-row)))
+               (let ((topic-first t))
+                 (dolist (tag topic-tags)
+                   (unless topic-first (insert sep))
+                   (insert (propertize (symbol-name tag)
+                                       'face '(elfeed-show-tag-face geo-card-val)
+                                       'mouse-face 'highlight
+                                       'elfeed-tag tag
+                                       'follow-link [elfeed-tag]))
+                   (setq topic-first nil))))))))
+      (when (and link (not (string-empty-p link)))
+        (geo-elfeed--insert-prop-row
+         "nf-cod-globe" "source"
+         (lambda ()
+           (let ((beg (point)))
+             (elfeed-insert-link link "Open ↗")
+             (add-face-text-property beg (point) 'geo-card-row 'append)))))
       (dolist (enclosure enclosures)
-        (insert (propertize "Enclosure  " 'face 'geo-faded))
-        (elfeed-insert-link (car enclosure) nil elfeed-show-truncate-long-urls)
-        (insert "\n"))
-      ;; Flush 1px hairline divider.  Keep `elfeed-show-header-face' on the
-      ;; trailing newline so `elfeed-tube-show' (`text-property-search-backward')
-      ;; anchors video duration, thumbnails, and transcripts right below the rule.
-      (insert (propertize " " 'display '(space :align-to right) 'face 'geo-agenda-rule)
-              (propertize "\n" 'face 'elfeed-show-header-face))
+        (geo-elfeed--insert-prop-row
+         "nf-cod-package" "enclosure"
+         (lambda ()
+           (let ((beg (point)))
+             (elfeed-insert-link (car enclosure) nil elfeed-show-truncate-long-urls)
+             (add-face-text-property beg (point) 'geo-card-row 'append)))))
+      ;; Keep `elfeed-show-header-face' on the trailing newline so `elfeed-tube-show'
+      ;; (`text-property-search-backward') anchors right below the card.
+      (insert (propertize "\n" 'face 'elfeed-show-header-face))
       (insert (propertize "\n" 'face 'italic 'elfeed-entry-content t))
       (let ((shr-width 84))
         (if (and content (not (string-blank-p content)))
@@ -300,14 +318,87 @@
           (insert (propertize "(empty)\n" 'face 'italic 'elfeed-link-content t))))
       (goto-char (point-min)))))
 
+(defvar-local geo-elfeed-hl-overlay nil
+  "Single overlay highlighting the active 2-line entry in `elfeed-search'.")
+
+(defun geo-elfeed-search--highlight-current ()
+  "Highlight only the active 2-line entry without spilling onto the gap."
+  (when (derived-mode-p 'elfeed-search-mode)
+    (let ((beg (line-beginning-position))
+          (end (max (line-beginning-position) (1- (line-end-position)))))
+      (unless (overlayp geo-elfeed-hl-overlay)
+        (setq geo-elfeed-hl-overlay (make-overlay beg end))
+        (overlay-put geo-elfeed-hl-overlay 'face 'hl-line)
+        (overlay-put geo-elfeed-hl-overlay 'priority -50))
+      (if (< beg end)
+          (move-overlay geo-elfeed-hl-overlay beg end)
+        (delete-overlay geo-elfeed-hl-overlay)))))
+
+(defun geo-elfeed-search--render-chrome ()
+  "Render top hero banner and bottom key-hint bar via overlays (0 buffer lines)."
+  (when (derived-mode-p 'elfeed-search-mode)
+    (remove-overlays (point-min) (point-max) 'geo-elfeed-chrome t)
+    (let* ((filter-str (string-trim (or elfeed-search-filter "")))
+           (view-name (or (cdr (assoc filter-str geo-elfeed-view-names))
+                          (if (string-empty-p filter-str) "All" filter-str)))
+           (total (length elfeed-search-entries))
+           (unread (cl-count-if (lambda (e) (elfeed-tagged-p 'unread e))
+                                elfeed-search-entries))
+           (db-update (if (fboundp 'elfeed-db-last-update) (elfeed-db-last-update) 0))
+           (delta (- (float-time) db-update))
+           (updated-str (cond
+                         ((<= db-update 0) "never")
+                         ((> delta elfeed-last-update-relative)
+                          (format-time-string "%Y-%m-%d %H:%M"
+                                              (seconds-to-time db-update)))
+                         ((< delta 60) "< 1m ago")
+                         (t (format "%s ago" (compat-call seconds-to-string delta t)))))
+           (rss-ic (geo-elfeed--codicon "nf-cod-rss" 'geo-card-header))
+           (top-ov (make-overlay (point-min) (point-min)))
+           (bot-ov (make-overlay (point-max) (point-max))))
+      (overlay-put top-ov 'geo-elfeed-chrome t)
+      (overlay-put
+       top-ov 'before-string
+       (concat "\n"
+               (propertize "  Feeds" 'face '(:weight bold :height 1.38))
+               "\n"
+               (propertize (format "  %s  ·  %d unread of %d  ·  %s"
+                                   view-name unread total updated-str)
+                           'face 'geo-faded)
+               "\n\n"
+               (propertize "  " 'face 'geo-card-header)
+               rss-ic
+               (propertize (if (string-empty-p rss-ic) "ENTRIES" "  ENTRIES")
+                           'face 'geo-card-header)
+               (propertize " " 'display '(space :align-to (- right 14))
+                           'face 'geo-card-sub-header)
+               (propertize "DATE / STATUS" 'face 'geo-card-sub-header)
+               "\n"))
+      (overlay-put bot-ov 'geo-elfeed-chrome t)
+      (overlay-put
+       bot-ov 'after-string
+       (propertize
+        "\n  RET read · d daily · w weekly · a arxiv · C critics · c note · t todo · r toggle read · G update · q quit"
+        'face '(:inherit geo-faded :height 0.85)))
+      (geo-elfeed-search--highlight-current))))
+
 (defun geo-elfeed-search-setup ()
-  "Center `elfeed-search-mode' in `olivetti-mode' for editorial feed cards."
-  (setq-local line-spacing 0.12)
+  "Center `elfeed-search-mode' in `olivetti-mode' for editorial feed layout."
+  (when (fboundp 'hl-line-mode)
+    (hl-line-mode -1))
+  (setq-local olivetti-body-width 90)
+  (setq-local line-spacing 0.16)
+  (setq-local cursor-type nil
+              meow-cursor-type-motion '(bar . 0)
+              cursor-in-non-selected-windows nil)
   (when (fboundp 'olivetti-mode)
     (olivetti-mode 1))
   ;; Set after `olivetti-mode', which enables `visual-line-mode' and resets
-  ;; `line-move-visual' to t; logical line motion keeps `j'/`k' 1 card/press.
-  (setq-local line-move-visual nil))
+  ;; `line-move-visual' to t; logical line motion keeps `j'/`k' 1 entry/press.
+  (setq-local line-move-visual nil)
+  (add-hook 'elfeed-search-update-hook #'geo-elfeed-search--render-chrome nil t)
+  (add-hook 'post-command-hook #'geo-elfeed-search--highlight-current nil t)
+  (geo-elfeed-search--render-chrome))
 
 (defun geo-elfeed-show-setup ()
   "Enable comfortable prose wrapping and centered margins in `elfeed-show-mode'."
