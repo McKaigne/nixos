@@ -111,12 +111,8 @@ let
       (exact "login.live.com")
       (exact "id.apple.com")
       (exact "appleid.apple.com")
-      (exact "maps.google.com")
-      (exact "earth.google.com")
       "*://*.figma.com/design/*"
       "*://*.figma.com/board/*"
-      "*://docs.google.com/spreadsheets/*"
-      "*://docs.google.com/presentation/*"
     ]
     ++ (map wc [
       "okta.com"

@@ -271,7 +271,7 @@
     "login.microsoftonline.com", "login.live.com", "okta.com", "auth0.com",
     "duosecurity.com", "id.apple.com", "appleid.apple.com", "icloud.com",
     "photopea.com", "miro.com", "lucid.app", "tinkercad.com",
-    "maps.google.com", "earth.google.com", "openstreetmap.org"
+    "openstreetmap.org"
   ];
 
   const isBlocklisted = (hostname, pathname) => {
@@ -284,7 +284,6 @@
       if (hostname === d || hostname.endsWith("." + d)) return true;
     }
     if ((hostname === "figma.com" || hostname.endsWith(".figma.com")) && /^\/(design|board)(\/|$)/.test(pathname)) return true;
-    if (hostname === "docs.google.com" && /^\/(spreadsheets|presentation)(\/|$)/.test(pathname)) return true;
     return false;
   };
 

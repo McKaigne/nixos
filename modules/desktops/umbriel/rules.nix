@@ -14,16 +14,19 @@ in {
     '';
     # Crisp frosted glass for opaque apps: Umbriel runs `window_effect` AFTER
     # compositing `opacity = style.opacity` (0.60) over the blurred wallpaper.
-    # Calibrate SDR sRGB #0d0e1c @ 0.60 to match `foot` (`gamma-correct-blending=yes`)
-    # by removing the dark sRGB pedestal (`+7..+12` RGB) while raising the
-    # foreground lift knee to `0.34..0.58` so bright purple wallpaper stays
-    # unlifted and text/controls/thumbnails return to `[255, 255, 255]`.
-    crispGlass = dim: alpha:
+    # Live workspace-5 measurements show `foot` (`gamma-correct-blending=yes`)
+    # renders a flat `(-5, -5, -4)` RGB below Umbriel's raw `0.60` composite
+    # of `#0d0e1c` (Spotify, Helium), and `(-7, -4, -2)` below `#100c19`
+    # (EasyEffects, `0.60 * (16-13, 12-14, 25-28) = (+2, -1, -2)`). Subtracting
+    # the exact RGB pedestal matches `foot` to `<= 0.08` MAE in both focused
+    # and unfocused states while `smoothstep(0.34, 0.58, m)` lifts bright UI
+    # elements (`fg = min(c.rgb / 0.60, 1.0)`) back to `[255, 255, 255]`.
+    crispGlass = pedestal: dim: alpha:
       pkgs.writeText "crisp-glass.glsl" ''
         vec4 window(vec2 uv) {
           vec4 c = umbriel_sample(uv);
           float m = max(c.r, max(c.g, c.b));
-          vec3 glass = max(c.rgb * 1.10 - vec3(0.036, 0.033, 0.030), vec3(0.0));
+          vec3 glass = max(c.rgb - vec3(${pedestal}) / 255.0, vec3(0.0));
           vec3 fg    = min(c.rgb / ${toString style.opacity}, vec3(1.0));
           float lift = smoothstep(0.34, 0.58, m);
           vec3 rgb   = mix(glass, fg, lift);
@@ -43,11 +46,19 @@ in {
         };
         crisp-glass = {
           kind = "window";
-          shader = "${crispGlass "1.0" "1.0"}";
+          shader = "${crispGlass "5.0, 5.0, 4.0" "1.0" "1.0"}";
         };
         crisp-glass-darken = {
           kind = "window";
-          shader = "${crispGlass (toString (1.0 - style.unfocusedDim)) fade}";
+          shader = "${crispGlass "5.0, 5.0, 4.0" (toString (1.0 - style.unfocusedDim)) fade}";
+        };
+        crisp-glass-ee = {
+          kind = "window";
+          shader = "${crispGlass "7.0, 4.0, 2.0" "1.0" "1.0"}";
+        };
+        crisp-glass-ee-darken = {
+          kind = "window";
+          shader = "${crispGlass "7.0, 4.0, 2.0" (toString (1.0 - style.unfocusedDim)) fade}";
         };
       };
     };
@@ -119,7 +130,7 @@ in {
           match.app_id = "^com\\.github\\.wwmm\\.easyeffects$";
           opacity = style.opacity;
           blur = true;
-          window_effect = "crisp-glass";
+          window_effect = "crisp-glass-ee";
         }
         {
           match = {
@@ -128,7 +139,7 @@ in {
           };
           opacity = style.opacity;
           blur = true;
-          window_effect = "crisp-glass-darken";
+          window_effect = "crisp-glass-ee-darken";
         }
         {
           match.app_id = "^spotify$";

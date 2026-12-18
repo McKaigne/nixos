@@ -1,0 +1,234 @@
+/* Modus Vivendi Tinted — Archive of Our Own (archiveofourown.org) */
+
+html:not([data-modus-paused]) {
+  color-scheme: dark !important;
+}
+
+/* Outer shell & main containers */
+html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) #outer,
+html:not([data-modus-paused]) #inner,
+html:not([data-modus-paused]) #main {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+/* Replace AO3's #900 red header with glass canvas + accent border */
+html:not([data-modus-paused]) #header,
+html:not([data-modus-paused]) #header .heading,
+html:not([data-modus-paused]) #header ul.primary,
+html:not([data-modus-paused]) #header .navigation,
+html:not([data-modus-paused]) #header .search {
+  background-color: var(--modus-bg-canvas) !important;
+  background-image: none !important;
+  color: var(--modus-fg-main) !important;
+  box-shadow: none !important;
+}
+
+html:not([data-modus-paused]) #header {
+  border-bottom: 1px solid var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) #header .heading a,
+html:not([data-modus-paused]) #header ul.primary > li > a {
+  color: var(--modus-fg-main) !important;
+  background-color: transparent !important;
+}
+
+html:not([data-modus-paused]) #header ul.primary > li > a:hover,
+html:not([data-modus-paused]) #header ul.primary .dropdown-menu {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+/* Dashboard sidebar */
+html:not([data-modus-paused]) #dashboard,
+html:not([data-modus-paused]) #dashboard.own {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) #dashboard .current {
+  background-color: var(--modus-bg-selected) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) #dashboard a:hover {
+  background-color: var(--modus-bg-hover) !important;
+}
+
+/* Work & bookmark blurbs */
+html:not([data-modus-paused]) li.blurb.group,
+html:not([data-modus-paused]) .blurb,
+html:not([data-modus-paused]) .index .blurb,
+html:not([data-modus-paused]) .listbox,
+html:not([data-modus-paused]) .listbox .index {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+  box-shadow: none !important;
+}
+
+html:not([data-modus-paused]) li.blurb.group .header,
+html:not([data-modus-paused]) li.blurb.group h4.heading,
+html:not([data-modus-paused]) li.blurb.group dl.stats {
+  background-color: transparent !important;
+  color: var(--modus-fg-dim) !important;
+}
+
+/* Properties-card style for work metadata */
+html:not([data-modus-paused]) dl.work.meta.group,
+html:not([data-modus-paused]) dl.meta {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border: 1px solid var(--modus-border) !important;
+  border-radius: 6px !important;
+  padding: 12px 16px !important;
+}
+
+html:not([data-modus-paused]) dl.work.meta.group dt {
+  color: var(--modus-fg-dim) !important;
+}
+
+html:not([data-modus-paused]) dl.work.meta.group dd {
+  color: var(--modus-fg-main) !important;
+}
+
+/* Tag pills */
+html:not([data-modus-paused]) ul.tags li {
+  background-color: transparent !important;
+}
+
+html:not([data-modus-paused]) ul.tags a.tag {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-alt) !important;
+  border: 1px solid var(--modus-border) !important;
+  border-radius: 4px !important;
+  padding: 1px 6px !important;
+}
+
+html:not([data-modus-paused]) ul.tags a.tag:hover {
+  background-color: var(--modus-bg-hover) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) ul.tags li.warnings a.tag {
+  color: var(--modus-yellow) !important;
+}
+
+html:not([data-modus-paused]) ul.tags li.relationships a.tag {
+  color: var(--modus-accent2) !important;
+}
+
+html:not([data-modus-paused]) ul.tags li.characters a.tag {
+  color: var(--modus-cyan) !important;
+}
+
+/* Clean reading prose */
+html:not([data-modus-paused]) #workskin,
+html:not([data-modus-paused]) .userstuff,
+html:not([data-modus-paused]) #chapters,
+html:not([data-modus-paused]) .chapter .preface,
+html:not([data-modus-paused]) .notes {
+  background-color: transparent !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) #workskin .userstuff {
+  line-height: 1.75 !important;
+}
+
+html:not([data-modus-paused]) .userstuff blockquote {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-alt) !important;
+  border-left: 3px solid var(--modus-accent) !important;
+  padding: 6px 12px !important;
+}
+
+html:not([data-modus-paused]) .userstuff hr {
+  border-color: var(--modus-border) !important;
+}
+
+/* Filters, action buttons, comments, notices */
+html:not([data-modus-paused]) .filters,
+html:not([data-modus-paused]) .filters fieldset,
+html:not([data-modus-paused]) form.filters dd,
+html:not([data-modus-paused]) #comments_placeholder,
+html:not([data-modus-paused]) .comment,
+html:not([data-modus-paused]) li.comment,
+html:not([data-modus-paused]) .thread .even,
+html:not([data-modus-paused]) .kudos,
+html:not([data-modus-paused]) #footer {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+  background-image: none !important;
+}
+
+html:not([data-modus-paused]) .actions a,
+html:not([data-modus-paused]) .actions input,
+html:not([data-modus-paused]) .actions button,
+html:not([data-modus-paused]) .action,
+html:not([data-modus-paused]) button,
+html:not([data-modus-paused]) input[type="submit"] {
+  background-color: var(--modus-bg-elevated) !important;
+  background-image: none !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+  box-shadow: none !important;
+}
+
+html:not([data-modus-paused]) .actions a:hover,
+html:not([data-modus-paused]) .actions input:hover,
+html:not([data-modus-paused]) .actions button:hover {
+  background-color: var(--modus-bg-hover) !important;
+  border-color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) .notice,
+html:not([data-modus-paused]) .caution,
+html:not([data-modus-paused]) .error,
+html:not([data-modus-paused]) .flash {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) input,
+html:not([data-modus-paused]) textarea,
+html:not([data-modus-paused]) select {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) a {
+  color: var(--modus-blue) !important;
+}
+
+html:not([data-modus-paused]) a:visited {
+  color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) code,
+html:not([data-modus-paused]) pre,
+html:not([data-modus-paused]) kbd,
+html:not([data-modus-paused]) samp {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-alt) !important;
+  border-color: var(--modus-border) !important;
+}
+
+/* Preserve media */
+html:not([data-modus-paused]) img,
+html:not([data-modus-paused]) video,
+html:not([data-modus-paused]) canvas,
+html:not([data-modus-paused]) svg {
+  background-color: transparent !important;
+}

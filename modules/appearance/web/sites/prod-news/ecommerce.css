@@ -1,4 +1,4 @@
-/* Modus Vivendi Tinted — E-Commerce (eBay, AliExpress, Etsy, Newegg, BestBuy, Target, Walmart, IKEA) */
+/* Modus Vivendi Tinted — E-Commerce (eBay, AliExpress, Etsy, Temu, Shopee, Lazada, Newegg, BestBuy, Target, Walmart, IKEA) */
 
 html:not([data-modus-paused]) {
   color-scheme: dark;
@@ -13,7 +13,9 @@ html:not([data-modus-paused]) {
 html:not([data-modus-paused]) body,
 html:not([data-modus-paused]) main,
 html:not([data-modus-paused]) #mainContent,
-html:not([data-modus-paused]) .srp-main {
+html:not([data-modus-paused]) .srp-main,
+html:not([data-modus-paused]) .shopee-page-wrapper,
+html:not([data-modus-paused]) .lzd-page-wrap {
   background-color: var(--modus-bg-canvas) !important;
   color: var(--modus-fg-main) !important;
 }
@@ -23,7 +25,11 @@ html:not([data-modus-paused]) nav,
 html:not([data-modus-paused]) aside,
 html:not([data-modus-paused]) footer,
 html:not([data-modus-paused]) #gh,
-html:not([data-modus-paused]) .srp-rail__left {
+html:not([data-modus-paused]) .srp-rail__left,
+html:not([data-modus-paused]) .shopee-top,
+html:not([data-modus-paused]) .shopee-header-section,
+html:not([data-modus-paused]) .shopee-sort-bar,
+html:not([data-modus-paused]) .lzd-header {
   background-color: var(--modus-bg-surface) !important;
   color: var(--modus-fg-main) !important;
   border-color: var(--modus-border) !important;
@@ -37,6 +43,12 @@ html:not([data-modus-paused]) .product-card,
 html:not([data-modus-paused]) .wt-card,
 html:not([data-modus-paused]) .card,
 html:not([data-modus-paused]) [data-testid="product-card"],
+html:not([data-modus-paused]) .shopee-search-item-result__item,
+html:not([data-modus-paused]) .pdp-block,
+html:not([data-modus-paused]) [data-qa-locator="product-item"],
+html:not([data-modus-paused]) [data-qa-locator="general-products"],
+html:not([data-modus-paused]) .mod-card,
+html:not([data-modus-paused]) .pdp-mod-product-info,
 html:not([data-modus-paused]) table,
 html:not([data-modus-paused]) tr,
 html:not([data-modus-paused]) td,
@@ -73,4 +85,12 @@ html:not([data-modus-paused]) samp {
   font-family: var(--modus-font-mono) !important;
   background-color: var(--modus-bg-surface) !important;
   color: var(--modus-fg-alt) !important;
+}
+
+/* Preserve media */
+html:not([data-modus-paused]) img,
+html:not([data-modus-paused]) video,
+html:not([data-modus-paused]) canvas,
+html:not([data-modus-paused]) svg {
+  background-color: transparent !important;
 }

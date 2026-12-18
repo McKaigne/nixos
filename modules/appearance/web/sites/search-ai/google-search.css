@@ -3,7 +3,18 @@
 html:not([data-modus-paused]) {
   color-scheme: dark !important;
   --CO-bg-canvas: var(--modus-bg-canvas);
+  --COEmY: var(--modus-bg-surface) !important;
   --xhUGwc: var(--modus-bg-canvas) !important;
+  --YLNNHc: var(--modus-fg-main) !important;
+  --JKqx2: var(--modus-blue) !important;
+  --bbQxAb: var(--modus-fg-alt) !important;
+  --IXoxUe: var(--modus-fg-dim) !important;
+  --rrJJUc: var(--modus-blue) !important;
+  --TMYS9: var(--modus-accent) !important;
+  --EpFNW: var(--modus-bg-surface) !important;
+  --p9J9c: var(--modus-bg-elevated) !important;
+  --gS5jXb: var(--modus-border) !important;
+  --mXZkqc: var(--modus-border) !important;
   --m3-sys-color-surface: var(--modus-bg-surface) !important;
 }
 
@@ -48,6 +59,7 @@ html:not([data-modus-paused]) .G43f7e > li:hover {
 }
 
 /* Result cards, Knowledge Panel, People Also Ask, AI Overview */
+html:not([data-modus-paused]) #rhs,
 html:not([data-modus-paused]) .g,
 html:not([data-modus-paused]) .MjjYud,
 html:not([data-modus-paused]) .kp-blk,
@@ -56,6 +68,10 @@ html:not([data-modus-paused]) .xpdopen,
 html:not([data-modus-paused]) .g-blk,
 html:not([data-modus-paused]) .c2xzTb,
 html:not([data-modus-paused]) .wDYxhc,
+html:not([data-modus-paused]) .YzCcne,
+html:not([data-modus-paused]) .M8OgIe,
+html:not([data-modus-paused]) .p8Jhnd,
+html:not([data-modus-paused]) .KFFQ0c,
 html:not([data-modus-paused]) .related-question-pair,
 html:not([data-modus-paused]) .YNk70c,
 html:not([data-modus-paused]) .u7yw9,

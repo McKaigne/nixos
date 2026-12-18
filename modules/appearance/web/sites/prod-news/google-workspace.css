@@ -1,51 +1,109 @@
-/* Modus Vivendi Tinted — Google Workspace (Drive, Docs, Sheets, Slides, Calendar, Meet, Keep) */
+/* Modus Vivendi Tinted — Google Suite
+ * Drive, Docs, Sheets, Slides, Forms, Calendar, Keep, Meet, Chat,
+ * Photos, Contacts, Tasks, Translate, News, Finance, Books, Play,
+ * Fonts, Sites, Colab, Cloud Console, Analytics, Voice, Maps, Earth
+ */
 
-html:not([data-modus-paused]) {
-  color-scheme: dark;
-  --gm3-sys-color-background: var(--modus-bg-canvas);
-  --gm3-sys-color-surface: var(--modus-bg-canvas);
-  --gm3-sys-color-surface-container-lowest: var(--modus-bg-canvas);
-  --gm3-sys-color-surface-container-low: var(--modus-bg-surface);
-  --gm3-sys-color-surface-container: var(--modus-bg-surface);
-  --gm3-sys-color-surface-container-high: var(--modus-bg-elevated);
-  --gm3-sys-color-surface-container-highest: var(--modus-bg-elevated);
-  --gm3-sys-color-on-surface: var(--modus-fg-main);
-  --gm3-sys-color-on-surface-variant: var(--modus-fg-dim);
-  --gm3-sys-color-outline: var(--modus-border);
-  --gm3-sys-color-outline-variant: var(--modus-border);
-  --gm3-sys-color-primary: var(--modus-accent);
-  --gm3-sys-color-on-primary: var(--modus-bg-canvas);
-  --gm3-sys-color-secondary-container: var(--modus-bg-selected);
-  --gm3-sys-color-on-secondary-container: var(--modus-fg-main);
-  --mdc-theme-background: var(--modus-bg-canvas);
-  --mdc-theme-surface: var(--modus-bg-surface);
-  --mdc-theme-on-surface: var(--modus-fg-main);
+html:not([data-modus-paused]),
+html:not([data-modus-paused]) :root,
+html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) c-wiz {
+  color-scheme: dark !important;
+
+  /* Google Material 3 & 2 design tokens */
+  --gm-background: var(--modus-bg-canvas) !important;
+  --gm-surface: var(--modus-bg-surface) !important;
+  --gm-surface-variant: var(--modus-bg-elevated) !important;
+  --gm-on-background: var(--modus-fg-main) !important;
+  --gm-on-surface: var(--modus-fg-main) !important;
+  --gm-hairline-color: var(--modus-border) !important;
+  --gm3-sys-color-background: var(--modus-bg-canvas) !important;
+  --gm3-sys-color-surface: var(--modus-bg-canvas) !important;
+  --gm3-sys-color-surface-dim: var(--modus-bg-canvas) !important;
+  --gm3-sys-color-surface-bright: var(--modus-bg-surface) !important;
+  --gm3-sys-color-surface-container-lowest: var(--modus-bg-canvas) !important;
+  --gm3-sys-color-surface-container-low: var(--modus-bg-surface) !important;
+  --gm3-sys-color-surface-container: var(--modus-bg-surface) !important;
+  --gm3-sys-color-surface-container-high: var(--modus-bg-elevated) !important;
+  --gm3-sys-color-surface-container-highest: var(--modus-bg-elevated) !important;
+  --gm3-sys-color-on-background: var(--modus-fg-main) !important;
+  --gm3-sys-color-on-surface: var(--modus-fg-main) !important;
+  --gm3-sys-color-on-surface-variant: var(--modus-fg-dim) !important;
+  --gm3-sys-color-outline: var(--modus-border) !important;
+  --gm3-sys-color-outline-variant: var(--modus-border) !important;
+  --gm3-sys-color-primary: var(--modus-accent) !important;
+  --gm3-sys-color-on-primary: var(--modus-bg-canvas) !important;
+  --gm3-sys-color-primary-container: var(--modus-bg-selected) !important;
+  --gm3-sys-color-on-primary-container: var(--modus-fg-main) !important;
+  --gm3-sys-color-secondary-container: var(--modus-bg-selected) !important;
+  --gm3-sys-color-on-secondary-container: var(--modus-fg-main) !important;
+  --gm3-sys-color-error: var(--modus-red) !important;
+
+  --mdc-theme-background: var(--modus-bg-canvas) !important;
+  --mdc-theme-surface: var(--modus-bg-surface) !important;
+  --mdc-theme-on-surface: var(--modus-fg-main) !important;
+  --mdc-theme-primary: var(--modus-accent) !important;
+  --mdc-theme-on-primary: var(--modus-bg-canvas) !important;
+  --mdc-theme-text-primary-on-background: var(--modus-fg-main) !important;
+  --mdc-theme-text-secondary-on-background: var(--modus-fg-dim) !important;
+
+  /* Colab & Cloud Console tokens */
+  --colab-primary-surface-color: var(--modus-bg-canvas) !important;
+  --colab-secondary-surface-color: var(--modus-bg-surface) !important;
+  --colab-tertiary-surface-color: var(--modus-bg-elevated) !important;
+  --colab-border-color: var(--modus-border) !important;
+  --colab-primary-text-color: var(--modus-fg-main) !important;
+  --colab-secondary-text-color: var(--modus-fg-dim) !important;
+  --colab-anchor-color: var(--modus-blue) !important;
+  --cfc-surface-color: var(--modus-bg-surface) !important;
+  --cfc-background-color: var(--modus-bg-canvas) !important;
+  --cfc-border-color: var(--modus-border) !important;
 }
 
+/* Primary viewport & app shells */
 html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) main,
+html:not([data-modus-paused]) c-wiz,
 html:not([data-modus-paused]) #docs-chrome,
 html:not([data-modus-paused]) #docs-header-container,
 html:not([data-modus-paused]) .docs-gm,
 html:not([data-modus-paused]) .a-D-B-x,
 html:not([data-modus-paused]) .a-s-tb-sc-Ja,
-html:not([data-modus-paused]) .tQj5Ae {
+html:not([data-modus-paused]) .tQj5Ae,
+html:not([data-modus-paused]) .yDSi7d,
+html:not([data-modus-paused]) .crqnQb,
+html:not([data-modus-paused]) .colab-main-layout,
+html:not([data-modus-paused]) .suite-app-container,
+html:not([data-modus-paused]) .F2K92d,
+html:not([data-modus-paused]) .W8w5wd,
+html:not([data-modus-paused]) .lBwEz {
   background-color: var(--modus-bg-canvas) !important;
   color: var(--modus-fg-main) !important;
 }
 
-/* Header, navigation rail, sidebars, toolbars */
+/* Headers, navigation rails, sidebars, toolbars, rulers */
 html:not([data-modus-paused]) header,
 html:not([data-modus-paused]) header#gb,
 html:not([data-modus-paused]) .gb_Kd,
 html:not([data-modus-paused]) .gb_Vd,
+html:not([data-modus-paused]) .gb_Td,
 html:not([data-modus-paused]) nav,
 html:not([data-modus-paused]) aside,
 html:not([data-modus-paused]) #docs-toolbar-wrapper,
 html:not([data-modus-paused]) #docs-menubar,
+html:not([data-modus-paused]) #docs-title-bar,
+html:not([data-modus-paused]) #formula-bar-container,
 html:not([data-modus-paused]) .docs-menubar,
+html:not([data-modus-paused]) .docs-material-toolbar,
+html:not([data-modus-paused]) .docs-ruler,
+html:not([data-modus-paused]) .goog-toolbar,
 html:not([data-modus-paused]) .a-s-tb-sc-Ja-J,
 html:not([data-modus-paused]) .Kk7lMc-QWPxkf-LgbsSe-haAclf,
-html:not([data-modus-paused]) .a-nEbBXb {
+html:not([data-modus-paused]) .a-nEbBXb,
+html:not([data-modus-paused]) .cfc-platform-bar,
+html:not([data-modus-paused]) .cfc-nav-panel,
+html:not([data-modus-paused]) .ga-nav,
+html:not([data-modus-paused]) .suite-top-nav {
   background-color: var(--modus-bg-surface) !important;
   color: var(--modus-fg-main) !important;
   border-color: var(--modus-border) !important;
@@ -57,25 +115,68 @@ html:not([data-modus-paused]) textarea,
 html:not([data-modus-paused]) select,
 html:not([data-modus-paused]) [role="search"],
 html:not([data-modus-paused]) form.gb_ve,
-html:not([data-modus-paused]) .gb_Ue {
+html:not([data-modus-paused]) .gb_Ue,
+html:not([data-modus-paused]) .lmt__textarea_container {
   background-color: var(--modus-bg-surface) !important;
   color: var(--modus-fg-main) !important;
   border-color: var(--modus-border) !important;
 }
 
-/* Cards, list rows, calendar grid, Keep notes */
+/* Cards, grids, Keep notes, Forms, Translate, News, Finance, Play, Fonts, Colab, Console, Voice */
 html:not([data-modus-paused]) [role="grid"],
 html:not([data-modus-paused]) [role="gridcell"],
 html:not([data-modus-paused]) [role="row"],
 html:not([data-modus-paused]) .a-u-xb-j,
 html:not([data-modus-paused]) .Q5txwe,
 html:not([data-modus-paused]) .IZ65Hb-n0tgWb,
-html:not([data-modus-paused]) .IZ65Hb-TBnied {
+html:not([data-modus-paused]) .IZ65Hb-TBnied,
+html:not([data-modus-paused]) .freebirdFormeditorViewPagePageCard,
+html:not([data-modus-paused]) .freebirdFormviewerViewFormCard,
+html:not([data-modus-paused]) .MGaLHf,
+html:not([data-modus-paused]) .SGWAac,
+html:not([data-modus-paused]) .Gk2izd,
+html:not([data-modus-paused]) .zWfAib,
+html:not([data-modus-paused]) .R3Gmyc,
+html:not([data-modus-paused]) .X9K9hf,
+html:not([data-modus-paused]) .lmt__sides_container,
+html:not([data-modus-paused]) .WFnNle,
+html:not([data-modus-paused]) .xrnccd,
+html:not([data-modus-paused]) .f9uzM,
+html:not([data-modus-paused]) .Y3v8ob,
+html:not([data-modus-paused]) .NiLAwe,
+html:not([data-modus-paused]) article,
+html:not([data-modus-paused]) .s4H5Cf,
+html:not([data-modus-paused]) .Zma6Q,
+html:not([data-modus-paused]) .VfPpkd-WsjYwc,
+html:not([data-modus-paused]) .gf-specimen,
+html:not([data-modus-paused]) .cell,
+html:not([data-modus-paused]) .codecell-input-output,
+html:not([data-modus-paused]) .output_area,
+html:not([data-modus-paused]) .cfc-panel,
+html:not([data-modus-paused]) .pcc-drawer,
+html:not([data-modus-paused]) .gv-thread-list,
+html:not([data-modus-paused]) .gv-conversation-view,
+html:not([data-modus-paused]) .card {
   background-color: var(--modus-bg-surface) !important;
   color: var(--modus-fg-main) !important;
   border-color: var(--modus-border) !important;
 }
 
+/* Maps & Earth UI chrome (sidebars, search box, info cards) — canvas tiles stay untouched */
+html:not([data-modus-paused]) #omnibox-container,
+html:not([data-modus-paused]) #searchbox,
+html:not([data-modus-paused]) .m6QErb,
+html:not([data-modus-paused]) .tTvLSc,
+html:not([data-modus-paused]) .k7jAl,
+html:not([data-modus-paused]) .Nv2PK,
+html:not([data-modus-paused]) .ZKCDEc,
+html:not([data-modus-paused]) .widget-scene-footer {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+/* Hover & selection states */
 html:not([data-modus-paused]) [role="row"]:hover,
 html:not([data-modus-paused]) [role="option"]:hover,
 html:not([data-modus-paused]) [role="menuitem"]:hover,
@@ -90,7 +191,7 @@ html:not([data-modus-paused]) [aria-current="page"] {
   color: var(--modus-fg-main) !important;
 }
 
-/* Popups, menus, dialogs */
+/* Popups, menus, dialogs, buttons */
 html:not([data-modus-paused]) [role="dialog"],
 html:not([data-modus-paused]) [role="menu"],
 html:not([data-modus-paused]) [role="listbox"],
@@ -101,7 +202,11 @@ html:not([data-modus-paused]) .docs-material-menu-button-dropdown {
   border-color: var(--modus-border) !important;
 }
 
-/* Preserve Docs/Slides/Sheets document canvas readability */
+html:not([data-modus-paused]) .VfPpkd-LgbsSe {
+  border-color: var(--modus-border) !important;
+}
+
+/* Preserve Docs/Slides/Sheets editing canvases */
 html:not([data-modus-paused]) #docs-editor-container {
   background-color: var(--modus-bg-canvas) !important;
 }
@@ -115,6 +220,16 @@ html:not([data-modus-paused]) pre,
 html:not([data-modus-paused]) kbd,
 html:not([data-modus-paused]) samp {
   font-family: var(--modus-font-mono) !important;
-  background-color: var(--modus-bg-surface) !important;
+  background-color: var(--modus-bg-elevated) !important;
   color: var(--modus-fg-alt) !important;
+  border-color: var(--modus-border) !important;
+}
+
+/* Preserve media & Maps/Earth/Docs <canvas> tiles */
+html:not([data-modus-paused]) img,
+html:not([data-modus-paused]) video,
+html:not([data-modus-paused]) canvas,
+html:not([data-modus-paused]) svg {
+  background-color: transparent !important;
+  filter: none !important;
 }

@@ -184,7 +184,7 @@ let
       "oryx.zsa.io"
     ])
 
-    # --- sites/media-social/ (19) ---
+    # --- sites/media-social/ (24) ---
     (mkSite "sites/media-social/youtube.css" [
       "youtube.com"
       "youtu.be"
@@ -199,6 +199,8 @@ let
     ])
     (mkSite "sites/media-social/netflix.css" [
       "netflix.com"
+      "www.primevideo.com"
+      "www.disneyplus.com"
     ])
     (mkSite "sites/media-social/audio-indie.css" [
       "bandcamp.com"
@@ -255,7 +257,6 @@ let
       "novelupdates.com"
       "novelbuddy.com"
       "ranobes.top"
-      "royalroad.com"
       "j-novel.club"
       "global.bookwalker.jp"
       "webtoons.com"
@@ -305,28 +306,81 @@ let
       "messenger.com"
     ])
     (mkSite "sites/media-social/social-mainstream.css" [
-      "instagram.com"
-      "threads.net"
-      "linkedin.com"
       "pinterest.com"
-      "tumblr.com"
-      "facebook.com"
+    ])
+    (mkSite "sites/media-social/facebook.css" [
+      "www.facebook.com"
+      "m.facebook.com"
+      "web.facebook.com"
+      "www.messenger.com"
+    ])
+    (mkSite "sites/media-social/instagram.css" [
+      "www.instagram.com"
+      "www.threads.net"
+    ])
+    (mkSite "sites/media-social/linkedin.css" [
+      "www.linkedin.com"
+    ])
+    (mkSite "sites/media-social/ao3.css" [
+      "archiveofourown.org"
+    ])
+    (mkSite "sites/media-social/fiction-reading.css" [
+      "www.fanfiction.net"
+      "m.fanfiction.net"
+      "www.royalroad.com"
+      "www.wattpad.com"
+      "www.scribblehub.com"
+      "www.webnovel.com"
+      "forums.spacebattles.com"
+      "forums.sufficientvelocity.com"
+      "www.gutenberg.org"
+      "standardebooks.org"
+      "archive.org"
+      "openlibrary.org"
+      "www.goodreads.com"
+      "app.thestorygraph.com"
+      "www.pixiv.net"
+      "www.tumblr.com"
+      "www.deviantart.com"
     ])
 
-    # --- sites/prod-news/ (14) ---
-    (mkSite "sites/prod-news/google-workspace.css" [
+    # --- sites/prod-news/ (15) ---
+    (mkSite "sites/prod-news/gmail.css" [
       "mail.google.com"
-      "drive.google.com"
-      "docs.google.com"
-      "sheets.google.com"
-      "slides.google.com"
-      "calendar.google.com"
-      "keep.google.com"
-      "meet.google.com"
-      "contacts.google.com"
-      "translate.google.com"
-      "forms.google.com"
     ])
+    (let
+      base = mkSite "sites/prod-news/google-workspace.css" [
+        "drive.google.com"
+        "docs.google.com"
+        "sheets.google.com"
+        "slides.google.com"
+        "calendar.google.com"
+        "keep.google.com"
+        "meet.google.com"
+        "chat.google.com"
+        "photos.google.com"
+        "contacts.google.com"
+        "tasks.google.com"
+        "translate.google.com"
+        "maps.google.com"
+        "earth.google.com"
+        "news.google.com"
+        "finance.google.com"
+        "books.google.com"
+        "play.google.com"
+        "fonts.google.com"
+        "forms.google.com"
+        "sites.google.com"
+        "colab.research.google.com"
+        "console.cloud.google.com"
+        "analytics.google.com"
+        "voice.google.com"
+      ];
+    in
+      base
+      // {
+        matches = base.matches ++ ["*://www.google.com/maps*"];
+      })
     (mkSite "sites/prod-news/microsoft-365.css" [
       "office.com"
       "outlook.live.com"
@@ -395,6 +449,13 @@ let
       "walmart.com"
       "target.com"
       "ikea.com"
+      "shopee.ph"
+      "shopee.com"
+      "shopee.sg"
+      "shopee.co.id"
+      "lazada.com.ph"
+      "lazada.com"
+      "lazada.sg"
     ])
     (mkSite "sites/prod-news/tech-news.css" [
       "arstechnica.com"

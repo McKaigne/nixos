@@ -52,8 +52,6 @@
     "miro.com",
     "lucid.app",
     "tinkercad.com",
-    "maps.google.com",
-    "earth.google.com",
     "openstreetmap.org"
   ];
 
@@ -69,9 +67,6 @@
     }
 
     if ((hostname === "figma.com" || hostname.endsWith(".figma.com")) && /^\/(design|board)(\/|$)/.test(pathname)) {
-      return true;
-    }
-    if (hostname === "docs.google.com" && /^\/(spreadsheets|presentation)(\/|$)/.test(pathname)) {
       return true;
     }
     return false;

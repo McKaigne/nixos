@@ -1,0 +1,148 @@
+/* Modus Vivendi Tinted — Fiction & Reading Sites
+ * FanFiction.net, Royal Road, Wattpad, Scribble Hub, WebNovel,
+ * SpaceBattles/SufficientVelocity (XenForo), Project Gutenberg,
+ * Standard Ebooks, Internet Archive, Open Library, Goodreads,
+ * StoryGraph, Pixiv, Tumblr, DeviantArt
+ */
+
+html:not([data-modus-paused]) {
+  color-scheme: dark !important;
+}
+
+/* Base canvas & reading typography */
+html:not([data-modus-paused]) body,
+html:not([data-modus-paused]) main,
+html:not([data-modus-paused]) #maincontent,
+html:not([data-modus-paused]) #content_wrapper,
+html:not([data-modus-paused]) #content_wrapper_inner,
+html:not([data-modus-paused]) .p-pageWrapper,
+html:not([data-modus-paused]) .p-body,
+html:not([data-modus-paused]) .page-content-wrapper,
+html:not([data-modus-paused]) #story-reading,
+html:not([data-modus-paused]) .cha-content,
+html:not([data-modus-paused]) .j_chapterWrapper,
+html:not([data-modus-paused]) #base-container,
+html:not([data-modus-paused]) .PageFrame {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+/* Navigation, headers, sidebars, footers */
+html:not([data-modus-paused]) header,
+html:not([data-modus-paused]) nav,
+html:not([data-modus-paused]) aside,
+html:not([data-modus-paused]) footer,
+html:not([data-modus-paused]) #top,
+html:not([data-modus-paused]) #topnav,
+html:not([data-modus-paused]) .p-header,
+html:not([data-modus-paused]) .p-nav,
+html:not([data-modus-paused]) .p-sectionLinks,
+html:not([data-modus-paused]) .p-footer {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+/* Story cards, chapter containers, XenForo blocks, reviews */
+html:not([data-modus-paused]) .z-list,
+html:not([data-modus-paused]) .portlet.light,
+html:not([data-modus-paused]) .fiction-info,
+html:not([data-modus-paused]) .panel,
+html:not([data-modus-paused]) .fic_row,
+html:not([data-modus-paused]) .wi_fic_wrap,
+html:not([data-modus-paused]) .block-container,
+html:not([data-modus-paused]) .message-inner,
+html:not([data-modus-paused]) .message-cell--user,
+html:not([data-modus-paused]) .message-cell--main,
+html:not([data-modus-paused]) .item-details-metadata,
+html:not([data-modus-paused]) .book-pane,
+html:not([data-modus-paused]) .review-card,
+html:not([data-modus-paused]) .ReviewCard,
+html:not([data-modus-paused]) .gr-box,
+html:not([data-modus-paused]) .BookPage__mainContent,
+html:not([data-modus-paused]) [data-testid="post"],
+html:not([data-modus-paused]) [data-hook="deviation_card"],
+html:not([data-modus-paused]) .pg-boilerplate,
+html:not([data-modus-paused]) .card {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+/* Prose reading surfaces (FFN, Royal Road, Wattpad, Scribble Hub, Gutenberg, Standard Ebooks) */
+html:not([data-modus-paused]) #storytext,
+html:not([data-modus-paused]) .chapter-content,
+html:not([data-modus-paused]) .chp_raw,
+html:not([data-modus-paused]) .storytext,
+html:not([data-modus-paused]) div.chapter,
+html:not([data-modus-paused]) .page,
+html:not([data-modus-paused]) .post_content {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+  line-height: 1.7 !important;
+}
+
+html:not([data-modus-paused]) .bbCodeBlock,
+html:not([data-modus-paused]) blockquote {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-alt) !important;
+  border-color: var(--modus-border) !important;
+}
+
+/* Dialogs, menus, popovers */
+html:not([data-modus-paused]) [role="dialog"],
+html:not([data-modus-paused]) [role="menu"],
+html:not([data-modus-paused]) [role="listbox"],
+html:not([data-modus-paused]) .menu-content {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+/* Inputs & buttons */
+html:not([data-modus-paused]) input,
+html:not([data-modus-paused]) textarea,
+html:not([data-modus-paused]) select {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) button,
+html:not([data-modus-paused]) .button,
+html:not([data-modus-paused]) .cta-btn {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) button:hover,
+html:not([data-modus-paused]) .button:hover {
+  background-color: var(--modus-bg-hover) !important;
+}
+
+html:not([data-modus-paused]) a {
+  color: var(--modus-blue) !important;
+}
+
+html:not([data-modus-paused]) a:visited {
+  color: var(--modus-accent) !important;
+}
+
+html:not([data-modus-paused]) code,
+html:not([data-modus-paused]) pre,
+html:not([data-modus-paused]) kbd,
+html:not([data-modus-paused]) samp {
+  font-family: var(--modus-font-mono) !important;
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-alt) !important;
+  border-color: var(--modus-border) !important;
+}
+
+/* Preserve media */
+html:not([data-modus-paused]) img,
+html:not([data-modus-paused]) video,
+html:not([data-modus-paused]) canvas,
+html:not([data-modus-paused]) svg {
+  background-color: transparent !important;
+}

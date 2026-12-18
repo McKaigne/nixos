@@ -1,76 +1,129 @@
 /* Modus Vivendi Tinted — Reddit (reddit.com, old.reddit.com, new.reddit.com, sh.reddit.com) */
 
 html:not([data-modus-paused]),
+html:not([data-modus-paused]):root,
 html:not([data-modus-paused]) body,
 html:not([data-modus-paused]) shreddit-app {
   --color-neutral-background: var(--modus-bg-canvas) !important;
+  --color-neutral-background-weak: var(--modus-bg-canvas) !important;
   --color-neutral-background-strong: var(--modus-bg-surface) !important;
-  --color-neutral-background-weak: var(--modus-bg-surface) !important;
   --color-neutral-background-medium: var(--modus-bg-surface) !important;
-  --color-neutral-background-hover: var(--modus-bg-hover) !important;
-  --color-neutral-background-selected: var(--modus-bg-selected) !important;
   --color-neutral-background-container: var(--modus-bg-surface) !important;
   --color-neutral-background-container-strong: var(--modus-bg-elevated) !important;
-  --color-neutral-border: var(--modus-border) !important;
-  --color-neutral-border-weak: var(--modus-border) !important;
-  --color-neutral-border-strong: var(--modus-border) !important;
+  --color-neutral-background-hover: var(--modus-bg-hover) !important;
+  --color-neutral-background-selected: var(--modus-bg-selected) !important;
+  --color-secondary-background: var(--modus-bg-surface) !important;
+  --color-secondary-background-hover: var(--modus-bg-hover) !important;
+  --color-secondary-background-selected: var(--modus-bg-selected) !important;
+  --color-primary-background: var(--modus-accent) !important;
+  --color-tone-1: var(--modus-fg-main) !important;
+  --color-tone-2: var(--modus-fg-alt) !important;
+  --color-tone-3: var(--modus-fg-dim) !important;
+  --color-tone-4: var(--modus-border) !important;
+  --color-tone-5: var(--modus-bg-elevated) !important;
+  --color-tone-6: var(--modus-bg-surface) !important;
+  --color-tone-7: var(--modus-bg-canvas) !important;
+  --color-tone-8: var(--modus-bg-canvas) !important;
+  --shreddit-content-background: var(--modus-bg-canvas) !important;
   --color-neutral-content: var(--modus-fg-main) !important;
   --color-neutral-content-strong: var(--modus-fg-main) !important;
   --color-neutral-content-weak: var(--modus-fg-dim) !important;
+  --color-neutral-border: var(--modus-border) !important;
+  --color-neutral-border-weak: var(--modus-border) !important;
+  --color-neutral-border-strong: var(--modus-border) !important;
   --color-a-default: var(--modus-accent) !important;
   --color-a-hover: var(--modus-accent2) !important;
   background-color: var(--modus-bg-canvas) !important;
   color: var(--modus-fg-main) !important;
 }
 
-/* Shreddit & New Reddit */
+/* Shreddit & New Reddit: continuous frosted glass canvas with hairline dividers */
 html:not([data-modus-paused]) reddit-header-large,
 html:not([data-modus-paused]) reddit-header-small,
-html:not([data-modus-paused]) header,
-html:not([data-modus-paused]) reddit-sidebar-nav,
-html:not([data-modus-paused]) #left-sidebar-container,
-html:not([data-modus-paused]) #right-sidebar-container,
-html:not([data-modus-paused]) aside {
-  background-color: var(--modus-bg-surface) !important;
+html:not([data-modus-paused]) header {
+  background-color: var(--modus-bg-canvas) !important;
   color: var(--modus-fg-main) !important;
-  border-color: var(--modus-border) !important;
+  border-bottom: 1px solid var(--modus-border) !important;
 }
 
-html:not([data-modus-paused]) shreddit-post,
+html:not([data-modus-paused]) reddit-sidebar-nav,
+html:not([data-modus-paused]) #left-sidebar-container {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+  border-right: 1px solid var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) shreddit-post {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+  border-bottom: 1px solid var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) shreddit-post:hover {
+  background-color: var(--modus-bg-hover) !important;
+}
+
 html:not([data-modus-paused]) shreddit-comment,
 html:not([data-modus-paused]) [data-testid="post-container"],
 html:not([data-modus-paused]) .Post {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+/* Right community card, search bar, pinned/callout panels, composer, dropdowns */
+html:not([data-modus-paused]) #right-sidebar-container,
+html:not([data-modus-paused]) aside,
+html:not([data-modus-paused]) [data-testid="subreddit-sidebar"],
+html:not([data-modus-paused]) community-highlight-card,
+html:not([data-modus-paused]) shreddit-pinned-posts-carousel,
+html:not([data-modus-paused]) faceplate-banner,
+html:not([data-modus-paused]) reddit-search-large,
+html:not([data-modus-paused]) faceplate-search-input,
+html:not([data-modus-paused]) shreddit-composer,
+html:not([data-modus-paused]) shreddit-simple-composer,
+html:not([data-modus-paused]) faceplate-dropdown-menu,
+html:not([data-modus-paused]) [role="menu"],
+html:not([data-modus-paused]) [role="dialog"] {
   background-color: var(--modus-bg-surface) !important;
   color: var(--modus-fg-main) !important;
   border-color: var(--modus-border) !important;
 }
 
-html:not([data-modus-paused]) faceplate-dropdown-menu,
-html:not([data-modus-paused]) [role="menu"],
-html:not([data-modus-paused]) [role="dialog"],
-html:not([data-modus-paused]) shreddit-composer {
-  background-color: var(--modus-bg-elevated) !important;
+/* Old Reddit & RES */
+html:not([data-modus-paused]) #header {
+  background-color: var(--modus-bg-canvas) !important;
   color: var(--modus-fg-main) !important;
-  border-color: var(--modus-border) !important;
+  border-bottom: 1px solid var(--modus-border) !important;
 }
 
-/* Old Reddit */
-html:not([data-modus-paused]) #header,
-html:not([data-modus-paused]) #sr-header-area,
+html:not([data-modus-paused]) #sr-header-area {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-dim) !important;
+  border-bottom: 1px solid var(--modus-border) !important;
+}
+
 html:not([data-modus-paused]) .side,
 html:not([data-modus-paused]) .side .spacer,
 html:not([data-modus-paused]) .titlebox,
 html:not([data-modus-paused]) .linkinfo,
-html:not([data-modus-paused]) .footer-parent {
+html:not([data-modus-paused]) .sidecontentbox .content,
+html:not([data-modus-paused]) .footer-parent,
+html:not([data-modus-paused]) .morelink,
+html:not([data-modus-paused]) .morelink a {
   background-color: var(--modus-bg-surface) !important;
   color: var(--modus-fg-main) !important;
   border-color: var(--modus-border) !important;
 }
 
+html:not([data-modus-paused]) .morelink .nub {
+  display: none !important;
+}
+
 html:not([data-modus-paused]) .tabmenu li a {
-  background-color: var(--modus-bg-elevated) !important;
-  color: var(--modus-fg-main) !important;
-  border-color: var(--modus-border) !important;
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-dim) !important;
+  border: 1px solid var(--modus-border) !important;
 }
 
 html:not([data-modus-paused]) .tabmenu li.selected a {
@@ -82,12 +135,23 @@ html:not([data-modus-paused]) .tabmenu li.selected a {
 html:not([data-modus-paused]) .content,
 html:not([data-modus-paused]) .sitetable,
 html:not([data-modus-paused]) .thing,
+html:not([data-modus-paused]) .link,
 html:not([data-modus-paused]) .comment,
+html:not([data-modus-paused]) .commentarea,
 html:not([data-modus-paused]) .comment .child,
 html:not([data-modus-paused]) .expando {
   background-color: var(--modus-bg-canvas) !important;
   color: var(--modus-fg-main) !important;
   border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .thing,
+html:not([data-modus-paused]) .link {
+  border-bottom: 1px solid var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .thing:hover {
+  background-color: var(--modus-bg-hover) !important;
 }
 
 html:not([data-modus-paused]) .comment .comment,
@@ -105,10 +169,45 @@ html:not([data-modus-paused]) .usertext-body {
   color: var(--modus-fg-main) !important;
 }
 
+html:not([data-modus-paused]) .md blockquote {
+  border-left: 3px solid var(--modus-accent) !important;
+  color: var(--modus-fg-alt) !important;
+}
+
 html:not([data-modus-paused]) .tagline,
 html:not([data-modus-paused]) .domain,
 html:not([data-modus-paused]) .flat-list li a {
   color: var(--modus-fg-dim) !important;
+}
+
+html:not([data-modus-paused]) .flair,
+html:not([data-modus-paused]) .linkflairlabel {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-alt) !important;
+  border: 1px solid var(--modus-border) !important;
+}
+
+/* RES dark & keynav classes */
+html:not([data-modus-paused]).res-nightmode body,
+html:not([data-modus-paused]) .res-nightmode .content,
+html:not([data-modus-paused]) .res .commentarea .thing,
+html:not([data-modus-paused]) .res-commentBoxes .comment {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .RES-keyNav-activeElement,
+html:not([data-modus-paused]) .RES-keyNav-activeElement .md-container {
+  background-color: var(--modus-bg-hover) !important;
+  outline: 1px solid var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .res #header-bottom-right,
+html:not([data-modus-paused]) .res .RESDialogSmall {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
 }
 
 html:not([data-modus-paused]) input,
@@ -129,9 +228,12 @@ html:not([data-modus-paused]) .thing .title:visited {
   color: var(--modus-accent2) !important;
 }
 
+/* Preserve media elements untouched */
+html:not([data-modus-paused]) img,
 html:not([data-modus-paused]) video,
-html:not([data-modus-paused]) shreddit-player,
-html:not([data-modus-paused]) img {
+html:not([data-modus-paused]) canvas,
+html:not([data-modus-paused]) svg,
+html:not([data-modus-paused]) shreddit-player {
   filter: none !important;
 }
 
@@ -140,7 +242,7 @@ html:not([data-modus-paused]) pre,
 html:not([data-modus-paused]) .md pre,
 html:not([data-modus-paused]) .md code {
   font-family: var(--modus-font-mono) !important;
-  background-color: var(--modus-bg-elevated) !important;
+  background-color: var(--modus-bg-surface) !important;
   color: var(--modus-fg-main) !important;
   border-color: var(--modus-border) !important;
 }

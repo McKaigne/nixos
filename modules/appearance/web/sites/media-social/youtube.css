@@ -32,6 +32,14 @@ html:not([data-modus-paused]) ytmusic-app {
   color: var(--modus-fg-main) !important;
 }
 
+/* Disable Ambient Mode bleed */
+html:not([data-modus-paused]) #cinematics,
+html:not([data-modus-paused]) ytd-watch-flexy #cinematics,
+html:not([data-modus-paused]) #cinematics-container {
+  display: none !important;
+}
+
+/* Main canvas & layout containers */
 html:not([data-modus-paused]) body,
 html:not([data-modus-paused]) #page-manager,
 html:not([data-modus-paused]) #content,
@@ -39,25 +47,52 @@ html:not([data-modus-paused]) ytd-browse,
 html:not([data-modus-paused]) ytd-watch-flexy,
 html:not([data-modus-paused]) ytd-search,
 html:not([data-modus-paused]) #primary,
-html:not([data-modus-paused]) #secondary {
+html:not([data-modus-paused]) #secondary,
+html:not([data-modus-paused]) ytd-two-column-browse-results-renderer,
+html:not([data-modus-paused]) ytd-rich-grid-renderer {
   background-color: var(--modus-bg-canvas) !important;
   color: var(--modus-fg-main) !important;
 }
 
+/* Seamless continuous frosted glass chrome with hairline dividers */
 html:not([data-modus-paused]) #masthead-container,
 html:not([data-modus-paused]) ytd-masthead,
+html:not([data-modus-paused]) #frosted-glass.ytd-masthead,
+html:not([data-modus-paused]) #background.ytd-masthead {
+  background-color: var(--modus-bg-canvas) !important;
+  background-image: none !important;
+  color: var(--modus-fg-main) !important;
+  border-bottom: 1px solid var(--modus-border) !important;
+  box-shadow: none !important;
+}
+
 html:not([data-modus-paused]) #guide-content,
 html:not([data-modus-paused]) #guide-inner-content,
 html:not([data-modus-paused]) tp-yt-app-drawer #contentContainer,
-html:not([data-modus-paused]) ytd-mini-guide-renderer,
+html:not([data-modus-paused]) ytd-mini-guide-renderer {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+  border-right: 1px solid var(--modus-border) !important;
+}
+
 html:not([data-modus-paused]) ytd-mini-guide-entry-renderer,
-html:not([data-modus-paused]) ytmusic-nav-bar,
-html:not([data-modus-paused]) ytmusic-player-bar {
-  background-color: var(--modus-bg-surface) !important;
+html:not([data-modus-paused]) ytd-guide-entry-renderer {
+  background-color: var(--modus-bg-canvas) !important;
   color: var(--modus-fg-main) !important;
   border-color: var(--modus-border) !important;
 }
 
+html:not([data-modus-paused]) ytd-mini-guide-entry-renderer:hover,
+html:not([data-modus-paused]) ytd-guide-entry-renderer:hover,
+html:not([data-modus-paused]) ytd-guide-entry-renderer[active] {
+  background-color: var(--modus-bg-hover) !important;
+}
+
+html:not([data-modus-paused]) ytd-guide-section-renderer {
+  border-bottom: 1px solid var(--modus-border) !important;
+}
+
+/* Search box & autocomplete dropdown */
 html:not([data-modus-paused]) ytd-searchbox #container.ytd-searchbox,
 html:not([data-modus-paused]) yt-searchbox .ytSearchboxComponentInputBox,
 html:not([data-modus-paused]) input#search,
@@ -65,53 +100,140 @@ html:not([data-modus-paused]) .ytSearchboxComponentInput {
   background-color: var(--modus-bg-surface) !important;
   color: var(--modus-fg-main) !important;
   border-color: var(--modus-border) !important;
+  box-shadow: none !important;
+}
+
+html:not([data-modus-paused]) yt-searchbox .ytSearchboxComponentInputBoxHasFocus,
+html:not([data-modus-paused]) ytd-searchbox #container.ytd-searchbox[has-focus] {
+  border-color: var(--modus-accent) !important;
 }
 
 html:not([data-modus-paused]) #search-icon-legacy.ytd-searchbox,
-html:not([data-modus-paused]) .ytSearchboxComponentSearchButton {
+html:not([data-modus-paused]) .ytSearchboxComponentSearchButton,
+html:not([data-modus-paused]) .ytSearchboxComponentSearchButtonDark {
   background-color: var(--modus-bg-elevated) !important;
   color: var(--modus-fg-main) !important;
   border-color: var(--modus-border) !important;
 }
 
+html:not([data-modus-paused]) .ytSearchboxComponentSuggestionsContainer,
+html:not([data-modus-paused]) .ytSearchboxComponentReportButton,
+html:not([data-modus-paused]) .gstl_50 .sbdd_b,
+html:not([data-modus-paused]) .sbsb_a,
+html:not([data-modus-paused]) .sbsb_b {
+  background-color: var(--modus-bg-elevated) !important;
+  color: var(--modus-fg-main) !important;
+  border: 1px solid var(--modus-border) !important;
+  box-shadow: none !important;
+}
+
+html:not([data-modus-paused]) .ytSearchboxComponentSuggestion:hover,
+html:not([data-modus-paused]) .ytSearchboxComponentSuggestionActive,
+html:not([data-modus-paused]) .sbsb_c:hover,
+html:not([data-modus-paused]) .sbsb_d {
+  background-color: var(--modus-bg-hover) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+/* Menus, popups & player overlays */
 html:not([data-modus-paused]) tp-yt-paper-dialog,
 html:not([data-modus-paused]) ytd-multi-page-menu-renderer,
 html:not([data-modus-paused]) tp-yt-paper-listbox,
 html:not([data-modus-paused]) ytd-menu-popup-renderer,
 html:not([data-modus-paused]) .ytp-popup,
-html:not([data-modus-paused]) .ytp-settings-menu,
-html:not([data-modus-paused]) .sbsb_a {
+html:not([data-modus-paused]) .ytp-settings-menu {
   background-color: var(--modus-bg-elevated) !important;
   color: var(--modus-fg-main) !important;
   border: 1px solid var(--modus-border) !important;
 }
 
+/* Feed filter chips bar */
+html:not([data-modus-paused]) #chips-wrapper,
 html:not([data-modus-paused]) #chips-wrapper.ytd-feed-filter-chip-bar-renderer,
 html:not([data-modus-paused]) yt-chip-cloud-renderer {
   background-color: var(--modus-bg-canvas) !important;
+  border-bottom: 1px solid var(--modus-border) !important;
 }
 
+html:not([data-modus-paused]) #left-arrow.ytd-feed-filter-chip-bar-renderer,
+html:not([data-modus-paused]) #right-arrow.ytd-feed-filter-chip-bar-renderer {
+  background: var(--modus-bg-canvas) !important;
+}
+
+html:not([data-modus-paused]) yt-chip-cloud-chip-renderer,
 html:not([data-modus-paused]) yt-chip-cloud-chip-renderer[chip-style="STYLE_DEFAULT"],
-html:not([data-modus-paused]) yt-chip-cloud-chip-renderer[chip-style="STYLE_HOME_FILTER"] {
+html:not([data-modus-paused]) yt-chip-cloud-chip-renderer[chip-style="STYLE_HOME_FILTER"],
+html:not([data-modus-paused]) yt-chip-cloud-chip-renderer[chip-style="STYLE_REFRESH_TO_NOVEL_CHIP"],
+html:not([data-modus-paused]) yt-chip-cloud-chip-renderer .ytChipShapeChip {
   background-color: var(--modus-bg-surface) !important;
   color: var(--modus-fg-main) !important;
   border: 1px solid var(--modus-border) !important;
 }
 
-html:not([data-modus-paused]) yt-chip-cloud-chip-renderer[selected] {
+html:not([data-modus-paused]) yt-chip-cloud-chip-renderer:hover,
+html:not([data-modus-paused]) yt-chip-cloud-chip-renderer .ytChipShapeChip:hover {
+  background-color: var(--modus-bg-hover) !important;
+}
+
+html:not([data-modus-paused]) yt-chip-cloud-chip-renderer[selected],
+html:not([data-modus-paused]) yt-chip-cloud-chip-renderer[selected] .ytChipShapeChip,
+html:not([data-modus-paused]) yt-chip-cloud-chip-renderer .ytChipShapeActive {
   background-color: var(--modus-bg-selected) !important;
   color: var(--modus-fg-main) !important;
-  border-color: var(--modus-accent) !important;
+  border: 1px solid var(--modus-accent) !important;
+}
+
+/* Video cards */
+html:not([data-modus-paused]) ytd-rich-item-renderer,
+html:not([data-modus-paused]) ytd-video-renderer,
+html:not([data-modus-paused]) ytd-compact-video-renderer,
+html:not([data-modus-paused]) ytd-grid-video-renderer {
+  background-color: transparent !important;
+  color: var(--modus-fg-main) !important;
+  border-radius: 8px !important;
+}
+
+html:not([data-modus-paused]) ytd-rich-item-renderer:hover,
+html:not([data-modus-paused]) ytd-video-renderer:hover,
+html:not([data-modus-paused]) ytd-compact-video-renderer:hover,
+html:not([data-modus-paused]) ytd-grid-video-renderer:hover {
+  background-color: var(--modus-bg-hover) !important;
+}
+
+/* Watch page: metadata, description, tonal buttons, comments, playlist, live chat */
+html:not([data-modus-paused]) ytd-watch-metadata {
+  background-color: transparent !important;
+  color: var(--modus-fg-main) !important;
 }
 
 html:not([data-modus-paused]) #description.ytd-watch-metadata,
 html:not([data-modus-paused]) ytd-watch-metadata #description-inner,
-html:not([data-modus-paused]) ytd-playlist-panel-renderer #container,
-html:not([data-modus-paused]) ytd-live-chat-frame,
-html:not([data-modus-paused]) yt-live-chat-renderer {
+html:not([data-modus-paused]) ytd-playlist-panel-renderer #container {
   background-color: var(--modus-bg-surface) !important;
   color: var(--modus-fg-main) !important;
-  border-color: var(--modus-border) !important;
+  border: 1px solid var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) ytd-playlist-panel-video-renderer:hover {
+  background-color: var(--modus-bg-hover) !important;
+}
+
+html:not([data-modus-paused]) ytd-playlist-panel-video-renderer[selected] {
+  background-color: var(--modus-bg-selected) !important;
+}
+
+html:not([data-modus-paused]) .yt-spec-button-shape-next--tonal {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border: 1px solid var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) .yt-spec-button-shape-next--tonal:hover {
+  background-color: var(--modus-bg-hover) !important;
+}
+
+html:not([data-modus-paused]) ytd-comment-thread-renderer {
+  border-bottom: 1px solid var(--modus-border) !important;
 }
 
 html:not([data-modus-paused]) ytd-comment-renderer,
@@ -119,6 +241,57 @@ html:not([data-modus-paused]) ytd-comment-view-model {
   color: var(--modus-fg-main) !important;
 }
 
+html:not([data-modus-paused]) ytd-live-chat-frame,
+html:not([data-modus-paused]) yt-live-chat-renderer,
+html:not([data-modus-paused]) yt-live-chat-header-renderer,
+html:not([data-modus-paused]) yt-live-chat-message-input-renderer,
+html:not([data-modus-paused]) yt-live-chat-item-list-renderer {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) yt-live-chat-text-message-renderer {
+  color: var(--modus-fg-main) !important;
+}
+
+/* Shorts */
+html:not([data-modus-paused]) ytd-shorts,
+html:not([data-modus-paused]) ytd-reel-video-renderer,
+html:not([data-modus-paused]) #shorts-container,
+html:not([data-modus-paused]) ytd-reel-player-overlay-renderer {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+/* YouTube Music */
+html:not([data-modus-paused]) ytmusic-app-layout,
+html:not([data-modus-paused]) ytmusic-browse-response,
+html:not([data-modus-paused]) ytmusic-search-page,
+html:not([data-modus-paused]) ytmusic-player-page {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+}
+
+html:not([data-modus-paused]) ytmusic-nav-bar,
+html:not([data-modus-paused]) ytmusic-guide-renderer {
+  background-color: var(--modus-bg-canvas) !important;
+  color: var(--modus-fg-main) !important;
+  border-color: var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) ytmusic-player-bar,
+html:not([data-modus-paused]) ytmusic-player-queue-item {
+  background-color: var(--modus-bg-surface) !important;
+  color: var(--modus-fg-main) !important;
+  border-top: 1px solid var(--modus-border) !important;
+}
+
+html:not([data-modus-paused]) ytmusic-player-queue-item[selected] {
+  background-color: var(--modus-bg-selected) !important;
+}
+
+/* Typography & links */
 html:not([data-modus-paused]) a.yt-simple-endpoint,
 html:not([data-modus-paused]) .yt-core-attributed-string__link {
   color: var(--modus-accent) !important;
@@ -136,8 +309,10 @@ html:not([data-modus-paused]) #owner-sub-count {
 }
 
 /* Preserve video player, thumbnails, and channel avatars untouched */
+html:not([data-modus-paused]) video,
 html:not([data-modus-paused]) .html5-video-player,
 html:not([data-modus-paused]) .html5-video-player video,
+html:not([data-modus-paused]) img,
 html:not([data-modus-paused]) ytd-thumbnail img,
 html:not([data-modus-paused]) yt-img-shadow img {
   filter: none !important;
