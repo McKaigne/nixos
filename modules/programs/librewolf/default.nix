@@ -355,43 +355,12 @@ in {
         m.bg-inactive
       ] (builtins.readFile file);
 
-    # Dark Reader's Modus Vivendi Tinted config:
-    # - detectDarkTheme = false prevents false-positive dark-theme skips when
-    #   browser.tabs.allow_transparent_browser leaves unstyled pages transparent.
-    # - syncSettings = false stops Firefox Sync from reverting engine to cssFilter.
-    # - immediateModify = true themes restored/background tabs without a refresh.
-    darkreaderSettings = builtins.toJSON {
-      enabled = true;
-      enabledByDefault = true;
+    # Dark Reader's Modus Vivendi Tinted config (detectDarkTheme = false keeps
+    # transparent-browser glass intact; shared disabledFor skips gov/edu/bank).
+    mkDarkReader = import ../../appearance/_darkreader.nix;
+    darkreaderSettings = mkDarkReader {
+      inherit m;
       detectDarkTheme = false;
-      syncSettings = false;
-      automation = {
-        enabled = false;
-        mode = "";
-        behavior = "OnOff";
-      };
-      theme = {
-        mode = 1;
-        brightness = 100;
-        contrast = 100;
-        grayscale = 0;
-        sepia = 0;
-        useFont = false;
-        fontFamily = "Open Sans";
-        textStroke = 0;
-        engine = "dynamicTheme";
-        stylesheet = "";
-        darkSchemeBackgroundColor = m.bg-main;
-        darkSchemeTextColor = m.fg-main;
-        lightSchemeBackgroundColor = "#dcdad7";
-        lightSchemeTextColor = "#181a1b";
-        scrollbarColor = "";
-        selectionColor = "auto";
-        styleSystemControls = false;
-        lightColorScheme = "Default";
-        darkColorScheme = "Default";
-        immediateModify = true;
-      };
     };
 
     # Every extension's toolbar button lives in the puzzle-piece menu.

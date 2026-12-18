@@ -28,14 +28,15 @@
         button_background = [29 34 53];
       };
     });
-    modusWeb = import ../../appearance/web/_mk-extension.nix {inherit pkgs;};
+    m = import ../../appearance/_modus.nix;
+    mkDarkReader = import ../../appearance/_darkreader.nix;
     heliumUnwrapped = pkgs.helium-widevine;
     helium = heliumUnwrapped.overrideAttrs (oldAttrs: {
       postFixup =
         (oldAttrs.postFixup or "")
         + ''
           wrapProgram "$out/bin/helium" \
-            --add-flags "--enable-features=WaylandWindowDecorations,HeliumMiddleClickAutoscroll --load-extension=${modusTheme},${modusWeb}"
+            --add-flags "--enable-features=WaylandWindowDecorations,HeliumMiddleClickAutoscroll --load-extension=${modusTheme}"
         '';
     });
     widevine = "${pkgs.widevine-cdm}/share/google/chrome/WidevineCdm";
@@ -52,6 +53,12 @@
 
     xdg.configFile."net.imput.helium/WidevineCdm/latest-component-updated-widevine-cdm".text =
       builtins.toJSON {Path = widevine;};
+
+    # Import once in Helium Dark Reader: Settings, Manage settings, Import settings.
+    xdg.configFile."darkreader/modus-vivendi-tinted-helium.json".text = mkDarkReader {
+      inherit m;
+      detectDarkTheme = true;
+    };
 
     # Non-frameless (zen_mode = false) with no Chromium-drawn window frame
     # (custom_chrome_frame = false, keeping Umbriel borderless tiling without

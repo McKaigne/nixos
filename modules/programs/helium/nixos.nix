@@ -15,9 +15,12 @@
       defaultSearchProviderEnabled = true;
       defaultSearchProviderSearchURL = "https://www.google.com/search?q={searchTerms}";
 
-      # Kept barebones: Helium ships uBlock Origin built in, and modus-web
-      # (loaded unpacked via home.nix) replaces Dark Reader.
-      extensions = [];
+      # Kept barebones: Helium ships uBlock Origin built in, and Dark Reader
+      # (configured with detectDarkTheme = true via darkreader/modus-vivendi-tinted-helium.json)
+      # provides Modus #0d0e1c fallback for light-only sites while native dark sites stay native.
+      extensions = [
+        "eimadpbcbfnmbkopoojfekhnkhdbieeh" # Dark Reader
+      ];
 
       extraOpts = {
         # Let Helium follow the GTK Modus Vivendi Tinted theme (configured via
