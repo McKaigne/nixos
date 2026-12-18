@@ -146,10 +146,10 @@
 
 ;;; Padding & Window State
 
-;; 34px height at 74% ascent yields ~25px ascent + 9px descent for an airy
-;; lambda-line bar height across all states.
+;; 34px height at 68% ascent yields ~23px ascent + 11px descent so Lilex text
+;; sits vertically centered inside the airy lambda-line bar across all states.
 (defconst geoline--pad
-  (propertize " " 'display '(space :width (0) :height (34) :ascent 74))
+  (propertize " " 'display '(space :width (0) :height (34) :ascent 68))
   "Zero-width vertical cushion giving the bar balanced top/bottom padding.")
 
 (defvar-local geo--header-line-padded nil
@@ -285,10 +285,10 @@
         (let* ((shape
                 (pcase state
                   ('normal "<circle cx=\"8\" cy=\"8\" r=\"5.4\"/>")
-                  ('insert "<polygon points=\"8,2.6 13.6,12.6 2.4,12.6\"/>")
-                  ('motion "<polygon points=\"8,2.2 13.6,8 8,13.8 2.4,8\"/>")
+                  ('insert "<polygon points=\"8,3.0 13.6,13.0 2.4,13.0\"/>")
+                  ('motion "<polygon points=\"8,2.4 13.6,8 8,13.6 2.4,8\"/>")
                   ('keypad (format "<polygon points=\"%s\"/>"
-                                   (geoline--regular-polygon-points 5 8.0 8.2 5.6)))
+                                   (geoline--regular-polygon-points 5 8.0 8.53 5.6)))
                   ('beacon (format "<polygon points=\"%s\"/>"
                                    (geoline--regular-polygon-points 6 8.0 8.0 5.6)))
                   (_ "<circle cx=\"8\" cy=\"8\" r=\"5.4\"/>")))
@@ -297,11 +297,31 @@
                      color shape))
                (img (create-image svg 'svg t
                                   :scale 0.5
-                                  :ascent 'center
+                                  :ascent 88
                                   :mask 'heuristic))
                (str (propertize " " 'display img)))
           (puthash key str geoline--svg-cache)
           str))))
+
+(defun geoline--divider ()
+  "Render a neutral gray 2x16px vertical strip (or TTY `│')."
+  (let ((active (geoline--active-p)))
+    (if (and (display-graphic-p) (image-type-available-p 'svg))
+        (let* ((color (if active
+                          (or (face-foreground 'geoline-status-rw nil t) "#44475a")
+                        (or (face-foreground 'geoline-status-inactive nil t) "#2a2d3e")))
+               (key (cons 'divider color)))
+          (or (gethash key geoline--svg-cache)
+              (let* ((svg (format
+                           "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"4\" height=\"32\" viewBox=\"0 0 2 16\"><rect x=\"0\" y=\"0\" width=\"2\" height=\"16\" fill=\"%s\"/></svg>"
+                           color))
+                     (img (create-image svg 'svg t
+                                        :scale 0.5
+                                        :ascent 88))
+                     (str (propertize " " 'display img)))
+                (puthash key str geoline--svg-cache)
+                str)))
+      (propertize "│" 'face (if active 'geoline-status-rw 'geoline-status-inactive)))))
 
 (defun geoline--meow ()
   "Render the active Meow state as a 2x Retina SVG polygon (or TTY Unicode)."
@@ -632,15 +652,25 @@ never strips the face."
         ""))))
 
 (defconst geoline--format
-  `((:eval (if (display-graphic-p) "  " " "))
-    (:eval (when (display-graphic-p) geoline--pad))
+  `((:eval (when (display-graphic-p) geoline--pad))
+    (:eval (if (display-graphic-p)
+               (propertize " " 'display '(space :width (12)))
+             " "))
     (:eval (geoline--meow))
-    (:eval (if (display-graphic-p) "  " " "))
+    (:eval (if (display-graphic-p)
+               (propertize " " 'display '(space :width (12)))
+             " "))
+    (:eval (geoline--divider))
+    (:eval (if (display-graphic-p)
+               (propertize " " 'display '(space :width (12)))
+             " "))
     (:eval (geoline--buffer))
     "  "
     mode-line-format-right-align
     (:eval (geoline--right))
-    (:eval (if (display-graphic-p) "  " " ")))
+    (:eval (if (display-graphic-p)
+               (propertize " " 'display '(space :width (14)))
+             " ")))
   "Compiled `mode-line-format' specification for `geoline-mode'.")
 
 (defun geoline--refresh-focus (&rest _)
