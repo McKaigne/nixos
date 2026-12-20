@@ -53,8 +53,17 @@
       sentence-end-double-space nil)
 (make-directory (geo-state-file "desktop/") t)
 (make-directory (geo-state-file "tabspaces/") t)
+;; Recognize non-Git workspaces (binder notebooks and Nix/direnv learning
+;; suites) as `project.el' roots for `eglot', `geo-project-compile', and
+;; `geoline', and skip heavy build/cache dirs since non-VC projects do not
+;; read `.gitignore'.
 (with-eval-after-load 'project
-  (add-to-list 'project-vc-extra-root-markers ".binder.el"))
+  (dolist (marker '(".binder.el" ".envrc" "shell.nix"))
+    (add-to-list 'project-vc-extra-root-markers marker))
+  (dolist (dir '(".direnv/" ".zig-cache/" "zig-out/" "zig-pkg/"
+                 "target/" "build/" "node_modules/" "__pycache__/"
+                 ".pytest_cache/" ".koans-cache/"))
+    (add-to-list 'project-vc-ignores dir)))
 ;; Keep backup and auto-save directories owner-only regardless of umask.
 (dolist (dir '("auto-save/" "backup/"))
   (let ((path (geo-state-file dir)))
