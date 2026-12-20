@@ -122,8 +122,20 @@ in {
     ];
   };
 
-  flake.modules.homeManager.gaming = {pkgs, ...}: let
+  flake.modules.homeManager.gaming = {
+    config,
+    lib,
+    pkgs,
+    ...
+  }: let
     m = import ../../appearance/_modus.nix;
+    style = import ../../appearance/_style.nix;
+    heroicDir = "${config.xdg.configHome}/heroic";
+    heroicThemesDir = "${heroicDir}/themes";
+    heroicConfig = "${heroicDir}/config.json";
+    heroicStoreDir = "${heroicDir}/store";
+    heroicStoreConfig = "${heroicStoreDir}/config.json";
+    prismCfg = "${config.xdg.dataHome}/PrismLauncher/prismlauncher.cfg";
   in {
     programs.mangohud = {
       enable = true;
@@ -181,5 +193,220 @@ in {
       "proton-runners/proton-ge".source = pkgs.proton-ge-bin.steamcompattool;
       "proton-runners/proton-cachyos".source = pkgs.proton-cachyos-bin.steamcompattool;
     };
+
+    # Heroic 2.22.4 custom theme (injected as `<style class="customTheme">` with
+    # `document.body.className = "modus-vivendi-tinted"` via `getThemeCSS`).
+    # Flat `#0d0e1c` surfaces match Umbriel's `crisp-glass` pedestal 1:1.
+    xdg.configFile."heroic/themes/modus-vivendi-tinted.css" = {
+      force = true;
+      text = ''
+        :root,
+        body.modus-vivendi-tinted {
+          --default-primary-font-family: "${style.sansFont}", sans-serif;
+          --default-secondary-font-family: "${style.sansFont}", sans-serif;
+          --primary-font-family: "${style.sansFont}", sans-serif;
+          --secondary-font-family: "${style.sansFont}", sans-serif;
+          --actions-font-family: "${style.sansFont}", sans-serif;
+          --content-font-family: "${style.sansFont}", sans-serif;
+        }
+
+        body.modus-vivendi-tinted {
+          --background: ${m.bg-main};
+          --body-background: ${m.bg-main};
+          --background-darker: ${m.bg-main};
+          --background-darker-80: ${m.rgba m.bg-main 0.85};
+          --current-background: ${m.bg-main};
+          --navbar-background: ${m.bg-main};
+          --sidebar-background: ${m.bg-main};
+          --gradient-body-background: ${m.bg-main};
+          --background-gradient: ${m.bg-main};
+
+          --navbar-active-background: ${m.bg-dim};
+          --input-background: ${m.bg-dim};
+          --modal-background: ${m.bg-dim};
+          --modal-border: ${m.bg-inactive};
+          --modal-backdrop: ${m.rgba m.bg-main 0.8};
+          --icons-background: ${m.bg-dim};
+          --search-bar-background: ${m.bg-dim};
+          --search-bar-border: ${m.bg-inactive};
+          --background-secondary: ${m.bg-dim};
+          --tour-popup-background: ${m.bg-dim};
+
+          --background-hover: ${m.bg-inactive};
+          --background-light: ${m.bg-inactive};
+          --background-lighter: ${m.bg-inactive};
+          --divider: ${m.bg-inactive};
+          --sidebar-divider-color: ${m.bg-inactive};
+          --sidebar-active-item-background: ${m.selected};
+
+          --osk-background: ${m.bg-main};
+          --osk-button-background: ${m.bg-dim};
+          --osk-button-border: ${m.bg-inactive};
+          --controller-hints-background: transparent;
+
+          --neutral-01: ${m.bg-main};
+          --neutral-02: ${m.bg-dim};
+          --neutral-03: ${m.bg-inactive};
+          --neutral-04: ${m.bg-active};
+          --neutral-05: ${m.fg-dim};
+          --neutral-06: ${m.fg-alt};
+          --neutral-07: ${m.fg-main};
+          --neutral-08: ${m.fg-main};
+
+          --text-default: ${m.fg-main};
+          --text-title: ${m.fg-main};
+          --text-primary: ${m.fg-main};
+          --text-secondary: ${m.fg-dim};
+          --text-muted: ${m.fg-dim};
+          --text-tertiary: ${m.bg-main};
+          --text-quartenary: ${m.bg-active};
+          --text-hover: ${m.accent};
+
+          --navbar-accent: ${m.fg-main};
+          --navbar-active: ${m.on-selected};
+          --navbar-inactive: ${m.fg-dim};
+          --action-icon: ${m.fg-dim};
+          --action-icon-hover: ${m.accent};
+          --action-icon-active: ${m.fg-main};
+          --icon-disabled: ${m.bg-active};
+
+          --accent: ${m.accent};
+          --accent-overlay: ${m.fg-alt};
+          --accent-02: ${m.rgba m.selected 0.5};
+          --primary: ${m.blue-warmer};
+          --primary-hover: ${m.blue};
+          --primary-active: ${m.fg-alt};
+          --primary-button: ${m.blue-warmer};
+          --primary-button-hover: ${m.blue};
+          --secondary: ${m.accent};
+          --secondary-hover: ${m.accent3};
+          --secondary-button: ${m.accent};
+          --secondary-button-overlay: ${m.fg-alt};
+          --play-button: ${m.green};
+          --install-button: ${m.blue-warmer};
+          --install-button-hover: ${m.blue};
+          --download-button: ${m.blue-warmer};
+          --download-button-overlay: ${m.blue};
+          --disabled-button: ${m.bg-inactive};
+          --disabled-button-overlay: ${m.bg-active};
+          --button-stroke: ${m.accent};
+          --link-highlight: ${m.accent};
+
+          --success: ${m.green};
+          --success-hover: ${m.green-intense};
+          --success-button: ${m.green};
+          --status-success: ${m.green};
+          --status-success-hover: ${m.green-intense};
+          --danger: ${m.red};
+          --danger-hover: ${m.red-intense};
+          --status-danger: ${m.red};
+          --status-danger-hover: ${m.red-intense};
+          --warning: ${m.yellow-warmer};
+          --warning-hover: ${m.yellow};
+          --status-warning: ${m.yellow-warmer};
+          --status-warning-hover: ${m.yellow};
+          --status-info: ${m.cyan};
+          --status-info-hover: ${m.cyan-warmer};
+          --cancel-button: ${m.yellow-warmer};
+          --cancel-button-overlay: ${m.yellow};
+          --stop-button: ${m.red};
+
+          --anticheat-denied: ${m.red};
+          --anticheat-broken: ${m.yellow-warmer};
+          --anticheat-running: ${m.blue-warmer};
+          --anticheat-supported: ${m.green};
+          --anticheat-planned: ${m.accent};
+        }
+
+        /* Heroic's App.css overrides these custom properties directly on .Sidebar
+           and .Sidebar__item, so override at matching element specificity. */
+        body.modus-vivendi-tinted .Sidebar {
+          --sidebar-background: ${m.bg-main};
+          --sidebar-divider-color: ${m.bg-inactive};
+        }
+
+        body.modus-vivendi-tinted .Sidebar .Sidebar__item {
+          --sidebar-item-inactive-text-color: ${m.fg-dim};
+          --sidebar-hover-text-color: ${m.fg-main};
+          --sidebar-item-active-text-color: ${m.on-selected};
+          --sidebar-active-item-background: ${m.selected};
+        }
+
+        body.modus-vivendi-tinted code,
+        body.modus-vivendi-tinted pre,
+        body.modus-vivendi-tinted .log-box,
+        body.modus-vivendi-tinted .progressDialog.log-box {
+          font-family: "${style.font}", monospace;
+        }
+      '';
+    };
+
+    # Seed Heroic's GlobalConfig (`config.json` -> `defaultSettings.customThemesPath`)
+    # and electron-store (`store/config.json` -> `theme`), preserving all user keys.
+    home.activation.heroicModus = lib.hm.dag.entryAfter ["writeBoundary"] ''
+      cfg=${lib.escapeShellArg heroicConfig}
+      cfgDir=${lib.escapeShellArg heroicDir}
+      themesDir=${lib.escapeShellArg heroicThemesDir}
+      storeCfg=${lib.escapeShellArg heroicStoreConfig}
+      storeDir=${lib.escapeShellArg heroicStoreDir}
+      defaultWinePrefix=${lib.escapeShellArg "${config.home.homeDirectory}/Games/Heroic/Prefixes/shared"}
+
+      if [ -n "''${DRY_RUN_CMD:-}" ]; then
+        echo "Would configure Heroic customThemesPath and Modus Vivendi Tinted theme"
+      elif ${pkgs.procps}/bin/pgrep -x heroic >/dev/null 2>&1 \
+        || ${pkgs.procps}/bin/pgrep -f 'heroic/resources/app\.asar' >/dev/null 2>&1; then
+        echo "warning: Heroic is running; close it and activate again to update its theme config" >&2
+      else
+        patch_json() {
+          target="$1"
+          dir="$2"
+          shift 2
+          ${pkgs.coreutils}/bin/mkdir -p "$dir"
+          tmp="$(${pkgs.coreutils}/bin/mktemp "$dir/.config.XXXXXX")"
+          if [ -f "$target" ]; then
+            ${pkgs.jq}/bin/jq "$@" "$target" > "$tmp"
+            ${pkgs.coreutils}/bin/chmod --reference="$target" "$tmp"
+          else
+            ${pkgs.jq}/bin/jq -n "$@" > "$tmp"
+            ${pkgs.coreutils}/bin/chmod 600 "$tmp"
+          fi
+          if [ -f "$target" ] && ${pkgs.diffutils}/bin/cmp -s "$target" "$tmp"; then
+            ${pkgs.coreutils}/bin/rm -f "$tmp"
+          else
+            ${pkgs.coreutils}/bin/mv "$tmp" "$target"
+          fi
+        }
+
+        # Preserve winePrefix when seeding config.json before Heroic's first run,
+        # since GlobalConfigV0.getSettings() spreads `winePrefix` explicitly.
+        patch_json "$cfg" "$cfgDir" \
+          --arg themesDir "$themesDir" \
+          --arg defaultWinePrefix "$defaultWinePrefix" \
+          '.version = (.version // "v0")
+           | .defaultSettings = ((.defaultSettings // {})
+             | .customThemesPath = $themesDir
+             | if has("winePrefix") then . else .winePrefix = $defaultWinePrefix end)'
+
+        patch_json "$storeCfg" "$storeDir" \
+          '.theme = "modus-vivendi-tinted.css"'
+      fi
+    '';
+
+    # Prism Launcher uses Qt6 via qt6ct (`ApplicationTheme=system` -> ModusVivendiTinted);
+    # seed `breeze_dark` icons so dark-background glyphs stay legible on `#0d0e1c`.
+    home.activation.prismLauncherModus = lib.hm.dag.entryAfter ["writeBoundary"] ''
+      prismCfg=${lib.escapeShellArg prismCfg}
+      prismDir="$(${pkgs.coreutils}/bin/dirname "$prismCfg")"
+
+      if [ -n "''${DRY_RUN_CMD:-}" ]; then
+        echo "Would configure Prism Launcher system theme and dark icon pack"
+      elif ${pkgs.procps}/bin/pgrep -x prismlauncher >/dev/null 2>&1; then
+        echo "warning: Prism Launcher is running; close it and activate again to update its theme config" >&2
+      else
+        ${pkgs.coreutils}/bin/mkdir -p "$prismDir"
+        ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file "$prismCfg" --group General --key ApplicationTheme system
+        ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file "$prismCfg" --group General --key IconTheme breeze_dark
+      fi
+    '';
   };
 }

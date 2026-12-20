@@ -149,6 +149,27 @@ in {
           inline_height = 20;
           show_preview = true;
           update_check = false;
+          theme.name = "modus-vivendi-tinted";
+        };
+        themes."modus-vivendi-tinted" = {
+          theme.name = "modus-vivendi-tinted";
+          colors = {
+            AlertInfo = m.green;
+            AlertWarn = m.yellow;
+            AlertError = m.red;
+            Annotation = m.fg-dim;
+            Base = m.fg-main;
+            Guidance = m.fg-alt;
+            Important = m.accent;
+            Title = m.accent3;
+            Muted = m.fg-dim;
+            SyntaxCommand = m.syntax.fnname;
+            SyntaxFlag = m.syntax.keyword;
+            SyntaxString = m.syntax.string;
+            SyntaxVariable = m.syntax.variable;
+            SyntaxOperator = m.fg-main;
+            SyntaxComment = m.syntax.comment;
+          };
         };
       };
 

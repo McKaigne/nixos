@@ -33,4 +33,27 @@ in ''
     background-color: ${m.bg-inactive};
     margin: 4px 6px;
   }
+  QTabWidget::pane {
+    border: 1px solid ${m.bg-inactive};
+  }
+  QGroupBox {
+    border: 1px solid ${m.bg-inactive};
+    border-radius: 4px;
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+  QGroupBox::title {
+    subcontrol-origin: margin;
+    left: 8px;
+    padding: 0 4px;
+    color: ${m.fg-alt};
+  }
+  QHeaderView::section {
+    background-color: ${m.bg-dim};
+    color: ${m.fg-main};
+    border: none;
+    border-bottom: 1px solid ${m.bg-inactive};
+    border-right: 1px solid ${m.bg-inactive};
+    padding: 4px 8px;
+  }
 ''

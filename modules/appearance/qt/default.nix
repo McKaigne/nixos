@@ -4,7 +4,11 @@
     qt = {
       enable = true;
       platformTheme = "qt5ct";
-      style = "adwaita-dark";
+      # Leave `qt.style` null (unset `QT_STYLE_OVERRIDE`): `adwaita-dark` ignores
+      # qt5ct/qt6ct's QPalette with hardcoded `#242424` grey, whereas Qt's
+      # built-in `Fusion` style (configured in qt5ct.conf/qt6ct.conf) honors
+      # `ModusVivendiTinted`'s `#0d0e1c` palette across Qt5 and Qt6 apps.
+      style = null;
     };
   };
 
@@ -39,7 +43,7 @@
       custom_palette=true
       icon_theme=${config.gtk.iconTheme.name}
       standard_dialogs=xdgdesktopportal
-      style=Adwaita-Dark
+      style=Fusion
 
       [Interface]
       stylesheets=${qss}

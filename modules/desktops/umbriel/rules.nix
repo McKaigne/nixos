@@ -156,6 +156,51 @@ in {
           blur = true;
           window_effect = "crisp-glass-darken";
         }
+        {
+          match.app_id = "^(org\\.prismlauncher\\.PrismLauncher|PrismLauncher)$";
+          opacity = style.opacity;
+          blur = true;
+          window_effect = "crisp-glass";
+        }
+        {
+          match = {
+            app_id = "^(org\\.prismlauncher\\.PrismLauncher|PrismLauncher)$";
+            is_focused = false;
+          };
+          opacity = style.opacity;
+          blur = true;
+          window_effect = "crisp-glass-darken";
+        }
+        {
+          match.app_id = "^(org\\.openrgb\\.OpenRGB|openrgb)$";
+          opacity = style.opacity;
+          blur = true;
+          window_effect = "crisp-glass";
+        }
+        {
+          match = {
+            app_id = "^(org\\.openrgb\\.OpenRGB|openrgb)$";
+            is_focused = false;
+          };
+          opacity = style.opacity;
+          blur = true;
+          window_effect = "crisp-glass-darken";
+        }
+        {
+          match.app_id = "^(com\\.heroicgameslauncher\\.hgl|heroic)$";
+          opacity = style.opacity;
+          blur = true;
+          window_effect = "crisp-glass";
+        }
+        {
+          match = {
+            app_id = "^(com\\.heroicgameslauncher\\.hgl|heroic)$";
+            is_focused = false;
+          };
+          opacity = style.opacity;
+          blur = true;
+          window_effect = "crisp-glass-darken";
+        }
         # {
         #   match.app_id = "^(steam_app_[0-9]+|gamescope)$";
         #   hdr = "on";
