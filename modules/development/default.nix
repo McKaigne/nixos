@@ -1,5 +1,5 @@
 # Programming, for hosts that import `development`: per-language toolchains
-# and language servers (cpp.nix, rust.nix, go.nix, zig.nix, python.nix,
+# and language servers (cpp.nix, rust.nix, go.nix, zig.nix, odin.nix, python.nix,
 # js.nix, lisp.nix, ruby.nix, nix.nix, shell.nix, markup.nix), direnv, and
 # CLI tools. Their Home Manager half is the `development` module the files
 # beside this one add to.

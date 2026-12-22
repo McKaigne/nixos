@@ -76,6 +76,7 @@ $vlang\
 $vagrant\
 $xmake\
 $zig\
+$odin\
 $buf\
 $conda\
 $pixi\
@@ -320,6 +321,10 @@ format = " mem [${ram}( ${swap})]($style)"
 [nim]
 symbol = "▴▲▴ "
 format = " nim [$symbol($version )]($style)"
+
+[odin]
+symbol = "Ø "
+format = " odin [$symbol($version )]($style)"
 
 [nix_shell]
 style = 'bold italic dimmed blue'

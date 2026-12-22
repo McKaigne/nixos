@@ -273,6 +273,13 @@ nvim
 OCaml
 Octicon
 octicon
+Odin
+odin
+odinfmt
+Odinlings
+odinlings
+OLS
+ols
 OnlyOffice
 onlyoffice
 OOP

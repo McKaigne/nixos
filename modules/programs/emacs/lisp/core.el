@@ -60,7 +60,7 @@
 (with-eval-after-load 'project
   (dolist (marker '(".binder.el" ".envrc" "shell.nix"))
     (add-to-list 'project-vc-extra-root-markers marker))
-  (dolist (dir '(".direnv/" ".zig-cache/" "zig-out/" "zig-pkg/"
+  (dolist (dir '(".direnv/" ".zig-cache/" "zig-out/" "zig-pkg/" ".odinlings/"
                  "target/" "build/" "node_modules/" "__pycache__/"
                  ".pytest_cache/" ".koans-cache/"))
     (add-to-list 'project-vc-ignores dir)))

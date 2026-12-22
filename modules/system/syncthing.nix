@@ -37,11 +37,12 @@ let
     '';
   };
 
-  # Extra ephemeral build/LSP artifacts specific to the 10 language suites.
+  # Extra ephemeral build/LSP artifacts specific to the 11 language suites.
   learningIgnores = ''
     (?d).zig-cache
     (?d)zig-out
     (?d).cpplings
+    (?d).odinlings
     (?d).pytest_cache
     (?d)compile_flags.txt
     (?d)compile_commands.json

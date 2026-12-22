@@ -4,7 +4,7 @@
       treesit-font-lock-level 4)
 (setopt treesit-enabled-modes
         '(c-ts-mode c++-ts-mode c-or-c++-ts-mode rust-ts-mode python-ts-mode
-          go-ts-mode go-mod-ts-mode zig-ts-mode ruby-ts-mode
+          go-ts-mode go-mod-ts-mode zig-ts-mode odin-ts-mode ruby-ts-mode
           js-ts-mode typescript-ts-mode tsx-ts-mode css-ts-mode
           bash-ts-mode yaml-ts-mode toml-ts-mode json-ts-mode
           cmake-ts-mode dockerfile-ts-mode))
@@ -16,6 +16,7 @@
                  ("/go\\.mod\\'" . go-mod-ts-mode)
                  ("\\.zig\\'" . zig-ts-mode)
                  ("\\.zon\\'" . zig-ts-mode)
+                 ("\\.odin\\'" . odin-ts-mode)
                  ("\\.\\(?:rb\\|ru\\|rake\\|gemspec\\)\\'" . ruby-ts-mode)
                  ("/\\(?:Gemfile\\|Rakefile\\|Capfile\\|Guardfile\\|Vagrantfile\\)\\'" . ruby-ts-mode)
                  ("\\.\\(?:erb\\|rhtml\\)\\'" . web-mode)
@@ -83,6 +84,23 @@
 (use-package zig-ts-mode
   :mode ("\\.zig\\'" "\\.zon\\'"))
 
+(defun geo-odin-setup ()
+  "Indent Odin with tabs (matching odinfmt and -vet-tabs) and enable outlines."
+  (setq-local indent-tabs-mode t
+              odin-ts-mode-indent-offset tab-width
+              treesit-outline-predicate
+              (rx bos (or "procedure_declaration"
+                          "overloaded_procedure_declaration"
+                          "struct_declaration"
+                          "enum_declaration"
+                          "union_declaration"
+                          "bit_field_declaration")
+                  eos)))
+
+(use-package odin-ts-mode
+  :mode "\\.odin\\'"
+  :hook (odin-ts-mode . geo-odin-setup))
+
 (use-package web-mode
   :mode ("\\.erb\\'" "\\.rhtml\\'")
   :custom
@@ -141,7 +159,7 @@
 
 (use-package eglot
   :hook ((c-ts-mode c++-ts-mode c-or-c++-ts-mode rust-ts-mode python-ts-mode
-          go-ts-mode go-mod-ts-mode zig-ts-mode ruby-ts-mode
+          go-ts-mode go-mod-ts-mode zig-ts-mode odin-ts-mode ruby-ts-mode
           js-ts-mode typescript-ts-mode tsx-ts-mode css-ts-mode
           html-ts-mode templ-ts-mode nix-ts-mode
           cmake-ts-mode toml-ts-mode dockerfile-ts-mode)
@@ -162,6 +180,7 @@
   (dolist (entry '(((c-ts-mode c++-ts-mode c-or-c++-ts-mode)
                     . ("clangd" "--background-index" "--clang-tidy"))
                    (zig-ts-mode . ("zls"))
+                   (odin-ts-mode . ("ols"))
                    ((ruby-ts-mode ruby-mode) . ("ruby-lsp"))
                    ((js-ts-mode typescript-ts-mode tsx-ts-mode) . ("vtsls" "--stdio"))
                    (css-ts-mode . ("vscode-css-language-server" "--stdio"))
@@ -266,9 +285,11 @@
         (alist-get 'go-ts-mode apheleia-mode-alist) 'gofumpt
         (alist-get 'templ-ts-mode apheleia-mode-alist) 'templ
         (alist-get 'zig-ts-mode apheleia-mode-alist) 'zigfmt
+        (alist-get 'odin-ts-mode apheleia-mode-alist) 'odinfmt
         (alist-get 'ruby-ts-mode apheleia-mode-alist) 'rubocop
         (alist-get 'nix-ts-mode apheleia-mode-alist) 'nixfmt
         (alist-get 'zigfmt apheleia-formatters) '("zig" "fmt" "--stdin")
+        (alist-get 'odinfmt apheleia-formatters) '("odinfmt" "-stdin")
         (alist-get 'rubocop apheleia-formatters)
         '("rubocop" "--stdin" filepath "--autocorrect" "--stderr" "--format" "quiet")
         (alist-get 'templ apheleia-formatters) '("templ" "fmt")
@@ -316,6 +337,7 @@
     (go-ts-mode . ("go"))
     (go-mod-ts-mode . ("go"))
     (zig-ts-mode . ("zig"))
+    (odin-ts-mode . ("odin"))
     (python-ts-mode . ("python~3.14"))
     (python-mode . ("python~3.14"))
     (js-ts-mode . ("javascript"))
@@ -347,7 +369,15 @@
              treesit-fold-close treesit-fold-open treesit-fold-open-recursively)
   :config
   (set-face-attribute 'treesit-fold-replacement-face nil :inherit 'shadow
-                      :foreground 'unspecified :box nil))
+                      :foreground 'unspecified :box nil)
+  (add-to-list 'treesit-fold-range-alist
+               '(odin-ts-mode
+                 . ((block                 . treesit-fold-range-seq)
+                    (struct_type           . treesit-fold-range-seq)
+                    (enum_declaration      . treesit-fold-range-seq)
+                    (union_declaration     . treesit-fold-range-seq)
+                    (bit_field_declaration . treesit-fold-range-seq)
+                    (block_comment         . treesit-fold-range-block-comment)))))
 
 (defun geo-treesit-fold-maybe ()
   "Turn on folding when this buffer is parsed by tree-sitter."
@@ -527,6 +557,7 @@
                    (if (funcall has "main.go") "go build ." "go build ./...")))
           ((or (funcall has "Makefile") (funcall has "makefile") (funcall has "GNUmakefile"))
            "make -k -j11")
+          ((funcall has "ols.json") "odin build .")
           ((funcall has "meson.build") "meson compile -C build")
           ((funcall has "package.json") "npm run build")
           ((funcall has "pyproject.toml") "python -m build")

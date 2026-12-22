@@ -375,6 +375,7 @@
       "text/x-haskell"
       "text/x-julia"
       "text/x-zig"
+      "text/x-odin"
       "text/x-sql"
       "application/sql"
       "text/x-gdscript"
@@ -633,6 +634,27 @@
           fish-mode
           templ-ts-mode
           zig-ts-mode
+          (trivialBuild {
+            pname = "odin-ts-mode";
+            version = "0.1.0-unstable-2026-09-21";
+            src = pkgs.fetchFromGitHub {
+              owner = "Sampie159";
+              repo = "odin-ts-mode";
+              rev = "6a28b1c35f99b879d288056ce0fcaa15d222ba58";
+              hash = "sha256-/Zh1Xn5VknOqeKs7HTkMXS8sCq9NjZ56CtfKVWC8nyc=";
+            };
+            # Fix upstream paren bug where `(list ...)` and `(sentence ...)` sit outside
+            # the `(odin ...)` entry in `odin-ts-mode--thing-settings`.
+            postPatch = ''
+              substituteInPlace odin-ts-mode.el \
+                --replace-fail \
+                  '                                  "(" ")" ",")))))))' \
+                  '                                  "(" ")" ","))))))' \
+                --replace-fail \
+                  '                       "clause"))))' \
+                  '                       "clause")))))'
+            '';
+          })
           sly
           sly-asdf
           inf-ruby
@@ -653,6 +675,7 @@
               tree-sitter-go
               tree-sitter-gomod
               tree-sitter-zig
+              tree-sitter-odin
               tree-sitter-ruby
               tree-sitter-templ
               tree-sitter-html

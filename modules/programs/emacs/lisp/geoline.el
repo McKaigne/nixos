@@ -434,6 +434,7 @@ never strips the face."
     (go-mod-ts-mode . "GoMod")
     (rust-ts-mode . "Rust")
     (zig-ts-mode . "Zig")
+    (odin-ts-mode . "Odin")
     (python-ts-mode . "Python")
     (ruby-ts-mode . "Ruby")
     (ruby-mode . "Ruby")
