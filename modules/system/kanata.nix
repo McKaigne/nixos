@@ -99,14 +99,15 @@
         _    _     _              _                   _    _    _
       '';
 
-      # Left-hand gaming utility layer (held via CapsLock): F-keys, media, screenshot,
-      # holdable lalt (since lalt stays @nav in gaming), and an escape hatch to `base`.
+      # Left-hand gaming layer (held via CapsLock): pulls hotbar 6-0, right-hand
+      # game keys (Y-P, H-L, N-., Enter/Backspace), and holdable lalt onto the
+      # left hand so the right hand never leaves the mouse.
       g1Rows = ''
-        _    _    f1   f2   f3   f4   f5   _    _    _    _    _    _    _    _
-        _    f6   f7   f8   f9   f10  _    _    _    _    _    _    _    _
-        _    mute vold volu pp   f11  _    _    _    _    _    _    _
-        _    prev next ssrq f12  @gbs _    _    _    _    _    _
-        _    _    lalt           _                   _    _    _
+        _    _    6    7    8    9    0    _    _    _    _    _    _    _    _
+        _    y    u    i    o    p    _    _    _    _    _    _    _    _
+        _    h    j    k    l    ret  _    _    _    _    _    _    _
+        _    n    m    ,    .    bspc _    _    _    _    _    _
+        _    _    lalt           ret                 _    _    _
       '';
 
       rightChords =
@@ -199,7 +200,6 @@
         ;; tap-dance grave for console / F12 overlay / screenshot.
         gg1  (tap-hold-press 180 180 esc (layer-while-held g1))
         ggrv (tap-dance 200 (grv f12 ssrq))
-        gbs  (layer-switch base)
       )
 
       (defchordsv2
