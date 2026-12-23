@@ -115,9 +115,7 @@ in {
       protonplus
       vulkan-tools
       umu-launcher
-      lutris
       heroic
-      faugus-launcher
       prismlauncher
     ];
   };
@@ -187,7 +185,7 @@ in {
       };
     };
 
-    # Stable runner paths for Lutris/Heroic/Faugus/umu synced with flake updates.
+    # Stable runner paths for Heroic/umu synced with flake updates.
     xdg.dataFile = {
       "proton-runners/dwproton".source = pkgs.dwproton-bin.steamcompattool;
       "proton-runners/proton-ge".source = pkgs.proton-ge-bin.steamcompattool;

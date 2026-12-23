@@ -137,14 +137,18 @@ in {
       "application/x-cbz"
       "application/x-cbr"
     ];
-    office = [
+    officeWriter = [
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       "application/msword"
       "application/vnd.oasis.opendocument.text"
       "application/rtf"
+    ];
+    officeCalc = [
       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       "application/vnd.ms-excel"
       "application/vnd.oasis.opendocument.spreadsheet"
+    ];
+    officeImpress = [
       "application/vnd.openxmlformats-officedocument.presentationml.presentation"
       "application/vnd.ms-powerpoint"
       "application/vnd.oasis.opendocument.presentation"
@@ -371,7 +375,9 @@ in {
         // openWith "org.pwmt.zathura.desktop" documents
         // openWith "imv.desktop" images
         // openWith "mpv.desktop" (videos ++ audio)
-        // openWith "onlyoffice-desktopeditors.desktop" office
+        // openWith "writer.desktop" officeWriter
+        // openWith "calc.desktop" officeCalc
+        // openWith "impress.desktop" officeImpress
         // openWith "xarchiver.desktop" archives;
     };
   };

@@ -201,6 +201,21 @@ in {
           blur = true;
           window_effect = "crisp-glass-darken";
         }
+        {
+          match.app_id = "^(libreoffice-.*|soffice\\.bin)$";
+          opacity = style.opacity;
+          blur = true;
+          window_effect = "crisp-glass";
+        }
+        {
+          match = {
+            app_id = "^(libreoffice-.*|soffice\\.bin)$";
+            is_focused = false;
+          };
+          opacity = style.opacity;
+          blur = true;
+          window_effect = "crisp-glass-darken";
+        }
         # {
         #   match.app_id = "^(steam_app_[0-9]+|gamescope)$";
         #   hdr = "on";

@@ -26,9 +26,9 @@ in {
       castor-hardware
       development
       containers
-      onlyoffice
+      libreoffice
       krita
-      kdenlive
+      reaper
       blender
       obs
     ];

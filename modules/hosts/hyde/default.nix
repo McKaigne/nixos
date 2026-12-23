@@ -26,9 +26,9 @@ in {
       hyde-hardware
       development
       containers
-      onlyoffice
+      libreoffice
       krita
-      kdenlive
+      reaper
       blender
       obs
       openrgb
