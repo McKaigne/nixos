@@ -393,6 +393,7 @@ in {
           '.version = (.version // "v0")
            | .defaultSettings = ((.defaultSettings // {})
              | .customThemesPath = $themesDir
+             | .useGameMode = true
              | if has("defaultInstallPath") then . else .defaultInstallPath = $defaultInstallPath end
              | if has("defaultWinePrefix") then . else .defaultWinePrefix = $defaultWinePrefixRoot end
              | if has("winePrefix") then . else .winePrefix = $defaultWinePrefix end)'

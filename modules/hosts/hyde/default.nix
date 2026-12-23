@@ -47,6 +47,7 @@ in {
       enable32Bit = true;
     };
     hardware.amdgpu.opencl.enable = true;
+    hardware.amdgpu.overdrive.enable = true;
     services.xserver.videoDrivers = ["amdgpu"];
 
     # DDC/CI monitor brightness.

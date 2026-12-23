@@ -8,7 +8,7 @@
       ];
       scale = 1.0;
       transform = "normal";
-      vrr = "disabled";
+      vrr = "fullscreen";
       hdr = "auto";
       workspaces = 6;
     };
