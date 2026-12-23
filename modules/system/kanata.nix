@@ -91,31 +91,22 @@
           _    _    _              _                   _    _    _
         '';
 
-      gamingRows =
-        if isWide
-        then ''
-          _    @ggrv _    _    _    _    _    _    _    _    _    _    _    _    _
-          _    _     _    _    _    _    _    _    _    _    _    _    _    _
-          @gg1 _     _    _    _    _    _    _    _    _    _    _    _
-          _    _     _    _    _    _    _    _    _    _    _    _
-          _    _     lalt           _                   @nav _    _
-        ''
-        else ''
-          _    @ggrv _    _    _    _    _    _    _    _    _    _    _    _    _
-          _    _     _    _    _    _    _    _    _    _    _    _    _    _
-          @gg1 _     _    _    _    _    _    _    _    _    _    _    _
-          _    _     _    _    _    _    _    _    _    _    _    rsft
-          _    _     lalt           _                   @nav _    _
-        '';
+      gamingRows = ''
+        _    @ggrv _    _    _    _    _    _    _    _    _    _    _    _    _
+        _    _     _    _    _    _    _    _    _    _    _    _    _    _
+        @gg1 _     _    _    _    _    _    _    _    _    _    _    _
+        _    _     _    _    _    _    _    _    _    _    _    _
+        _    _     _              _                   _    _    _
+      '';
 
       # Left-hand gaming utility layer (held via CapsLock): F-keys, media, screenshot,
-      # and an emergency escape hatch back to `base`.
+      # holdable lalt (since lalt stays @nav in gaming), and an escape hatch to `base`.
       g1Rows = ''
         _    _    f1   f2   f3   f4   f5   _    _    _    _    _    _    _    _
         _    f6   f7   f8   f9   f10  _    _    _    _    _    _    _    _
         _    mute vold volu pp   f11  _    _    _    _    _    _    _
         _    prev next ssrq f12  @gbs _    _    _    _    _    _
-        _    _    _              _                   _    _    _
+        _    _    lalt           _                   _    _    _
       '';
 
       rightChords =
