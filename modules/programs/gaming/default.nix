@@ -190,6 +190,11 @@ in {
       "proton-runners/dwproton".source = pkgs.dwproton-bin.steamcompattool;
       "proton-runners/proton-ge".source = pkgs.proton-ge-bin.steamcompattool;
       "proton-runners/proton-cachyos".source = pkgs.proton-cachyos-bin.steamcompattool;
+
+      # Expose Nix-managed Proton runners where Heroic scans Steam compat tools.
+      "Steam/compatibilitytools.d/dwproton".source = pkgs.dwproton-bin.steamcompattool;
+      "Steam/compatibilitytools.d/proton-ge".source = pkgs.proton-ge-bin.steamcompattool;
+      "Steam/compatibilitytools.d/proton-cachyos".source = pkgs.proton-cachyos-bin.steamcompattool;
     };
 
     # Heroic 2.22.4 custom theme (injected as `<style class="customTheme">` with
@@ -348,6 +353,8 @@ in {
       storeCfg=${lib.escapeShellArg heroicStoreConfig}
       storeDir=${lib.escapeShellArg heroicStoreDir}
       defaultWinePrefix=${lib.escapeShellArg "${config.home.homeDirectory}/Games/Heroic/Prefixes/shared"}
+      defaultInstallPath=${lib.escapeShellArg "${config.home.homeDirectory}/Games/Heroic"}
+      defaultWinePrefixRoot=${lib.escapeShellArg "${config.home.homeDirectory}/Games/Heroic/Prefixes"}
 
       if [ -n "''${DRY_RUN_CMD:-}" ]; then
         echo "Would configure Heroic customThemesPath and Modus Vivendi Tinted theme"
@@ -377,12 +384,17 @@ in {
 
         # Preserve winePrefix when seeding config.json before Heroic's first run,
         # since GlobalConfigV0.getSettings() spreads `winePrefix` explicitly.
+        ${pkgs.coreutils}/bin/mkdir -p "$defaultWinePrefixRoot"
         patch_json "$cfg" "$cfgDir" \
           --arg themesDir "$themesDir" \
+          --arg defaultInstallPath "$defaultInstallPath" \
+          --arg defaultWinePrefixRoot "$defaultWinePrefixRoot" \
           --arg defaultWinePrefix "$defaultWinePrefix" \
           '.version = (.version // "v0")
            | .defaultSettings = ((.defaultSettings // {})
              | .customThemesPath = $themesDir
+             | if has("defaultInstallPath") then . else .defaultInstallPath = $defaultInstallPath end
+             | if has("defaultWinePrefix") then . else .defaultWinePrefix = $defaultWinePrefixRoot end
              | if has("winePrefix") then . else .winePrefix = $defaultWinePrefix end)'
 
         patch_json "$storeCfg" "$storeDir" \
