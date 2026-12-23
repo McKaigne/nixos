@@ -98,7 +98,7 @@ in {
       }
     ];
 
-    # RX 7600 GPU tuning daemon & GUI (`settings` left unset so GUI edits save).
+    # GPU tuning daemon & GUI (per-host tuning in hosts/<name>/default.nix).
     services.lact.enable = true;
 
     # Controller udev rules and Bluetooth Xbox driver.

@@ -48,6 +48,23 @@ in {
     };
     hardware.amdgpu.opencl.enable = true;
     hardware.amdgpu.overdrive.enable = true;
+
+    # Declarative RX 7600 XT undervolt (LACT v0.10.1, config version 7).
+    # Headless 4K vkmark sweep at -30 mV showed stock 165 W / 2795 MHz core /
+    # 1125 MHz VRAM is the sweet spot (17865 vs 17203 stock, +3.85%, 142.8 W avg,
+    # 77C peak junction); 198 W and OC core/VRAM steps scored lower and ran hotter.
+    services.lact.settings = {
+      version = 7;
+      daemon = {
+        log_level = "info";
+        admin_group = "wheel";
+        disable_clocks_cleanup = false;
+      };
+      apply_settings_timer = 5;
+      gpus."1002:7480-1458:2418-0000:08:00.0" = {
+        voltage_offset = -30;
+      };
+    };
     services.xserver.videoDrivers = ["amdgpu"];
 
     # DDC/CI monitor brightness.
