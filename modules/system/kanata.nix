@@ -91,13 +91,25 @@
           _    _    _              _                   _    _    _
         '';
 
-      gamingRows = ''
-        _    @ggrv _    _    _    _    _    _    _    _    _    _    _    _    _
-        _    _     _    _    _    _    _    _    _    _    _    _    _    _
-        @gg1 _     _    _    _    _    _    _    _    _    _    _    _
-        _    _     _    _    _    _    _    _    _    _    _    _
-        _    _     _              _                   _    _    _
-      '';
+      # Explicit copy of `baseRows` with only `grv` -> `@ggrv` and `caps` -> `@gg1`:
+      # Kanata defaults `delegate-to-first-layer` to `no`, so `_` in a switched
+      # layer falls through to `defsrc` (breaking `@nav`, `@osr`, `@sym`, wide-mod).
+      gamingRows =
+        if isWide
+        then ''
+          esc  @ggrv 1    2    3    4    5    6    7    8    9    0    -    =    bspc
+          tab  q     w    e    r    t    [    y    u    i    o    p    '    \
+          @gg1 a     s    d    f    g    ]    h    j    k    l    scln ret
+          lsft z     x    c    v    b    /    n    m    ,    .    rsft
+          lctl lmet  @nav           spc                 @osr rmet @sym
+        ''
+        else ''
+          esc  @ggrv 1    2    3    4    5    6    7    8    9    0    -    =    bspc
+          tab  q     w    e    r    t    y    u    i    o    p    [    ]    \
+          @gg1 a     s    d    f    g    h    j    k    l    scln '    ret
+          lsft z     x    c    v    b    n    m    ,    .    /    @osr
+          lctl lmet  @nav           spc                 @sym rmet rctl
+        '';
 
       # Left-hand gaming layer (held via CapsLock): pulls hotbar 6-0, right-hand
       # game keys (Y-P, H-L, N-., Enter/Backspace), and holdable lalt onto the
