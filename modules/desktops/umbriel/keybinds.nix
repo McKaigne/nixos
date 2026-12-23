@@ -56,9 +56,6 @@
       name = "submap[region],${key}";
       value = once action // {submap = "reset";};
     };
-    # Gaming submap keeps only media, workspace, and rescue binds active so
-    # everything else passes straight through to the game.
-    inGaming = key: value: lib.nameValuePair "submap[gaming],${key}" value;
 
     # Region text to the clipboard: Noctalia pipes the shot in as a PNG.
     ocr = lib.getExe (pkgs.writeShellApplication {
@@ -159,9 +156,12 @@
         "Mod+Shift+Page_Down" = "window-move-to-workspace-next";
         "Mod+Shift+grave" = once "window-toggle-scratchpad terminal";
 
-        # --- Gaming submap: auto-toggled on game focus, or manually via Super+K.
-        "Mod+K" = once "submap gaming";
-        "submap[gaming],Mod+K" = once "submap reset";
+        # --- Keys: pass shortcuts through to games/VMs, and take them back
+        "Mod+K" = {
+          action = "shortcuts-inhibit-toggle";
+          allow_when_inhibited = true;
+          repeat = false;
+        };
 
         # --- Super+Ctrl: whole workspaces
         "Mod+Ctrl+Page_Up" = "workspace-move-up";
@@ -255,26 +255,6 @@
         (inRegion "Z" "window-set-region bottom_left")
         (inRegion "X" "window-clear-region")
         (inRegion "C" "window-set-region bottom_right")
-      ]
-      // lib.listToAttrs ([
-          (inGaming "Mod+Escape" (once "workspace-focus-last"))
-          (inGaming "Mod+Up" "window-focus-or-workspace-up")
-          (inGaming "Mod+Down" "window-focus-or-workspace-down")
-          (inGaming "Mod+Page_Up" "workspace-previous")
-          (inGaming "Mod+Page_Down" "workspace-next")
-          (inGaming "Mod+Shift+F" (once "window-toggle-fullscreen"))
-          (inGaming "Mod+Shift+Q" (once "window-kill"))
-          (inGaming "XF86AudioRaiseVolume" (noctaliaKey "volume-up"))
-          (inGaming "XF86AudioLowerVolume" (noctaliaKey "volume-down"))
-          (inGaming "XF86AudioMute" (noctaliaToggleKey "volume-mute"))
-          (inGaming "XF86AudioMicMute" (noctaliaToggleKey "mic-mute"))
-          (inGaming "XF86AudioPlay" (noctaliaToggleKey "media toggle"))
-          (inGaming "XF86AudioStop" (noctaliaToggleKey "media stop"))
-          (inGaming "XF86AudioNext" (noctaliaKey "media next"))
-          (inGaming "XF86AudioPrev" (noctaliaKey "media previous"))
-          (inGaming "XF86MonBrightnessUp" (noctaliaKey "brightness-up"))
-          (inGaming "XF86MonBrightnessDown" (noctaliaKey "brightness-down"))
-        ]
-        ++ map (n: inGaming "Mod+${toString n}" "workspace-switch ${toString n}") (lib.range 1 6));
+      ];
   };
 }

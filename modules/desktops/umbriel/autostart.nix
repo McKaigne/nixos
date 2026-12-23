@@ -8,9 +8,9 @@
     noctalia = lib.getExe pkgs.noctalia;
     umbriel = lib.getExe config.programs.umbriel.package;
 
-    # Watch Umbriel's window/submap streams and switch both Umbriel `submap[gaming]`
-    # and Kanata's active layer (localhost TCP IPC) when a game window is active,
-    # keeping manual `Mod+K` toggles on the same window in lockstep.
+    # Watch Umbriel's window focus stream and auto-switch Kanata's active layer
+    # (localhost TCP IPC) when a game window is focused. Does not touch Umbriel
+    # submaps, so all compositor `Mod+*` binds remain active.
     gamingSubmapWatcher = pkgs.writers.writePython3 "umbriel-gaming-submap" {flakeIgnore = ["E501"];} ''
       import json
       import socket
@@ -42,17 +42,6 @@
           return None
 
 
-      def get_submap():
-          res = subprocess.run(
-              [UMBRIEL, "submap"], capture_output=True, text=True, check=False
-          )
-          return res.stdout.strip()
-
-
-      def set_submap(name):
-          subprocess.run([UMBRIEL, "msg", "submap", name], check=False)
-
-
       def set_kanata_layer(layer):
           payload = (json.dumps({"ChangeLayer": {"new": layer}}) + "\n").encode()
           for port in KANATA_PORTS:
@@ -66,21 +55,12 @@
 
       def main():
           proc = subprocess.Popen(
-              [UMBRIEL, "subscribe", "windows,submap"],
+              [UMBRIEL, "subscribe", "windows"],
               stdout=subprocess.PIPE,
               text=True,
               bufsize=1,
           )
-          current_submap = get_submap() or None
-          last_window_layer = None
-          last_kanata_layer = None
-
-          def sync_kanata(layer):
-              nonlocal last_kanata_layer
-              if layer != last_kanata_layer:
-                  set_kanata_layer(layer)
-                  last_kanata_layer = layer
-
+          last_layer = None
           try:
               for line in proc.stdout:
                   line = line.strip()
@@ -90,30 +70,17 @@
                       msg = json.loads(line)
                   except json.JSONDecodeError:
                       continue
-                  event = msg.get("event")
-                  if event == "submap":
-                      current_submap = msg.get("data")
-                      if current_submap == "gaming":
-                          sync_kanata(last_window_layer or "gaming")
-                      else:
-                          sync_kanata("base")
-                  elif event == "windows":
-                      active = next(
-                          (w for w in msg.get("data", []) if w.get("active")),
-                          None,
-                      )
-                      win_layer = layer_for_window(active)
-                      if win_layer == last_window_layer:
-                          continue
-                      last_window_layer = win_layer
-                      if win_layer is not None:
-                          if current_submap is None:
-                              set_submap("gaming")
-                          sync_kanata(win_layer)
-                      else:
-                          if current_submap == "gaming":
-                              set_submap("reset")
-                          sync_kanata("base")
+                  if msg.get("event") != "windows":
+                      continue
+                  active = next(
+                      (w for w in msg.get("data", []) if w.get("active")),
+                      None,
+                  )
+                  target = layer_for_window(active) or "base"
+                  if target == last_layer:
+                      continue
+                  set_kanata_layer(target)
+                  last_layer = target
           finally:
               proc.terminate()
               try:
@@ -133,7 +100,7 @@
 
     systemd.user.services.umbriel-gaming-submap = {
       Unit = {
-        Description = "Auto-toggle Umbriel gaming submap and Kanata gaming layer on game focus";
+        Description = "Auto-switch Kanata gaming layer on game focus";
         After = ["graphical-session.target"];
         PartOf = ["graphical-session.target"];
       };
