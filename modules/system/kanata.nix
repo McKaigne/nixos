@@ -91,17 +91,44 @@
           _    _    _              _                   _    _    _
         '';
 
+      gamingRows =
+        if isWide
+        then ''
+          _    @ggrv _    _    _    _    _    _    _    _    _    _    _    _    _
+          _    _     _    _    _    _    _    _    _    _    _    _    _    _
+          @gg1 _     _    _    _    _    _    _    _    _    _    _    _
+          _    _     _    _    _    _    _    _    _    _    _    _
+          _    _     lalt           _                   @nav _    _
+        ''
+        else ''
+          _    @ggrv _    _    _    _    _    _    _    _    _    _    _    _    _
+          _    _     _    _    _    _    _    _    _    _    _    _    _    _
+          @gg1 _     _    _    _    _    _    _    _    _    _    _    _
+          _    _     _    _    _    _    _    _    _    _    _    rsft
+          _    _     lalt           _                   @nav _    _
+        '';
+
+      # Left-hand gaming utility layer (held via CapsLock): F-keys, media, screenshot,
+      # and an emergency escape hatch back to `base`.
+      g1Rows = ''
+        _    _    f1   f2   f3   f4   f5   _    _    _    _    _    _    _    _
+        _    f6   f7   f8   f9   f10  _    _    _    _    _    _    _    _
+        _    mute vold volu pp   f11  _    _    _    _    _    _    _
+        _    prev next ssrq f12  @gbs _    _    _    _    _    _
+        _    _    _              _                   _    _    _
+      '';
+
       rightChords =
         if isWide
         then ''
-          (u i) '     55 first-release (base nav num fn)
-          (i o) @gte  55 first-release (base nav num fn)
-          (, .) C-bspc 55 first-release (base sym num fn)
+          (u i) '     55 first-release (base nav num fn gaming g1)
+          (i o) @gte  55 first-release (base nav num fn gaming g1)
+          (, .) C-bspc 55 first-release (base sym num fn gaming g1)
         ''
         else ''
-          (y u) '     55 first-release (base nav num fn)
-          (u i) @gte  55 first-release (base nav num fn)
-          (m ,) C-bspc 55 first-release (base sym num fn)
+          (y u) '     55 first-release (base nav num fn gaming g1)
+          (u i) @gte  55 first-release (base nav num fn gaming g1)
+          (m ,) C-bspc 55 first-release (base sym num fn gaming g1)
         '';
     in ''
       (defsrc
@@ -176,15 +203,21 @@
         we   (switch ((layer nav)) C-min break () @neq break)
         er   (switch ((layer nav)) C-eql break () @lte break)
         rt   (switch ((layer nav)) C-S-t break () grv break)
+
+        ;; Gaming layer aliases: tap CapsLock for Esc or hold for g1;
+        ;; tap-dance grave for console / F12 overlay / screenshot.
+        gg1  (tap-hold-press 180 180 esc (layer-while-held g1))
+        ggrv (tap-dance 200 (grv f12 ssrq))
+        gbs  (layer-switch base)
       )
 
       (defchordsv2
-        (w e)   @we   55 first-release (base num fn)
-        (e r)   @er   55 first-release (base num fn)
-        (r t)   @rt   55 first-release (base num fn)
-        (w e r) C-0   55 first-release (base sym num fn)
-        (s d)   @arw  55 first-release (base nav num fn)
-        (d f)   @dotb 55 first-release (base nav num fn)
+        (w e)   @we   55 first-release (base num fn gaming g1)
+        (e r)   @er   55 first-release (base num fn gaming g1)
+        (r t)   @rt   55 first-release (base num fn gaming g1)
+        (w e r) C-0   55 first-release (base sym num fn gaming g1)
+        (s d)   @arw  55 first-release (base nav num fn gaming g1)
+        (d f)   @dotb 55 first-release (base nav num fn gaming g1)
         ${rightChords}
       )
 
@@ -206,6 +239,14 @@
 
       (deflayer fn
         ${fnRows}
+      )
+
+      (deflayer gaming
+        ${gamingRows}
+      )
+
+      (deflayer g1
+        ${g1Rows}
       )
     '';
     sharedDefCfg = ''
@@ -241,6 +282,8 @@
       keyboards = {
         ansi = {
           devices = [];
+          # Localhost-only TCP IPC for `umbriel-gaming-submap` (ansi=5829, alice=5830).
+          port = 5829;
           extraDefCfg = ''
             ${sharedDefCfg}
             linux-output-device-name kanata-ansi
@@ -267,7 +310,8 @@
         ExecStart = ''
           ${lib.getExe config.services.kanata.package} \
             --cfg ${aliceConfigFile} \
-            --symlink-path ''${RUNTIME_DIRECTORY}/alice
+            --symlink-path ''${RUNTIME_DIRECTORY}/alice \
+            --port 5830
         '';
         DynamicUser = true;
         RuntimeDirectory = "kanata-alice";
@@ -282,10 +326,11 @@
         ];
         CapabilityBoundingSet = [""];
         DevicePolicy = "closed";
+        IPAddressAllow = ["localhost"];
         IPAddressDeny = ["any"];
         LockPersonality = true;
         MemoryDenyWriteExecute = true;
-        PrivateNetwork = true;
+        PrivateNetwork = false;
         PrivateUsers = true;
         ProcSubset = "pid";
         ProtectClock = true;
@@ -296,7 +341,7 @@
         ProtectKernelModules = true;
         ProtectKernelTunables = true;
         ProtectProc = "invisible";
-        RestrictAddressFamilies = ["AF_UNIX"];
+        RestrictAddressFamilies = ["AF_UNIX" "AF_INET"];
         RestrictNamespaces = true;
         RestrictRealtime = true;
         SystemCallArchitectures = ["native"];
