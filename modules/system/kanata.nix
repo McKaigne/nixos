@@ -124,10 +124,10 @@
       '';
 
       # Explicit copy of `baseRows` for Deadlock (auto-switched on steam_app_1422450):
-      # only `grv` -> `@dlgrv`, `6` -> `@dlshp`, `esc`/`caps` -> `@dl1`, and palm
-      # `lmet` -> `f11` / `lctl` -> `f12` (1-tap Items 3/4, freeing `4` for Item 5
-      # and leaving `5` free; `Mod` stays on `rmet` and `@nav` + `d`) differ
-      # so `@nav`, `@osr`, `@sym`, and wide-mod stay intact.
+      # only `grv` -> `@dlgrv`, `6` -> `@dlshp`, `esc`/`caps` -> `@dl1`, `lalt` ->
+      # `@dlnav` (tap: Dash `lsft`, hold: `@nav`), and palm `lmet` -> `f11` /
+      # `lctl` -> `f12` (1-tap Items 1/2; `Mod` stays on `rmet` and `@nav` + `d`)
+      # differ so `@nav`, `@osr`, `@sym`, and wide-mod stay intact.
       # Bind both `esc` and `caps` because Akko Alice firmware sends `KEY_ESC` on CapsLock.
       deadlockRows =
         if isWide
@@ -136,14 +136,14 @@
           tab  q      w    e      r    t    [    y      u    i    o    p    '    \
           @dl1 a      s    d      f    g    ]    h      j    k    l    scln ret
           lsft z      x    c      v    b    /    n      m    ,    .    rsft
-          f12  f11    @nav             spc                   @osr rmet @sym
+          f12  f11    @dlnav           spc                   @osr rmet @sym
         ''
         else ''
           @dl1 @dlgrv 1    @dlpng 3    4    5    @dlshp 7    8    9    0    -    =    bspc
           tab  q      w    e      r    t    y    u      i    o    p    [    ]    \
           @dl1 a      s    d      f    g    h    j      k    l    scln '    ret
           lsft z      x    c      v    b    n    m      ,    .    /    @osr
-          f12  f11    @nav             spc                   @sym rmet rctl
+          f12  f11    @dlnav           spc                   @sym rmet rctl
         '';
 
       # Deadlock out-of-combat utility layer (held via CapsLock/Esc): Pause,
@@ -250,12 +250,14 @@
 
         ;; Deadlock layer aliases: tap CapsLock for Esc or hold for dl1;
         ;; grave = Extra Info / hold Pause; 2 = Quick Ping 1-3 (F7-F9);
-        ;; 6 = Shop / hold Quickbuy (F6) / 2x Shop+Search; dl1+Space = Team/All Chat.
+        ;; 6 = Shop / hold Quickbuy (F6) / 2x Shop+Search; dl1+Space = Team/All Chat;
+        ;; lalt = tap Dash (lsft) / hold @nav (tap-hold-release avoids WASD overlap).
         dl1   (tap-hold-press 180 180 esc (layer-while-held dl1))
         dlgrv (tap-hold-press 180 180 grv p)
         dlpng (tap-dance 200 (f7 f8 f9))
         dlshp (tap-dance 200 ((tap-hold-press 180 180 6 f6) (macro 6 30 bspc)))
         dlcht (tap-hold-press 180 180 ret S-ret)
+        dlnav (tap-hold-release 150 150 lsft @nav)
       )
 
       (defchordsv2
