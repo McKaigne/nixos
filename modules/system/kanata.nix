@@ -91,20 +91,21 @@
           _    _    _              _                   _    _    _
         '';
 
-      # Explicit copy of `baseRows` with only `grv` -> `@ggrv` and `caps` -> `@gg1`:
+      # Explicit copy of `baseRows` with only `grv` -> `@ggrv` and `esc`/`caps` -> `@gg1`:
       # Kanata defaults `delegate-to-first-layer` to `no`, so `_` in a switched
       # layer falls through to `defsrc` (breaking `@nav`, `@osr`, `@sym`, wide-mod).
+      # Bind both `esc` and `caps` because Akko Alice firmware sends `KEY_ESC` on CapsLock.
       gamingRows =
         if isWide
         then ''
-          esc  @ggrv 1    2    3    4    5    6    7    8    9    0    -    =    bspc
+          @gg1 @ggrv 1    2    3    4    5    6    7    8    9    0    -    =    bspc
           tab  q     w    e    r    t    [    y    u    i    o    p    '    \
           @gg1 a     s    d    f    g    ]    h    j    k    l    scln ret
           lsft z     x    c    v    b    /    n    m    ,    .    rsft
           lctl lmet  @nav           spc                 @osr rmet @sym
         ''
         else ''
-          esc  @ggrv 1    2    3    4    5    6    7    8    9    0    -    =    bspc
+          @gg1 @ggrv 1    2    3    4    5    6    7    8    9    0    -    =    bspc
           tab  q     w    e    r    t    y    u    i    o    p    [    ]    \
           @gg1 a     s    d    f    g    h    j    k    l    scln '    ret
           lsft z     x    c    v    b    n    m    ,    .    /    @osr
@@ -123,33 +124,34 @@
       '';
 
       # Explicit copy of `baseRows` for Deadlock (auto-switched on steam_app_1422450):
-      # only `grv` -> `@dlgrv`, `6` -> `@dlshp`, and `caps` -> `@dl1` differ so
+      # only `grv` -> `@dlgrv`, `6` -> `@dlshp`, and `esc`/`caps` -> `@dl1` differ so
       # `@nav`, `@osr`, `@sym`, and wide-mod keys stay identical to `base`.
+      # Bind both `esc` and `caps` because Akko Alice firmware sends `KEY_ESC` on CapsLock.
       deadlockRows =
         if isWide
         then ''
-          esc  @dlgrv 1    @dlpng 3    4    5    @dlshp 7    8    9    0    -    =    bspc
+          @dl1 @dlgrv 1    @dlpng 3    4    5    @dlshp 7    8    9    0    -    =    bspc
           tab  q      w    e      r    t    [    y      u    i    o    p    '    \
           @dl1 a      s    d      f    g    ]    h      j    k    l    scln ret
           lsft z      x    c      v    b    /    n      m    ,    .    rsft
           lctl lmet   @nav             spc                   @osr rmet @sym
         ''
         else ''
-          esc  @dlgrv 1    @dlpng 3    4    5    @dlshp 7    8    9    0    -    =    bspc
+          @dl1 @dlgrv 1    @dlpng 3    4    5    @dlshp 7    8    9    0    -    =    bspc
           tab  q      w    e      r    t    y    u      i    o    p    [    ]    \
           @dl1 a      s    d      f    g    h    j      k    l    scln '    ret
           lsft z      x    c      v    b    n    m      ,    .    /    @osr
           lctl lmet   @nav             spc                   @sym rmet rctl
         '';
 
-      # Deadlock out-of-combat utility layer (held via CapsLock): Pause,
-      # teammate cams (F1-F4), Quickbuy (F5), Voice/Mute (F6), Upgrade 1-4
-      # (Alt+F/G/R/T), and Team/All Chat (`@dlcht`).
+      # Deadlock out-of-combat utility layer (held via CapsLock/Esc): Pause,
+      # teammate cams 1-5 (F1-F5), Quickbuy (F6), Voice/Mute (F10 on v),
+      # Upgrade 1-4 (Alt+F/G/R/T), and Team/All Chat (`@dlcht`).
       dl1Rows = ''
         _    p    f1   f2   f3   f4   f5   f6   _    _    _    _    _    _    _
         _    _    _    _    A-r  A-t  _    _    _    _    _    _    _    _
         _    _    _    _    A-f  A-g  _    _    _    _    _    _    _
-        _    _    _    _    _    _    _    _    _    _    _    _
+        _    _    _    _    f10  _    _    _    _    _    _    _
         _    _    _              @dlcht              _    _    _
       '';
 
@@ -246,11 +248,11 @@
 
         ;; Deadlock layer aliases: tap CapsLock for Esc or hold for dl1;
         ;; grave = Extra Info / hold Pause; 2 = Quick Ping 1-3 (F7-F9);
-        ;; 6 = Shop / hold Quickbuy (F5) / 2x Shop+Search; dl1+Space = Team/All Chat.
+        ;; 6 = Shop / hold Quickbuy (F6) / 2x Shop+Search; dl1+Space = Team/All Chat.
         dl1   (tap-hold-press 180 180 esc (layer-while-held dl1))
         dlgrv (tap-hold-press 180 180 grv p)
         dlpng (tap-dance 200 (f7 f8 f9))
-        dlshp (tap-dance 200 ((tap-hold-press 180 180 6 f5) (macro 6 30 bspc)))
+        dlshp (tap-dance 200 ((tap-hold-press 180 180 6 f6) (macro 6 30 bspc)))
         dlcht (tap-hold-press 180 180 ret S-ret)
       )
 
