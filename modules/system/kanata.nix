@@ -250,12 +250,12 @@
 
         ;; Deadlock layer aliases: tap CapsLock for Esc or hold for dl1;
         ;; grave = Extra Info / hold Pause; 2 = Quick Ping 1-3 (F7-F9);
-        ;; b = Shop / hold Quickbuy (F6) / 2x Shop+Search; dl1+Space = Team/All Chat;
+        ;; b = Shop / hold auto-repeat Quickbuy (F6); dl1+Space = Team/All Chat;
         ;; palm lmet/lctl = 1-tap macros so they cannot be held down for chords.
         dl1   (tap-hold-press 180 180 esc (layer-while-held dl1))
         dlgrv (tap-hold-press 180 180 grv p)
         dlpng (tap-dance 200 (f7 f8 f9))
-        dlshp (tap-dance 200 ((tap-hold-press 180 180 b f6) (macro b 30 bspc)))
+        dlshp (tap-hold-press 180 180 b (macro-repeat-release-cancel 80 f6))
         dlcht (tap-hold-press 180 180 ret S-ret)
         dlwin (macro lmet)
         dlctl (macro lctl)
