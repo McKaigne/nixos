@@ -128,29 +128,29 @@
       deadlockRows =
         if isWide
         then ''
-          esc  @dlgrv 1    2    3    4    5    @dlshp 7    8    9    0    -    =    bspc
-          tab  q      w    e    r    t    [    y      u    i    o    p    '    \
-          @dl1 a      s    d    f    g    ]    h      j    k    l    scln ret
-          lsft z      x    c    v    b    /    n      m    ,    .    rsft
-          lctl lmet   @nav           spc                   @osr rmet @sym
+          esc  @dlgrv 1    @dlpng 3    4    5    @dlshp 7    8    9    0    -    =    bspc
+          tab  q      w    e      r    t    [    y      u    i    o    p    '    \
+          @dl1 a      s    d      f    g    ]    h      j    k    l    scln ret
+          lsft z      x    c      v    b    /    n      m    ,    .    rsft
+          lctl lmet   @nav             spc                   @osr rmet @sym
         ''
         else ''
-          esc  @dlgrv 1    2    3    4    5    @dlshp 7    8    9    0    -    =    bspc
-          tab  q      w    e    r    t    y    u      i    o    p    [    ]    \
-          @dl1 a      s    d    f    g    h    j      k    l    scln '    ret
-          lsft z      x    c    v    b    n    m      ,    .    /    @osr
-          lctl lmet   @nav           spc                   @sym rmet rctl
+          esc  @dlgrv 1    @dlpng 3    4    5    @dlshp 7    8    9    0    -    =    bspc
+          tab  q      w    e      r    t    y    u      i    o    p    [    ]    \
+          @dl1 a      s    d      f    g    h    j      k    l    scln '    ret
+          lsft z      x    c      v    b    n    m      ,    .    /    @osr
+          lctl lmet   @nav             spc                   @sym rmet rctl
         '';
 
       # Deadlock out-of-combat utility layer (held via CapsLock): Pause,
       # teammate cams (F1-F4), Quickbuy (F5), Voice/Mute (F6), Upgrade 1-4
-      # (Alt+F/G/R/T), and Team Chat (Enter).
+      # (Alt+F/G/R/T), and Team/All Chat (`@dlcht`).
       dl1Rows = ''
         _    p    f1   f2   f3   f4   f5   f6   _    _    _    _    _    _    _
         _    _    _    _    A-r  A-t  _    _    _    _    _    _    _    _
         _    _    _    _    A-f  A-g  _    _    _    _    _    _    _
         _    _    _    _    _    _    _    _    _    _    _    _
-        _    _    _              ret                 _    _    _
+        _    _    _              @dlcht              _    _    _
       '';
 
       rightChords =
@@ -245,10 +245,13 @@
         ggrv  (tap-dance 200 (grv f12 ssrq))
 
         ;; Deadlock layer aliases: tap CapsLock for Esc or hold for dl1;
-        ;; grave = Extra Info / hold Pause; 6 = Shop / hold Quickbuy (F5).
+        ;; grave = Extra Info / hold Pause; 2 = Quick Ping 1-3 (F7-F9);
+        ;; 6 = Shop / hold Quickbuy (F5) / 2x Shop+Search; dl1+Space = Team/All Chat.
         dl1   (tap-hold-press 180 180 esc (layer-while-held dl1))
         dlgrv (tap-hold-press 180 180 grv p)
-        dlshp (tap-hold-press 180 180 6 f5)
+        dlpng (tap-dance 200 (f7 f8 f9))
+        dlshp (tap-dance 200 ((tap-hold-press 180 180 6 f5) (macro 6 30 bspc)))
+        dlcht (tap-hold-press 180 180 ret S-ret)
       )
 
       (defchordsv2
