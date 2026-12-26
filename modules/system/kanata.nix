@@ -124,8 +124,9 @@
       '';
 
       # Explicit copy of `baseRows` for Deadlock (auto-switched on steam_app_1422450):
-      # only `grv` -> `@dlgrv`, `6` -> `@dlshp`, and `esc`/`caps` -> `@dl1` differ so
-      # `@nav`, `@osr`, `@sym`, and wide-mod keys stay identical to `base`.
+      # only `grv` -> `@dlgrv`, `6` -> `@dlshp`, `esc`/`caps` -> `@dl1`, and palm
+      # `lmet` -> `4` / `lctl` -> `5` (1-tap Items 3/4; `Mod` stays on `rmet` and
+      # `@nav` + `d`) differ so `@nav`, `@osr`, `@sym`, and wide-mod stay intact.
       # Bind both `esc` and `caps` because Akko Alice firmware sends `KEY_ESC` on CapsLock.
       deadlockRows =
         if isWide
@@ -134,14 +135,14 @@
           tab  q      w    e      r    t    [    y      u    i    o    p    '    \
           @dl1 a      s    d      f    g    ]    h      j    k    l    scln ret
           lsft z      x    c      v    b    /    n      m    ,    .    rsft
-          lctl lmet   @nav             spc                   @osr rmet @sym
+          5    4      @nav             spc                   @osr rmet @sym
         ''
         else ''
           @dl1 @dlgrv 1    @dlpng 3    4    5    @dlshp 7    8    9    0    -    =    bspc
           tab  q      w    e      r    t    y    u      i    o    p    [    ]    \
           @dl1 a      s    d      f    g    h    j      k    l    scln '    ret
           lsft z      x    c      v    b    n    m      ,    .    /    @osr
-          lctl lmet   @nav             spc                   @sym rmet rctl
+          5    4      @nav             spc                   @sym rmet rctl
         '';
 
       # Deadlock out-of-combat utility layer (held via CapsLock/Esc): Pause,
