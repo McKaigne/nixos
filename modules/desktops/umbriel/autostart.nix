@@ -36,7 +36,11 @@
 
 
       def layer_for_window(win):
-          # Extend here with per-game `app_id` overrides when adding custom game layers.
+          if not win:
+              return None
+          app_id = win.get("app_id") or ""
+          if app_id == "steam_app_1422450":
+              return "deadlock"
           if is_game_window(win):
               return "gaming"
           return None

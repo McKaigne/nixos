@@ -122,17 +122,48 @@
         _    _    lalt           ret                 _    _    _
       '';
 
+      # Explicit copy of `baseRows` for Deadlock (auto-switched on steam_app_1422450):
+      # only `grv` -> `@dlgrv`, `6` -> `@dlshp`, and `caps` -> `@dl1` differ so
+      # `@nav`, `@osr`, `@sym`, and wide-mod keys stay identical to `base`.
+      deadlockRows =
+        if isWide
+        then ''
+          esc  @dlgrv 1    2    3    4    5    @dlshp 7    8    9    0    -    =    bspc
+          tab  q      w    e    r    t    [    y      u    i    o    p    '    \
+          @dl1 a      s    d    f    g    ]    h      j    k    l    scln ret
+          lsft z      x    c    v    b    /    n      m    ,    .    rsft
+          lctl lmet   @nav           spc                   @osr rmet @sym
+        ''
+        else ''
+          esc  @dlgrv 1    2    3    4    5    @dlshp 7    8    9    0    -    =    bspc
+          tab  q      w    e    r    t    y    u      i    o    p    [    ]    \
+          @dl1 a      s    d    f    g    h    j      k    l    scln '    ret
+          lsft z      x    c    v    b    n    m      ,    .    /    @osr
+          lctl lmet   @nav           spc                   @sym rmet rctl
+        '';
+
+      # Deadlock out-of-combat utility layer (held via CapsLock): Pause,
+      # teammate cams (F1-F4), Quickbuy (F5), Voice/Mute (F6), Upgrade 1-4
+      # (Alt+F/G/R/T), and Team Chat (Enter).
+      dl1Rows = ''
+        _    p    f1   f2   f3   f4   f5   f6   _    _    _    _    _    _    _
+        _    _    _    _    A-r  A-t  _    _    _    _    _    _    _    _
+        _    _    _    _    A-f  A-g  _    _    _    _    _    _    _
+        _    _    _    _    _    _    _    _    _    _    _    _
+        _    _    _              ret                 _    _    _
+      '';
+
       rightChords =
         if isWide
         then ''
-          (u i) '     55 first-release (base nav num fn gaming g1)
-          (i o) @gte  55 first-release (base nav num fn gaming g1)
-          (, .) C-bspc 55 first-release (base sym num fn gaming g1)
+          (u i) '     55 first-release (base nav num fn gaming g1 deadlock dl1)
+          (i o) @gte  55 first-release (base nav num fn gaming g1 deadlock dl1)
+          (, .) C-bspc 55 first-release (base sym num fn gaming g1 deadlock dl1)
         ''
         else ''
-          (y u) '     55 first-release (base nav num fn gaming g1)
-          (u i) @gte  55 first-release (base nav num fn gaming g1)
-          (m ,) C-bspc 55 first-release (base sym num fn gaming g1)
+          (y u) '     55 first-release (base nav num fn gaming g1 deadlock dl1)
+          (u i) @gte  55 first-release (base nav num fn gaming g1 deadlock dl1)
+          (m ,) C-bspc 55 first-release (base sym num fn gaming g1 deadlock dl1)
         '';
     in ''
       (defsrc
@@ -210,17 +241,23 @@
 
         ;; Gaming layer aliases: tap CapsLock for Esc or hold for g1;
         ;; tap-dance grave for console / F12 overlay / screenshot.
-        gg1  (tap-hold-press 180 180 esc (layer-while-held g1))
-        ggrv (tap-dance 200 (grv f12 ssrq))
+        gg1   (tap-hold-press 180 180 esc (layer-while-held g1))
+        ggrv  (tap-dance 200 (grv f12 ssrq))
+
+        ;; Deadlock layer aliases: tap CapsLock for Esc or hold for dl1;
+        ;; grave = Extra Info / hold Pause; 6 = Shop / hold Quickbuy (F5).
+        dl1   (tap-hold-press 180 180 esc (layer-while-held dl1))
+        dlgrv (tap-hold-press 180 180 grv p)
+        dlshp (tap-hold-press 180 180 6 f5)
       )
 
       (defchordsv2
-        (w e)   @we   55 first-release (base num fn gaming g1)
-        (e r)   @er   55 first-release (base num fn gaming g1)
-        (r t)   @rt   55 first-release (base num fn gaming g1)
-        (w e r) C-0   55 first-release (base sym num fn gaming g1)
-        (s d)   @arw  55 first-release (base nav num fn gaming g1)
-        (d f)   @dotb 55 first-release (base nav num fn gaming g1)
+        (w e)   @we   55 first-release (base num fn gaming g1 deadlock dl1)
+        (e r)   @er   55 first-release (base num fn gaming g1 deadlock dl1)
+        (r t)   @rt   55 first-release (base num fn gaming g1 deadlock dl1)
+        (w e r) C-0   55 first-release (base sym num fn gaming g1 deadlock dl1)
+        (s d)   @arw  55 first-release (base nav num fn gaming g1 deadlock dl1)
+        (d f)   @dotb 55 first-release (base nav num fn gaming g1 deadlock dl1)
         ${rightChords}
       )
 
@@ -250,6 +287,14 @@
 
       (deflayer g1
         ${g1Rows}
+      )
+
+      (deflayer deadlock
+        ${deadlockRows}
+      )
+
+      (deflayer dl1
+        ${dl1Rows}
       )
     '';
     sharedDefCfg = ''
