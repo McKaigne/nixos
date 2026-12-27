@@ -56,9 +56,17 @@ in {
       pager_color_selected_prefix = "${m.bare m.accent} --bold";
     });
 
+    # Pre-generate Starship's full Fish init script at build time instead of
+    # running `starship init fish --print-full-init | psub` on every shell start.
+    starshipInit = pkgs.runCommand "starship-fish-init.fish" {} ''
+      ${pkgs.starship}/bin/starship init fish --print-full-init > $out
+    '';
   in {
+    programs.man.generateCaches = false;
+
     programs.fish = {
       enable = true;
+      generateCompletions = false;
       # A function, so `cl` stays `cl` on the command line (no expansion).
       shellAliases.cl = "claude";
       interactiveShellInit =
@@ -68,6 +76,11 @@ in {
           # Command-line highlighting in Modus's code colours, as in Emacs:
           # commands violet, arguments white, strings blue, comments grey.
           ${fishColours}
+
+          if test "$TERM" != dumb -a "$TERM" != linux
+              source ${starshipInit}
+              enable_transience
+          end
         '';
       functions.fish_user_key_bindings.body = builtins.readFile ./data/fish_user_key_bindings.fish;
     };
@@ -76,6 +89,7 @@ in {
     # backgrounds, so it reads the same in foot and Emacs terminals.
     programs.starship = {
       enable = true;
+      enableFishIntegration = false;
       enableTransience = true;
       settings = builtins.fromTOML (builtins.readFile "${pkgs.starship}/share/starship/presets/jetpack.toml");
     };

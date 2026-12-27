@@ -10,6 +10,9 @@
 
     nix.channel.enable = false;
 
+    documentation.nixos.enable = false;
+    documentation.man.cache.enable = false;
+
     nix.settings = {
       experimental-features = [
         "nix-command"
@@ -17,6 +20,11 @@
       ];
       warn-dirty = true;
       auto-optimise-store = true;
+      eval-cache = true;
+      keep-outputs = true;
+      keep-derivations = true;
+      builders-use-substitutes = true;
+      connect-timeout = 5;
       max-jobs = "auto";
       cores = 0;
       substituters = [

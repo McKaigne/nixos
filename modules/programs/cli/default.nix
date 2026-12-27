@@ -89,12 +89,25 @@ in {
         border_set = {as = "rounded";};
       }
       // attrs;
+    # Pre-generate static Fish init scripts at build time to avoid forking on
+    # every interactive shell startup.
+    zoxideInit = pkgs.runCommand "zoxide-fish-init.fish" {} ''
+      ${pkgs.zoxide}/bin/zoxide init fish > $out
+    '';
+    atuinInit = pkgs.runCommand "atuin-fish-init.fish" {} ''
+      HOME="$TMPDIR" ${pkgs.atuin}/bin/atuin init fish > $out
+    '';
   in {
     programs = {
+      fish.interactiveShellInit = lib.mkAfter ''
+        source ${zoxideInit}
+        source ${atuinInit}
+      '';
+
       zoxide = {
         enable = true;
         enableBashIntegration = true;
-        enableFishIntegration = true;
+        enableFishIntegration = false;
       };
 
       fzf = {
@@ -152,7 +165,7 @@ in {
       atuin = {
         enable = true;
         enableBashIntegration = true;
-        enableFishIntegration = true;
+        enableFishIntegration = false;
         settings = {
           style = "compact";
           inline_height = 20;

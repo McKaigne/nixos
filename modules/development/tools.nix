@@ -15,7 +15,6 @@
       hyperfine
       tokei
       lazydocker
-      ast-grep
       lazyrsync
       lazyssh
       usbtree
@@ -24,6 +23,11 @@
       claude-code
       codex
       antigravityCli
+      # Zero-schema-cost token-saving agent tools
+      rtk
+      ast-grep
+      universal-ctags
+      difftastic
       whois
       dnsutils
       devenv

@@ -6,14 +6,20 @@
     ...
   }: let
     generalSkills = [
+      "bug-to-property"
       "debug-coach"
       "explain-code"
       "guideme"
+      "handoff"
       "pair-split"
+      "ponytail"
       "quiz"
       "review-fix"
       "socratic-tutor"
+      "superpowers"
+      "systematic-debugging"
       "teach-review"
+      "token-hygiene"
     ];
     claudeOnlySkills = [
       "improve-system"

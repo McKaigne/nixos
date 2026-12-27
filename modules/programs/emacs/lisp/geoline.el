@@ -173,10 +173,12 @@
   (when (and (display-graphic-p)
              header-line-format
              (not (derived-mode-p 'dirvish-mode))
-             (not (eq header-line-format geo--header-line-padded))
-             (not (geoline--contains-pad-p header-line-format)))
-    (setq-local header-line-format (list geoline--pad " " header-line-format))
-    (setq-local geo--header-line-padded header-line-format)))
+             (not (eq header-line-format geo--header-line-padded)))
+    (if (geoline--contains-pad-p header-line-format)
+        ;; Record already-padded values too so subsequent hooks stay O(1).
+        (setq-local geo--header-line-padded header-line-format)
+      (setq-local header-line-format (list geoline--pad " " header-line-format))
+      (setq-local geo--header-line-padded header-line-format))))
 
 (defvar geoline--force-active nil
   "When non-nil, `geoline--active-p' treats the current render as active.")
