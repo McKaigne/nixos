@@ -16,7 +16,8 @@
             (setq gc-cons-threshold (* 64 1024 1024)
                   file-name-handler-alist (append geo--file-name-handler-alist
                                                   file-name-handler-alist))))
-(load (expand-file-name "paths.el" user-emacs-directory) nil t)
+(unless (boundp 'geo-font)
+  (load (expand-file-name "paths.el" user-emacs-directory) nil t))
 (when (and (boundp 'geo-package-quickstart-file)
            (file-readable-p geo-package-quickstart-file))
   (setq package-quickstart t

@@ -1,11 +1,12 @@
 {
-  flake.modules.homeManager."btop" = {
+  modules.homeManager."btop" = {
     pkgs,
     lib,
     config,
     ...
   }: let
     m = import ../../appearance/_modus.nix;
+    converge = import ../../lib/_converge.nix {inherit pkgs lib;};
     gradient = name: start: mid: end: ''
       theme[${name}_start]="${start}"
       theme[${name}_mid]="${mid}"
@@ -43,22 +44,17 @@
       + gradient "upload" m.green-cooler m.cyan-cooler m.cyan-warmer
       + gradient "process" m.cyan-cooler m.blue-warmer m.magenta-cooler;
 
-    # btop rewrites btop.conf itself, so seed the two settings instead of owning
-    # the file: the Modus theme, drawn over the terminal's glass background.
-    home.activation.btopGlass = lib.hm.dag.entryAfter ["writeBoundary"] ''
-      conf=${lib.escapeShellArg "${config.xdg.configHome}/btop/btop.conf"}
-      if [ -z "''${DRY_RUN_CMD:-}" ]; then
-        ${pkgs.coreutils}/bin/mkdir -p "$(dirname "$conf")"
-        touch "$conf"
-        for setting in 'color_theme = "modus-vivendi-tinted"' 'theme_background = False'; do
-          key=''${setting%% =*}
-          if ${pkgs.gnugrep}/bin/grep -q "^$key =" "$conf"; then
-            ${pkgs.gnused}/bin/sed -i "s|^$key =.*|$setting|" "$conf"
-          else
-            echo "$setting" >> "$conf"
-          fi
-        done
-      fi
-    '';
+    # btop rewrites btop.conf itself, so converge only the two theme keys
+    # while keeping btop.conf writable.
+    home.activation.btopGlass = lib.hm.dag.entryAfter ["writeBoundary"] (
+      converge.keyVal {
+        path = "${config.xdg.configHome}/btop/btop.conf";
+        pairs = {
+          color_theme = ''"modus-vivendi-tinted"'';
+          theme_background = "False";
+        };
+        label = "btop config";
+      }
+    );
   };
 }

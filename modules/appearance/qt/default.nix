@@ -1,6 +1,6 @@
 {config, ...}: {
-  flake.modules.nixos.qt = {
-    home-manager.sharedModules = [config.flake.modules.homeManager.qt];
+  modules.nixos.qt = {
+    home-manager.sharedModules = [config.modules.homeManager.qt];
     qt = {
       enable = true;
       platformTheme = "qt5ct";
@@ -12,7 +12,7 @@
     };
   };
 
-  flake.modules.homeManager.qt = {
+  modules.homeManager.qt = {
     config,
     lib,
     pkgs,
@@ -55,55 +55,11 @@
 
     # KDE's color scheme, for Kirigami apps such as EasyEffects that read
     # kdeglobals rather than the qt5ct/qt6ct palette.
-    rgb = m.rgb;
-    kdeGroup = background: alternate: {
-      BackgroundNormal = rgb background;
-      BackgroundAlternate = rgb alternate;
-      DecorationFocus = rgb m.accent;
-      DecorationHover = rgb m.hover;
-      ForegroundNormal = rgb m.fg-main;
-      ForegroundInactive = rgb m.fg-dim;
-      ForegroundActive = rgb m.accent;
-      ForegroundLink = rgb m.accent;
-      ForegroundVisited = rgb m.accent2;
-      ForegroundNegative = rgb m.red;
-      ForegroundNeutral = rgb m.yellow-warmer;
-      ForegroundPositive = rgb m.green;
-    };
-    kdeColors = {
-      General = {
-        ColorScheme = "ModusVivendiTinted";
-        Name = "Modus Vivendi Tinted";
-      };
-      KDE.contrast = 4;
-      "Colors:Window" = kdeGroup m.bg-main m.bg-dim;
-      "Colors:View" = kdeGroup m.bg-main m.bg-dim;
-      "Colors:Button" = kdeGroup m.bg-dim m.bg-inactive;
-      "Colors:Header" = kdeGroup m.bg-dim m.bg-main;
-      "Colors:Header][Inactive" = kdeGroup m.bg-main m.bg-dim;
-      "Colors:Tooltip" = kdeGroup m.bg-dim m.bg-main;
-      "Colors:Complementary" = kdeGroup m.bg-main m.bg-dim;
-      "Colors:Selection" =
-        kdeGroup m.selected m.selected
-        // {
-          ForegroundNormal = rgb m.on-selected;
-          ForegroundActive = rgb m.on-selected;
-          ForegroundInactive = rgb m.on-selected;
-        };
-      WM = {
-        activeBackground = rgb m.bg-dim;
-        activeForeground = rgb m.fg-main;
-        activeBlend = rgb m.fg-main;
-        inactiveBackground = rgb m.bg-main;
-        inactiveForeground = rgb m.fg-dim;
-        inactiveBlend = rgb m.fg-dim;
-      };
-    };
-    # lib.generators.toINI escapes `[` and `]` inside section names, which breaks
-    # KDE's `[Colors:Header][Inactive]` subgroup header.
-    toKdeIni = attrs:
-      lib.replaceStrings ["[Colors:Header\\]\\[Inactive]"] ["[Colors:Header][Inactive]"]
-      (lib.generators.toINI {} attrs);
+    inherit (m) rgb;
+    kdeColors = import ../_kde-colors.nix m;
+    # Override mkSectionName so KDE's `[Colors:Header][Inactive]` subgroup
+    # header is not escaped by lib.generators.toINI's default formatter.
+    toKdeIni = lib.generators.toINI {mkSectionName = name: "[${name}]";};
     kdeColorsFile = toKdeIni kdeColors;
   in {
     xdg.configFile = {

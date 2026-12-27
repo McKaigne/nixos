@@ -1,11 +1,10 @@
 {config, ...}: let
-  m = config.flake.modules;
-  base = config.nixos.base;
+  m = config.modules;
 in {
   # What every host gets: the base system, the user, the desktop and its
   # everyday apps. Heavier features (development, creative apps) are opt-in
   # in each host's own imports.
-  flake.modules.nixos.host-common = {config, ...}: {
+  modules.nixos.host-common = {config, ...}: {
     imports = with m.nixos; [
       m.generic.workstation-options
       base

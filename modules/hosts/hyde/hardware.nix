@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.hyde-hardware = {
+  modules.nixos.hyde-hardware = {
     config,
     lib,
     modulesPath,

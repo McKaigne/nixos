@@ -1,5 +1,5 @@
 {
-  nixos.base = {
+  modules.nixos.base = {
     environment.localBinInPath = true;
 
     security.sudo.extraConfig = ''
@@ -18,14 +18,11 @@
     # and anything outside a session keep NixOS's nano.
     environment.variables = {
       XCURSOR_SIZE = "24";
-      QT_QPA_PLATFORM = "wayland";
     };
 
     environment.sessionVariables = {
       NIXOS_OZONE_WL = "1";
-
-      NNN_COLORS = "5423";
-      NNN_FCOLORS = "030305020704060801060501";
+      XFT_DPI = "96";
     };
   };
 }

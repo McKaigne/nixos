@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager."host-castor-display-umbriel" = {
+  modules.homeManager."host-castor-display-umbriel" = {
     programs.umbriel.settings.output."eDP-1" = {
       position = [
         0

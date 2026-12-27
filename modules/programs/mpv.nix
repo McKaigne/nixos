@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager."mpv" = let
+  modules.homeManager."mpv" = let
     m = import ../appearance/_modus.nix;
     style = import ../appearance/_style.nix;
   in {

@@ -1,9 +1,10 @@
 {
-  flake.modules.homeManager.development = {
+  modules.homeManager.development = {
     lib,
     pkgs,
     ...
   }: let
+    mkToolchainEnv = import ./_toolchain.nix {inherit lib;};
     toolchain = {
       CC = "ccache gcc";
       CXX = "ccache g++";
@@ -42,27 +43,26 @@
         exec "$@"
       '';
     };
+    toolchainEnv = mkToolchainEnv {
+      confName = "50-toolchain.conf";
+      vars = toolchain;
+    };
   in {
     home.packages = [pkgs.gcc16 pkgs.llvmPackages_23.clang-tools pkgs.llvmPackages_23.lldb pkgs.ccache pkgs.cmake pkgs.ninja pkgs.neocmakelsp pkgs.gdb withCcache];
 
-    xdg.configFile = {
-      "environment.d/50-toolchain.conf".text =
-        lib.concatStringsSep "\n" (lib.mapAttrsToList (name: value: "${name}=${value}") toolchain) + "\n";
-      # Nix compiler wrappers have normalized timestamps; hash their contents.
-      "ccache/ccache.conf".text = ''
-        compiler_check = content
-      '';
-    };
+    xdg.configFile =
+      toolchainEnv.xdg.configFile
+      // {
+        # Nix compiler wrappers have normalized timestamps; hash their contents.
+        "ccache/ccache.conf".text = ''
+          compiler_check = content
+        '';
+      };
 
     # Cover Fish sessions started outside systemd without replacing a dev shell's
     # explicit compiler selection.
     programs.fish = {
-      shellInit = lib.concatStringsSep "\n" (lib.mapAttrsToList (name: value: ''
-          if not set -q ${name}
-            set -gx ${name} ${lib.escapeShellArg value}
-          end
-        '')
-        toolchain);
+      shellInit = toolchainEnv.programs.fish.shellInit;
 
       functions.nix = {
         wraps = "nix";

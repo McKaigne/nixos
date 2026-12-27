@@ -1,6 +1,6 @@
 ---
 name: improve-system
-description: Read back through your past Claude Code sessions and improve your setup from them. Finds where Claude kept getting things wrong, what you had to explain twice, and jobs you keep doing by hand; then proposes CLAUDE.md rules, memories, new skills (written for you on approval) and automations. No third-party service, no extra account. Use when someone says "improve your system", "improve yourself", "review my sessions", "what skills should I build", "self-improve", "audit my setup" or "recap my week".
+description: Read back through your past Claude Code sessions and improve your setup from them. Finds where Claude kept getting things wrong, what you had to explain twice, and jobs you keep doing by hand; then proposes AGENTS.md rules, memories, new skills (written for you on approval) and automations. No third-party service, no extra account. Use when someone says "improve your system", "improve yourself", "review my sessions", "what skills should I build", "self-improve", "audit my setup" or "recap my week".
 ---
 
 # /improve-system
@@ -16,7 +16,7 @@ node ~/.claude/skills/improve-system/digest.mjs --days 30 --out "$SCRATCH/digest
 Use the session scratchpad (or a temp dir) for `$SCRATCH`. Read the whole digest. If it is over ~150k characters, rerun with `--days 14` or `--max-chars 300`. Arguments: `--days N` window, `--max-chars N` per prompt.
 
 Also read what already exists so you don't suggest duplicates:
-- `~/.claude/CLAUDE.md`, the project's `CLAUDE.md`, `~/.claude/settings.json`, `.claude/settings.json`
+- `~/.claude/CLAUDE.md`, the project's `AGENTS.md` (and `CLAUDE.md`), `~/.claude/settings.json`, `.claude/settings.json`
 - `~/.claude/skills/*/SKILL.md` frontmatter and project `.claude/skills/`
 - the auto-memory folder for this project (`MEMORY.md` + files), if there is one
 
@@ -39,7 +39,7 @@ Keep it to 10 items max, highest payoff first:
 
 ### Where it's going wrong
 1. {pattern} — "{quote}" ({date}, {id}) ×{count}
-   Fix: {exact CLAUDE.md rule / memory text}
+   Fix: {exact AGENTS.md rule / memory text}
 
 ### Explained twice
 ...
@@ -60,7 +60,7 @@ Never invent counts. Every number comes from the digest.
 ## Step 4: Apply on approval
 
 Ask which items to apply. Then, one at a time:
-- **Rules**: add to the right CLAUDE.md (global vs project) or save as a memory; show the exact text first.
+- **Rules**: add to the right `AGENTS.md` (project) or `~/.claude/CLAUDE.md` (global), or save as a memory; show the exact text first.
 - **New skills**: write `~/.claude/skills/<name>/SKILL.md` (use the `skill-creator` skill if it's installed) with a precise trigger description, steps taken from how the user actually did it, and the gotchas found in the sessions.
 - **Automations**: propose hooks via the `update-config` skill or a scheduled task via `schedule`; never create one without a yes.
 

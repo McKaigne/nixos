@@ -1,11 +1,10 @@
 {
-  flake.modules.homeManager."desktop-umbriel" = {
+  modules.homeManager."desktop-umbriel" = {
     config,
     pkgs,
     lib,
     ...
   }: let
-    noctalia = lib.getExe pkgs.noctalia;
     umbriel = lib.getExe config.programs.umbriel.package;
 
     # Watch Umbriel's window focus stream and auto-switch Kanata's active layer
@@ -98,10 +97,6 @@
           sys.exit(main())
     '';
   in {
-    programs.umbriel.settings.general.autostart = [
-      noctalia
-    ];
-
     systemd.user.services.umbriel-gaming-submap = {
       Unit = {
         Description = "Auto-switch Kanata gaming layer on game focus";

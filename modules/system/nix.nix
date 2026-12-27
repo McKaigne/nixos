@@ -1,5 +1,5 @@
 {
-  nixos.base = {
+  modules.nixos.base = {
     config,
     pkgs,
     ...

@@ -1,7 +1,7 @@
 {
-  flake.modules.homeManager.development = {pkgs, ...}: let
-    # Pinned nixpkgs has 1.2.16; bump locally to 1.5.26 for native `auto` mode
-    # (added in 1.3.5, default from 1.5.7+).
+  modules.homeManager.development = {pkgs, ...}: let
+    # Pin antigravity-cli explicitly to 1.5.26 for native `auto` mode
+    # (added in 1.3.5, default from 1.5.7+) instead of waiting on nixpkgs.
     antigravityCli = pkgs.antigravity-cli.overrideAttrs {
       version = "1.5.26";
       src = pkgs.fetchurl {

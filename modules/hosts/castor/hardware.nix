@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.castor-hardware = {
+  modules.nixos.castor-hardware = {
     config,
     lib,
     modulesPath,

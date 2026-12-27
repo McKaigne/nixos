@@ -33,29 +33,36 @@
     ("+mscs"                        . "MSCS"))
   "Human-readable titles for standard Elfeed filter views.")
 
-(defun geo-elfeed--tag-color (tag)
-  "Return hex color for status TAG (`noted', `todo', `fav')."
+(defun geo-elfeed--tag-color (tag &optional search-p)
+  "Return hex color for status TAG (`noted', `todo', `fav').
+In SEARCH-P rows, `todo' uses `blue-warmer' instead of `fg-main'."
   (let ((palette (fboundp 'modus-themes-get-color-value)))
     (pcase tag
       ('noted (or (and palette (modus-themes-get-color-value 'green-cooler)) "#11c777"))
-      ('todo  (or (and (fboundp 'geo-hex-color)
-                       (geo-hex-color (face-foreground 'default nil t) 'fg-main))
-                  (and palette (modus-themes-get-color-value 'fg-main))
-                  "#ffffff"))
+      ('todo  (if search-p
+                  (or (and palette (modus-themes-get-color-value 'blue-warmer)) "#79a8ff")
+                (or (and (fboundp 'geo-hex-color)
+                         (geo-hex-color (face-foreground 'default nil t) 'fg-main))
+                    (and palette (modus-themes-get-color-value 'fg-main))
+                    "#ffffff")))
       ('fav   (or (and palette (modus-themes-get-color-value 'yellow-warmer)) "#fec43f")))))
 
-(defun geo-elfeed--status-pill (tag)
-  "Return a propertized SVG pill (GUI) or text pill (TTY) for status TAG."
-  (let ((label (upcase (symbol-name tag)))
-        (color (geo-elfeed--tag-color tag)))
+(defun geo-elfeed--status-pill (tag &optional search-p)
+  "Return a propertized SVG pill (GUI) or text pill (TTY) for status TAG.
+When SEARCH-P is non-nil, use compact search-row styling."
+  (let* ((label (upcase (symbol-name tag)))
+         (color (geo-elfeed--tag-color tag search-p))
+         (text (if search-p " " (concat "[" label "]"))))
     (if (and (display-graphic-p) (fboundp 'geo-svg-tag))
-        (propertize (concat "[" label "]")
+        (propertize text
                     'display (geo-svg-tag label color t)
                     'elfeed-tag tag
                     'mouse-face 'highlight
                     'follow-link [elfeed-tag])
       (propertize (concat "[" label "]")
-                  'face (list :foreground color :weight 'bold)
+                  'face (if search-p
+                            (list :foreground color)
+                          (list :foreground color :weight 'bold))
                   'elfeed-tag tag
                   'mouse-face 'highlight
                   'follow-link [elfeed-tag]))))
@@ -71,37 +78,24 @@
           (push tag domain))))
     (nconc (nreverse domain) (nreverse cadence))))
 
-(defun geo-elfeed--search-tag-color (tag)
-  "Return hex color for search status pill TAG (`noted', `todo', `fav')."
-  (let ((palette (fboundp 'modus-themes-get-color-value)))
-    (pcase tag
-      ('noted (or (and palette (modus-themes-get-color-value 'green-cooler)) "#11c777"))
-      ('todo  (or (and palette (modus-themes-get-color-value 'blue-warmer)) "#79a8ff"))
-      ('fav   (or (and palette (modus-themes-get-color-value 'yellow-warmer)) "#fec43f")))))
-
-(defun geo-elfeed--search-status-pill (tag)
-  "Return a filled knockout SVG pill (GUI) or text pill (TTY) for status TAG."
-  (let ((label (upcase (symbol-name tag)))
-        (color (geo-elfeed--search-tag-color tag)))
-    (if (and (display-graphic-p) (fboundp 'geo-svg-tag))
-        (propertize " "
-                    'display (geo-svg-tag label color t)
-                    'elfeed-tag tag
-                    'mouse-face 'highlight
-                    'follow-link [elfeed-tag])
-      (propertize (concat "[" label "]")
-                  'face (list :foreground color)
-                  'elfeed-tag tag
-                  'mouse-face 'highlight
-                  'follow-link [elfeed-tag]))))
-
-(defun geo-elfeed--codicon (name face)
-  "Return Nerd Codicon NAME styled with FACE, falling back cleanly."
-  (cond
-   ((fboundp 'geo-codicon) (geo-codicon name face -0.05))
-   ((and (display-graphic-p) (fboundp 'nerd-icons-codicon))
-    (nerd-icons-codicon name :face face :v-adjust -0.05))
-   (t "")))
+(defun geo-elfeed--stats ()
+  "Return `(VIEW-NAME UNREAD TOTAL UPDATED-STR)' for the active Elfeed search."
+  (let* ((filter-str (string-trim (or elfeed-search-filter "")))
+         (view-name (or (cdr (assoc filter-str geo-elfeed-view-names))
+                        (if (string-empty-p filter-str) "All" filter-str)))
+         (total (length elfeed-search-entries))
+         (unread (cl-count-if (lambda (e) (elfeed-tagged-p 'unread e))
+                              elfeed-search-entries))
+         (db-update (if (fboundp 'elfeed-db-last-update) (elfeed-db-last-update) 0))
+         (delta (- (float-time) db-update))
+         (updated-str (cond
+                       ((<= db-update 0) "never")
+                       ((> delta elfeed-last-update-relative)
+                        (format-time-string "%Y-%m-%d %H:%M"
+                                            (seconds-to-time db-update)))
+                       ((< delta 60) "< 1m ago")
+                       (t (format "%s ago" (compat-call seconds-to-string delta t))))))
+    (list view-name unread total updated-str)))
 
 (defun geo-elfeed--search-status-icon (tags)
   "Return the leading unread dot for an entry with TAGS."
@@ -160,42 +154,28 @@
         (dolist (tag statuses)
           (unless first
             (insert (propertize " " 'display '(space :width (4)))))
-          (insert (geo-elfeed--search-status-pill tag))
+          (insert (geo-elfeed--status-pill tag t))
           (setq first nil))))
     (insert (propertize " " 'display '(space :align-to right))
             (propertize " " 'display "\n" 'face '(:height 0.55)))))
 
 (defun geo-elfeed-search-header ()
   "Return the editorial header-line string for `elfeed-search-mode'."
-  (let* ((filter-str (string-trim (or elfeed-search-filter "")))
-         (view-name (or (cdr (assoc filter-str geo-elfeed-view-names))
-                        (if (string-empty-p filter-str) "All" filter-str)))
-         (view-icon (let ((ic (geo-elfeed--codicon "nf-cod-rss" 'geo-faded)))
-                      (unless (string-empty-p ic) (concat ic " "))))
-         (view-label (concat (or view-icon "")
-                             (propertize view-name 'face 'elfeed-search-filter-face)))
-         (sep (propertize "  ·  " 'face 'geoline-faint))
-         (jobs (elfeed--header-jobs)))
+  (pcase-let* ((`(,view-name ,unread ,total ,updated-str) (geo-elfeed--stats))
+               (view-icon (let ((ic (geo-icon "nf-cod-rss" 'geo-faded 'cod nil -0.05)))
+                            (unless (string-empty-p ic) (concat ic " "))))
+               (view-label (concat (or view-icon "")
+                                   (propertize view-name 'face 'elfeed-search-filter-face)))
+               (sep (propertize "  ·  " 'face 'geoline-faint))
+               (jobs (elfeed--header-jobs)))
     (if jobs
         (if (or (not elfeed-db) (zerop (elfeed-db-last-update)))
             jobs
           (concat view-label
                   sep
                   (propertize jobs 'face 'geoline-faint)))
-      (let* ((total (length elfeed-search-entries))
-             (unread (cl-count-if (lambda (e) (elfeed-tagged-p 'unread e))
-                                  elfeed-search-entries))
-             (count-str (propertize (format "%d/%d" unread total)
+      (let* ((count-str (propertize (format "%d/%d" unread total)
                                     'face 'elfeed-search-unread-count-face))
-             (db-update (elfeed-db-last-update))
-             (delta (- (float-time) db-update))
-             (updated-str (cond
-                           ((<= db-update 0) "never")
-                           ((> delta elfeed-last-update-relative)
-                            (format-time-string "%Y-%m-%d %H:%M"
-                                                (seconds-to-time db-update)))
-                           ((< delta 60) "< 1m ago")
-                           (t (format "%s ago" (compat-call seconds-to-string delta t)))))
              (left (concat
                     view-label
                     sep
@@ -219,7 +199,7 @@
 
 (defun geo-elfeed--insert-prop-row (icon key val-fn)
   "Insert one transparent Obsidian-style property row with ICON, KEY, and VAL-FN."
-  (let ((ic (geo-elfeed--codicon icon 'geo-card-key)))
+  (let ((ic (geo-icon icon 'geo-card-key 'cod nil -0.05)))
     (insert (propertize "  " 'face 'geo-card-row)
             (if (string-empty-p ic) "" (concat ic (propertize "  " 'face 'geo-card-row)))
             (propertize key 'face 'geo-card-key)
@@ -261,7 +241,7 @@
                 (propertize title 'face 'elfeed-show-title-face))
               "\n\n")
       ;; Transparent Obsidian-style Article Properties block
-      (let ((hdr-ic (geo-elfeed--codicon "nf-cod-note" 'geo-card-header)))
+      (let ((hdr-ic (geo-icon "nf-cod-note" 'geo-card-header 'cod nil -0.05)))
         (insert (propertize "  " 'face 'geo-card-header)
                 (if (string-empty-p hdr-ic) "" (concat hdr-ic (propertize "  " 'face 'geo-card-header)))
                 (propertize "ARTICLE\n" 'face 'geo-card-header)))
@@ -342,24 +322,10 @@
   "Render top hero banner and bottom key-hint bar via overlays (0 buffer lines)."
   (when (derived-mode-p 'elfeed-search-mode)
     (remove-overlays (point-min) (point-max) 'geo-elfeed-chrome t)
-    (let* ((filter-str (string-trim (or elfeed-search-filter "")))
-           (view-name (or (cdr (assoc filter-str geo-elfeed-view-names))
-                          (if (string-empty-p filter-str) "All" filter-str)))
-           (total (length elfeed-search-entries))
-           (unread (cl-count-if (lambda (e) (elfeed-tagged-p 'unread e))
-                                elfeed-search-entries))
-           (db-update (if (fboundp 'elfeed-db-last-update) (elfeed-db-last-update) 0))
-           (delta (- (float-time) db-update))
-           (updated-str (cond
-                         ((<= db-update 0) "never")
-                         ((> delta elfeed-last-update-relative)
-                          (format-time-string "%Y-%m-%d %H:%M"
-                                              (seconds-to-time db-update)))
-                         ((< delta 60) "< 1m ago")
-                         (t (format "%s ago" (compat-call seconds-to-string delta t)))))
-           (rss-ic (geo-elfeed--codicon "nf-cod-rss" 'geo-card-header))
-           (top-ov (make-overlay (point-min) (point-min)))
-           (bot-ov (make-overlay (point-max) (point-max))))
+    (pcase-let* ((`(,view-name ,unread ,total ,updated-str) (geo-elfeed--stats))
+                 (rss-ic (geo-icon "nf-cod-rss" 'geo-card-header 'cod nil -0.05))
+                 (top-ov (make-overlay (point-min) (point-min)))
+                 (bot-ov (make-overlay (point-max) (point-max))))
       (overlay-put top-ov 'geo-elfeed-chrome t)
       (overlay-put
        top-ov 'before-string
@@ -643,8 +609,6 @@
           (elfeed-untag entry 'fav)
         (elfeed-tag entry 'fav))
       (geo-elfeed--refresh-entry entry))))
-
-(defalias 'geo-elfeed-toggle-star #'geo-elfeed-toggle-fav)
 
 ;;; Keybindings
 

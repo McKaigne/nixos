@@ -1,7 +1,7 @@
 let
   style = import ../appearance/_style.nix;
 in {
-  nixos.base = {pkgs, ...}: let
+  modules.nixos.base = {pkgs, ...}: let
     # Bake Lilex ss01, ss02, cv01, cv02, cv09, cv11, cv13, cv15 into calt (and
     # cv01/cv02 directly into cmap + calt coverages) so HarfBuzz/Pango/Emacs
     # apply all selected alternates and ligatures consistently by default.

@@ -3,25 +3,16 @@
   config,
   ...
 }: let
-  m = config.flake.modules;
+  m = config.modules;
   mkHost = import ../_mkHost.nix {inherit inputs m;};
 in {
   flake.nixosConfigurations.castor = mkHost "castor" {
     username = "pollux";
     hostname = "castor";
-    stateVersion = "25.05";
-    system = "x86_64-linux";
-
-    desktop = "umbriel";
-    screenWidth = 1920;
-
-    git = {
-      name = "McKaigne";
-      email = "abellorchristian2007@gmail.com";
-    };
+    primaryOutput = "eDP-1";
   };
 
-  flake.modules.nixos.host-castor = {pkgs, ...}: {
+  modules.nixos.host-castor = {pkgs, ...}: {
     imports = with m.nixos; [
       castor-hardware
       development
@@ -70,17 +61,11 @@ in {
       HandleLidSwitchExternalPower = "lock";
     };
 
-    hardware.graphics = {
-      enable = true;
-      extraPackages = with pkgs; [
-        intel-media-driver
-        libvdpau-va-gl
-      ];
-    };
-    environment.sessionVariables = {
-      LIBVA_DRIVER_NAME = "iHD";
-      XFT_DPI = "96";
-    };
+    hardware.graphics.extraPackages = with pkgs; [
+      intel-media-driver
+      libvdpau-va-gl
+    ];
+    environment.sessionVariables.LIBVA_DRIVER_NAME = "iHD";
 
     services.displayManager.noctalia-greeter.settings.output.name = "eDP-1";
   };

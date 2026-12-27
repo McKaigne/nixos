@@ -52,7 +52,7 @@ let
     (?d)*.jar
   '';
 in {
-  nixos.base = {
+  modules.nixos.base = {
     config,
     lib,
     ...

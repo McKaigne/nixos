@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.containers = {pkgs, ...}: {
+  modules.nixos.containers = {pkgs, ...}: {
     virtualisation.podman = {
       enable = true;
       dockerCompat = true;

@@ -26,12 +26,6 @@
 
 (add-hook 'elfeed-show-mode-hook #'geo-elfeed-line-spacing)
 
-(defun geo-elfeed-search-line-spacing ()
-  "Use calm card leading in Elfeed search buffers."
-  (setq-local line-spacing 0.12))
-
-(add-hook 'elfeed-search-mode-hook #'geo-elfeed-search-line-spacing)
-
 (defun geo-dense-line-spacing ()
   "Use Lilex's natural leading (~1.36x em) in scannable lists, tables, and prompts."
   (setq-local line-spacing 0))
@@ -71,43 +65,26 @@
 (with-eval-after-load 'nerd-icons
   (setq nerd-icons-color-icons nil))
 
-(defun geo-codicon (name face &optional v-adjust)
-  "Return Nerd Codicon NAME styled explicitly with FACE.
-Works reliably even when `nerd-icons-color-icons' is nil (which otherwise
-strips `:face' and lets underlying buffer faces bleed onto icons)."
-  (if (and (display-graphic-p) (fboundp 'nerd-icons-codicon))
-      (let* ((raw (nerd-icons-codicon name :v-adjust (or v-adjust 0.0)))
-             (fam (or (plist-get (get-text-property 0 'face raw) :family)
-                      "Symbols Nerd Font Mono")))
-        (propertize (substring-no-properties raw)
-                    'face (list :family fam :inherit face)
-                    'display (get-text-property 0 'display raw)
-                    'rear-nonsticky t))
-    ""))
+(defun geo-icon (name face &optional family fallback v-adjust)
+  "Render Nerd Icon NAME in FAMILY (`cod', `md', or `oct') styled with FACE.
+Falls back to FALLBACK (default \"\") in non-graphical frames.  Explicitly
+preserves `:family' and `:inherit' so `nerd-icons-color-icons' nil never
+strips the face or lets buffer faces bleed onto icons."
+  (let ((fn (pcase family
+              ('md #'nerd-icons-mdicon)
+              ('oct #'nerd-icons-octicon)
+              (_ #'nerd-icons-codicon))))
+    (if (and (display-graphic-p) (fboundp fn))
+        (let* ((raw (funcall fn name :v-adjust (or v-adjust 0.0)))
+               (fam (or (plist-get (get-text-property 0 'face raw) :family)
+                        "Symbols Nerd Font Mono")))
+          (propertize (substring-no-properties raw)
+                      'face (list :family fam :inherit face)
+                      'display (get-text-property 0 'display raw)
+                      'rear-nonsticky t))
+      (propertize (or fallback "") 'face face))))
 
-(defvar geo-nerd-icons-colors
-  '((red . red) (lred . red-faint) (dred . red-warmer) (red-alt . red-cooler)
-    (green . green) (lgreen . green-faint) (dgreen . green-cooler)
-    (yellow . yellow) (lyellow . yellow-faint) (dyellow . yellow-warmer)
-    (blue . blue) (lblue . blue-faint) (dblue . blue-cooler) (blue-alt . blue-warmer)
-    (maroon . magenta-warmer) (lmaroon . magenta-faint) (dmaroon . red-cooler)
-    (purple . magenta-cooler) (lpurple . magenta-faint) (dpurple . magenta-intense)
-    (purple-alt . magenta-warmer)
-    (orange . yellow-warmer) (lorange . yellow-faint) (dorange . red-warmer)
-    (cyan . cyan) (lcyan . cyan-faint) (dcyan . cyan-cooler) (cyan-alt . cyan-warmer)
-    (pink . magenta) (lpink . magenta-faint) (dpink . magenta-warmer)
-    (silver . fg-dim) (lsilver . fg-main) (dsilver . border))
-  "Each nerd-icons colour face, without its prefix, and its Modus colour.")
-
-(defun geo-nerd-icons-faces (&rest _)
-  "Paint nerd-icons' colour faces with the matching Modus colours."
-  (when (fboundp 'modus-themes-get-color-value)
-    (pcase-dolist (`(,name . ,color) geo-nerd-icons-colors)
-      (when-let* ((face (intern-soft (format "nerd-icons-%s" name)))
-                  ((facep face)))
-        (set-face-attribute face nil :foreground (modus-themes-get-color-value color))))))
-
-(add-hook 'enable-theme-functions #'geo-nerd-icons-faces 90)
+;;; Frame Flattening & Spacious Padding
 
 (defvar geo-flat-faces
   '(tab-bar tab-bar-tab tab-bar-tab-inactive tab-line tab-line-tab
@@ -144,11 +121,11 @@ strips `:face' and lets underlying buffer faces bleed onto icons)."
         (dolist (face '(fringe internal-border))
           (geo-set-face-override face `((t :background ,background))))
         (geo-set-face-override 'vertical-border
-                                `((t :foreground ,(or border background)
-                                     :background ,background)))
+                               `((t :foreground ,(or border background)
+                                    :background ,background)))
         (dolist (face '(window-divider window-divider-first-pixel window-divider-last-pixel))
           (geo-set-face-override face `((t :foreground ,background
-                                            :background ,background))))))))
+                                           :background ,background))))))))
 
 (add-hook 'enable-theme-functions #'geo-flatten-frame 85)
 (add-hook 'after-make-frame-functions #'geo-flatten-frame 85)
@@ -189,6 +166,8 @@ strips `:face' and lets underlying buffer faces bleed onto icons)."
   (advice-add 'spacious-padding-set-faces :around #'geo-spacious-padding-set-faces)
   (spacious-padding-mode 1))
 
+;;; Shared Semantic Faces & Color Helpers
+
 (defface geo-faded
   '((t :inherit shadow))
   "Face for secondary text: paths, annotations and hints.")
@@ -217,10 +196,6 @@ strips `:face' and lets underlying buffer faces bleed onto icons)."
   '((t :inherit geo-faded))
   "Face for flush 1px vertical subtree guide bars in Dirvish.")
 
-(defface geo-agenda-rule
-  '((t :inherit geo-faded))
-  "Face for flush continuous horizontal dividers in GTD agenda buffers.")
-
 (defface geo-card-row
   '((t :inherit default :extend t))
   "Face for full-width card rows in Obsidian-style property and feed cards.")
@@ -241,17 +216,9 @@ strips `:face' and lets underlying buffer faces bleed onto icons)."
   '((t :inherit default))
   "Face for card values.")
 
-(defface geo-card-meta
-  '((t :inherit geo-faded))
-  "Face for secondary card metadata.")
-
-(defface geo-card-title
-  '((t :inherit default :weight semibold))
-  "Face for unread or primary card titles.")
-
-(defface geo-card-title-read
-  '((t :inherit geo-faded :weight regular))
-  "Face for read or muted card titles.")
+(defface geo-tty-border
+  '((t :inherit shadow))
+  "Face of window dividers and child frame borders in a terminal.")
 
 (defvar geo-label-cache (make-hash-table :test #'equal))
 
@@ -283,707 +250,395 @@ strips `:face' and lets underlying buffer faces bleed onto icons)."
   "Return the theme's text color faded halfway into the background."
   (geo-shade 0.5))
 
+;;; SVG Pills
+
 (defun geo-svg-cached (key draw)
   "Return the image for KEY in the window's font, calling DRAW to make it."
   (let ((key (list key (window-font-width) (window-font-height) line-spacing)))
     (or (gethash key geo-label-cache)
         (puthash key (funcall draw) geo-label-cache))))
 
-(use-package svg-lib
-  :commands svg-lib-tag)
-
-(defun geo-svg-style (color filled)
-  "Return `svg-lib' style elements for a tag in COLOR, FILLED or outlined."
-  (let ((page (or (geo-hex-color (face-background 'default nil t) 'bg-main) "#0d0e1c")))
-    (list :foreground (if filled page color) :background (if filled color page)
-          :stroke (if filled 0 1) :radius 4 :padding 1 :margin 0 :height 0.9
-          :font-family geo-font :font-weight 500
-          :font-size (round (* (/ (face-attribute 'default :height nil t) 10.0)
-                               (/ (float (window-font-height)) (frame-char-height)))))))
-
 (defun geo-svg-metrics ()
   "Return font metrics plist for status pills in the current window."
-  (let* ((ch (+ (window-font-height) (or line-spacing 0)))
+  (let* ((fh (window-font-height))
+         ;; Fractional `line-spacing' is a ratio of the font height, not pixels.
+         (extra (cond ((integerp line-spacing) line-spacing)
+                      ((floatp line-spacing) (* fh line-spacing))
+                      (t 0)))
+         (ch (+ fh extra))
          (pt (* (/ (face-attribute 'default :height nil t) 10.0)
-                (/ (float (window-font-height)) (frame-char-height))))
+                (/ (float fh) (frame-char-height))))
          (info (font-info (format "%s-%.1f" geo-font pt)))
          (fsize (* (aref info 2) 0.80))
          (tcw (* (aref info 11) 0.88))
-         (h (max 20 (round (* ch 1.0)))))
+         (h (max 20 (round ch))))
     (list :h h :fsize fsize :tcw tcw)))
 
-(defun geo-svg-tag (label color &optional filled font-family &rest args)
-  "Return an svg tag showing LABEL in COLOR, FILLED or hollow (transparent).
-Optional FONT-FAMILY overrides `geo-font'.  ARGS are forwarded to `svg-lib-tag'."
+(defun geo-svg-tag (label color &optional filled font-family)
+  "Return an SVG pill showing LABEL in COLOR, FILLED or hollow (transparent).
+Optional FONT-FAMILY overrides `geo-font'."
   (let ((family (or font-family geo-font)))
     (geo-svg-cached
-     (list 'tag label color filled family args)
-     (lambda ()
-       (if args
-           (apply #'svg-lib-tag label nil (append args (geo-svg-style color filled)))
-         (require 'svg)
-         (require 'dom)
-         (let* ((m (geo-svg-metrics))
-                (h (plist-get m :h))
-                (fsize (plist-get m :fsize))
-                (tcw (plist-get m :tcw))
-                (w (max 28 (round (+ (* (length label) tcw) 14))))
-                (r 5.5)
-                (page (or (geo-hex-color (face-background 'default nil t) 'bg-main) "#0d0e1c"))
-                (svg (svg-create (* w 2) (* h 2)
-                                 :viewBox (format "0 0 %d %d" w h))))
-           (if filled
-               (svg-rectangle svg 0 0 w h :fill color :rx r)
-             (svg-rectangle svg 0.5 0.5 (- w 1.0) (- h 1.0)
-                            :fill "none" :stroke color :stroke-width 1
-                            :stroke-opacity "0.65" :rx (- r 0.5)))
-           (svg-text svg label
-                     :font-family family
-                     :font-weight (if filled 700 600)
-                     :font-size (format "%.2f" fsize)
-                     :letter-spacing "0.04em"
-                     :text-anchor "middle"
-                     :dominant-baseline "central"
-                     :fill (if filled page color)
-                     :x (/ w 2.0) :y (+ (/ h 2.0) 0.5))
-           (svg-image svg :ascent 'center :scale 0.5 :mask 'heuristic)))))))
-
-(defun geo-svg-split-tag (left right color &optional font-family)
-  "Return a filled monochrome split pill with LEFT and RIGHT hollowed in bg."
-  (let ((family (or font-family geo-font)))
-    (geo-svg-cached
-     (list 'split-tag left right color family)
+     (list 'tag label color filled family)
      (lambda ()
        (require 'svg)
        (let* ((m (geo-svg-metrics))
               (h (plist-get m :h))
               (fsize (plist-get m :fsize))
               (tcw (plist-get m :tcw))
-              (lw (max 22 (round (+ (* (length left) tcw) 12))))
-              (rw (max 24 (round (+ (* (length right) tcw) 14))))
-              (w (+ lw rw))
+              (w (max 28 (round (+ (* (length label) tcw) 14))))
               (r 5.5)
               (page (or (geo-hex-color (face-background 'default nil t) 'bg-main) "#0d0e1c"))
               (svg (svg-create (* w 2) (* h 2)
                                :viewBox (format "0 0 %d %d" w h))))
-         (svg-rectangle svg 0 0 w h :fill color :rx r)
-         (svg-line svg lw 2 lw (- h 2)
-                   :stroke page :stroke-width 1.2 :stroke-opacity "0.55")
-         (svg-text svg left
-                   :font-family family :font-weight 700
-                   :font-size (format "%.2f" fsize) :letter-spacing "0.04em"
-                   :text-anchor "middle" :dominant-baseline "central"
-                   :fill page :x (/ lw 2.0) :y (+ (/ h 2.0) 0.5))
-         (svg-text svg right
-                   :font-family family :font-weight 600
-                   :font-size (format "%.2f" fsize) :letter-spacing "0.02em"
-                   :text-anchor "middle" :dominant-baseline "central"
-                   :fill page :x (+ lw (/ rw 2.0)) :y (+ (/ h 2.0) 0.5))
+         (if filled
+             (svg-rectangle svg 0 0 w h :fill color :rx r)
+           (svg-rectangle svg 0.5 0.5 (- w 1.0) (- h 1.0)
+                          :fill "none" :stroke color :stroke-width 1
+                          :stroke-opacity "0.65" :rx (- r 0.5)))
+         (svg-text svg label
+                   :font-family family
+                   :font-weight (if filled 700 600)
+                   :font-size (format "%.2f" fsize)
+                   :letter-spacing "0.04em"
+                   :text-anchor "middle"
+                   :dominant-baseline "central"
+                   :fill (if filled page color)
+                   :x (/ w 2.0) :y (+ (/ h 2.0) 0.5))
          (svg-image svg :ascent 'center :scale 0.5 :mask 'heuristic))))))
 
-(defun geo-svg-dom (image)
-  "Return the svg document of IMAGE."
-  (with-temp-buffer
-    (insert (plist-get (cdr image) :data))
-    (car (xml-parse-region (point-min) (point-max)))))
+;;; Declarative Modus Theme Customizations
 
-(defun geo-svg-progress (text value color)
-  "Return a filled monochrome pill with hollowed progress bar and TEXT."
-  (geo-svg-cached
-   (list 'progress text value color)
-   (lambda ()
-     (require 'svg)
-     (let* ((m (geo-svg-metrics))
-            (h (plist-get m :h))
-            (fsize (plist-get m :fsize))
-            (tcw (plist-get m :tcw))
-            (bw 34)
-            (tw (max 30 (round (+ (* (length text) tcw) 10))))
-            (w (+ bw tw 4))
-            (r 5.5)
-            (bh 4.0)
-            (by (/ (- h bh) 2.0))
-            (track-w (- bw 8))
-            (fill-w (max 2.5 (min track-w (* track-w (max 0.0 (min 1.0 value))))))
-            (page (or (geo-hex-color (face-background 'default nil t) 'bg-main) "#0d0e1c"))
-            (svg (svg-create (* w 2) (* h 2) :viewBox (format "0 0 %d %d" w h))))
-       (svg-rectangle svg 0 0 w h :fill color :rx r)
-       (svg-rectangle svg 6 by track-w bh :fill page :fill-opacity "0.35" :rx 2)
-       (svg-rectangle svg 6 by fill-w bh :fill page :fill-opacity "0.95" :rx 2)
-       (svg-text svg text
-                 :font-family geo-font :font-weight 700
-                 :font-size (format "%.2f" fsize)
-                 :text-anchor "middle" :dominant-baseline "central"
-                 :fill page :x (+ bw (/ tw 2.0)) :y (+ (/ h 2.0) 0.5))
-       (svg-image svg :ascent 'center :scale 0.5 :mask 'heuristic)))))
+(defun geo-apply-theme-faces (&optional _theme &rest _)
+  "Apply GeoMacs face overrides declaratively onto `modus-vivendi-tinted'.
+`custom-theme-set-faces' registers specs on the theme itself, so Emacs themes
+lazy packages automatically as soon as they load — no `with-eval-after-load'
+hook list required."
+  (when (and (bound-and-true-p custom-enabled-themes)
+             (fboundp 'modus-themes-with-colors))
+    (clrhash geo-label-cache)
+    (let ((theme (car custom-enabled-themes)))
+      (modus-themes-with-colors
+        (let* ((faded (geo-mix-colors fg-main bg-main 0.5))
+               (subtle (geo-mix-colors fg-main bg-main 0.07))
+               (strong (geo-mix-colors fg-main bg-main 0.16))
+               (hl-bg (geo-mix-colors fg-main bg-main 0.04))
+               (hl-bg-inactive (geo-mix-colors fg-main bg-main 0.02))
+               (bg-bar-active (geo-mix-colors bg-dim bg-main 0.60))
+               (bg-bar-inactive (geo-mix-colors bg-dim bg-main 0.25))
+               (popup-hl (geo-mix-colors fg-main bg-dim 0.06))
+               (block-bg (geo-mix-colors bg-dim bg-main 0.32))
+               (strip-rw (geo-mix-colors border bg-bar-active 0.45))
+               (strip-inact (geo-mix-colors border bg-bar-inactive 0.22))
+               (guide-bg (geo-mix-colors fg-main bg-main 0.30))
+               (salient fg-link)
+               (popout err))
+          (setq pdf-view-midnight-colors (cons fg-main bg-main))
+          (custom-theme-set-faces
+           theme
+           ;; Core semantic roles & typography
+           `(geo-faded ((t :inherit nil :foreground ,faded)))
+           `(geo-salient ((t :inherit nil :foreground ,salient)))
+           `(geo-popout ((t :inherit nil :foreground ,popout)))
+           `(geo-strong ((t :inherit nil :family ,geo-bold-font :foreground ,fg-main :weight semibold)))
+           `(geo-subtle ((t :inherit nil :background ,subtle)))
+           `(geo-pulse ((t :inherit nil :background ,strong :extend t)))
+           `(geo-tty-border ((t :foreground ,border)))
+           `(bold ((t :inherit geo-strong :family ,geo-bold-font :weight bold)))
+           `(bold-italic ((t :inherit geo-strong :family ,geo-bold-italic-font :weight bold :slant italic)))
+           `(italic ((t :inherit geo-faded :family ,geo-italic-font :weight regular :slant italic)))
+           `(font-lock-comment-face ((t :inherit modus-themes-slant :family ,geo-italic-font :foreground ,comment :weight regular :slant italic)))
+           `(font-lock-comment-delimiter-face ((t :inherit font-lock-comment-face)))
+           `(font-lock-doc-face ((t :family ,geo-italic-font :foreground ,docstring :weight regular :slant italic)))
+           `(font-lock-doc-markup-face ((t :family ,geo-italic-font :foreground ,docstring :weight regular :slant italic)))
+           ;; Highlights, chrome, gutters, cursors
+           `(hl-line ((t :inherit nil :background ,hl-bg :extend t)))
+           `(highlight ((t :inherit nil :background ,hl-bg :extend t)))
+           `(secondary-selection ((t :inherit nil :background ,bg-dim :foreground unspecified :extend nil)))
+           `(fill-column-indicator ((t :foreground ,bg-inactive :background unspecified)))
+           `(minibuffer-prompt ((t :inherit geo-faded :foreground unspecified :weight normal)))
+           `(cursor ((t :background ,fg-main)))
+           `(line-number ((t :inherit default :family ,geo-font :foreground ,fg-dim :background unspecified)))
+           `(line-number-current-line ((t :inherit line-number :family ,geo-font :foreground ,fg-main :background unspecified :weight bold)))
+           `(margin ((t :inherit default :background unspecified)))
+           `(mode-line ((t :inherit nil :family ,geo-font :height 0.96 :background ,bg-bar-active :foreground ,fg-main :box nil :overline nil :underline nil)))
+           `(mode-line-active ((t :inherit mode-line)))
+           `(header-line ((t :inherit mode-line)))
+           `(mode-line-inactive ((t :inherit nil :family ,geo-font :height 0.96 :background ,bg-bar-inactive :foreground ,faded :box nil :overline nil :underline nil)))
+           `(header-line-inactive ((t :inherit mode-line-inactive)))
+           `(child-frame-border ((t :background ,border)))
+           ;; Vertico, Orderless, Marginalia, Consult, Corfu, Eldoc, Which-key
+           `(vertico-current ((t :inherit nil :background ,hl-bg :extend t)))
+           `(consult-preview-line ((t :inherit nil :background ,hl-bg :extend t)))
+           `(vertico-group-title ((t :inherit geo-faded :weight semibold :slant normal)))
+           `(vertico-group-separator ((t :inherit geo-faded :strike-through nil)))
+           `(orderless-match-face-0 ((t :inherit nil :background unspecified :foreground ,salient :weight bold)))
+           `(orderless-match-face-1 ((t :inherit nil :background unspecified :foreground ,salient :weight bold)))
+           `(orderless-match-face-2 ((t :inherit nil :background unspecified :foreground ,salient :weight bold)))
+           `(orderless-match-face-3 ((t :inherit nil :background unspecified :foreground ,salient :weight bold)))
+           `(completions-common-part ((t :inherit nil :background unspecified :foreground ,salient :weight bold)))
+           `(marginalia-key ((t :inherit nil :family ,geo-font :foreground ,fg-main :weight semibold)))
+           `(marginalia-documentation ((t :inherit geo-faded :family ,geo-font :weight normal :slant normal)))
+           `(marginalia-file-priv-dir ((t :inherit geo-faded :family ,geo-font)))
+           `(marginalia-file-priv-exec ((t :inherit geo-faded :family ,geo-font)))
+           `(marginalia-file-priv-link ((t :inherit geo-faded :family ,geo-font)))
+           `(marginalia-file-priv-no ((t :inherit geo-faded :family ,geo-font)))
+           `(marginalia-file-priv-other ((t :inherit geo-faded :family ,geo-font)))
+           `(marginalia-file-priv-rare ((t :inherit geo-faded :family ,geo-font)))
+           `(marginalia-file-priv-read ((t :inherit geo-faded :family ,geo-font)))
+           `(marginalia-file-priv-write ((t :inherit geo-faded :family ,geo-font)))
+           `(marginalia-mode ((t :inherit geo-faded :family ,geo-font)))
+           `(marginalia-size ((t :inherit geo-faded :family ,geo-font)))
+           `(marginalia-date ((t :inherit geo-faded :family ,geo-font)))
+           `(marginalia-type ((t :inherit geo-faded :family ,geo-font)))
+           `(marginalia-value ((t :inherit geo-faded :family ,geo-font)))
+           `(marginalia-version ((t :inherit geo-faded :family ,geo-font)))
+           `(marginalia-char ((t :inherit geo-faded :family ,geo-font)))
+           `(marginalia-list ((t :inherit geo-faded :family ,geo-font)))
+           `(marginalia-number ((t :inherit geo-faded :family ,geo-font)))
+           `(marginalia-installed ((t :inherit geo-faded :family ,geo-font)))
+           `(corfu-default ((t :family ,geo-font :slant normal :background ,bg-dim :foreground ,fg-main)))
+           `(corfu-popupinfo ((t :inherit corfu-default :family ,geo-font :weight regular :slant normal :background ,bg-dim :foreground ,fg-main :height 1.0)))
+           `(corfu-current ((t :inherit nil :family ,geo-font :slant normal :background ,popup-hl :foreground ,fg-main :weight bold)))
+           `(corfu-bar ((t :background ,fg-dim)))
+           `(corfu-border ((t :background ,border)))
+           `(corfu-annotations ((t :inherit nil :family ,geo-font :foreground ,fg-dim :slant normal)))
+           `(corfu-deprecated ((t :inherit geo-faded :foreground unspecified :strike-through t)))
+           `(completion-preview ((t :inherit geo-faded :foreground unspecified)))
+           `(completion-preview-common ((t :inherit geo-faded :foreground unspecified :underline nil)))
+           `(completion-preview-exact ((t :inherit geo-faded :foreground unspecified :underline t)))
+           `(eldoc-box-body ((t :inherit nil :family ,geo-font :weight regular :slant normal :background ,bg-dim :foreground ,fg-main)))
+           `(eldoc-box-border ((t :background ,border)))
+           `(which-key-key-face ((t :inherit nil :family ,geo-font :foreground ,salient :weight bold)))
+           `(which-key-separator-face ((t :inherit geo-faded)))
+           `(which-key-group-description-face ((t :inherit geo-strong :family ,geo-font)))
+           `(which-key-command-description-face ((t :inherit nil :family ,geo-font :foreground ,fg-main)))
+           `(which-key-note-face ((t :inherit geo-faded)))
+           `(which-key-special-key-face ((t :inherit geo-faded)))
+           ;; Meow, Avy, Ace-window, Iedit, Wgrep, Embrace
+           `(meow-normal-cursor ((t :background ,fg-main)))
+           `(meow-unknown-cursor ((t :background ,fg-main)))
+           `(meow-insert-cursor ((t :background ,fg-main)))
+           `(meow-beacon-cursor ((t :background ,fg-main)))
+           `(meow-motion-cursor ((t :background ,fg-main)))
+           `(meow-keypad-cursor ((t :background ,fg-main)))
+           `(meow-beacon-fake-cursor ((t :inherit nil :background ,magenta-cooler :foreground ,bg-main :weight bold :extend nil)))
+           `(meow-beacon-fake-selection ((t :inherit nil :background ,bg-lavender :foreground ,fg-main :box (:line-width (-1 . -1) :color ,magenta-cooler))))
+           `(meow-position-highlight-number ((t :inherit nil :family ,geo-font :background unspecified :box nil :height unspecified :foreground ,fg-dim :weight regular)))
+           `(meow-position-highlight-number-1 ((t :inherit meow-position-highlight-number)))
+           `(meow-position-highlight-reverse-number-1 ((t :inherit meow-position-highlight-number)))
+           `(meow-position-highlight-number-2 ((t :inherit nil :family ,geo-font :background unspecified :box nil :height unspecified :foreground ,faded :weight regular)))
+           `(meow-position-highlight-reverse-number-2 ((t :inherit meow-position-highlight-number-2)))
+           `(meow-position-highlight-number-3 ((t :inherit meow-position-highlight-number-2)))
+           `(meow-position-highlight-reverse-number-3 ((t :inherit meow-position-highlight-number-2)))
+           `(meow-region-cursor-1 ((t :inherit nil :background ,bg-blue-intense :foreground ,fg-main)))
+           `(meow-region-cursor-2 ((t :inherit nil :background ,bg-completion :foreground ,fg-main)))
+           `(meow-region-cursor-3 ((t :inherit nil :background ,bg-blue-subtle :foreground ,fg-main)))
+           `(meow-search-highlight ((t :inherit nil :background ,bg-hover :foreground unspecified :weight unspecified)))
+           `(meow-search-indicator ((t :inherit nil :family ,geo-font :foreground ,fg-dim :weight regular)))
+           `(meow-cheatsheet-highlight ((t :inherit meow-cheatsheet-command :foreground ,blue-cooler :weight bold)))
+           `(meow-keypad-cannot-display ((t :inherit geo-faded :foreground unspecified)))
+           `(avy-background-face ((t :inherit nil :foreground ,faded :background unspecified)))
+           `(avy-lead-face ((t :inherit nil :family ,geo-font :background unspecified :box nil :foreground ,salient :weight bold)))
+           `(avy-lead-face-0 ((t :inherit nil :family ,geo-font :background unspecified :box nil :foreground ,magenta-cooler :weight bold)))
+           `(avy-lead-face-1 ((t :inherit nil :family ,geo-font :background unspecified :box nil :foreground ,fg-dim :weight regular)))
+           `(avy-lead-face-2 ((t :inherit nil :family ,geo-font :background unspecified :box nil :foreground ,salient :weight bold)))
+           `(avy-goto-char-timer-face ((t :inherit nil :background ,bg-hover :foreground unspecified :weight unspecified)))
+           `(aw-background-face ((t :inherit nil :foreground ,faded :background unspecified)))
+           `(aw-leading-char-face ((t :inherit nil :family ,geo-font :background unspecified :box nil :foreground ,salient :weight bold :height 1.8)))
+           `(iedit-occurrence ((t :inherit nil :background ,bg-lavender :foreground ,fg-main :box (:line-width (-1 . -1) :color ,magenta-cooler))))
+           `(iedit-read-only-occurrence ((t :inherit nil :background ,bg-dim :foreground ,fg-dim :box (:line-width (-1 . -1) :color ,border))))
+           `(wgrep-face ((t :inherit nil :background ,bg-blue-subtle :foreground ,fg-main)))
+           `(wgrep-file-face ((t :inherit nil :background ,bg-dim :foreground ,blue-cooler)))
+           `(wgrep-done-face ((t :inherit nil :foreground ,cyan-cooler :background unspecified)))
+           `(wgrep-delete-face ((t :inherit nil :foreground ,magenta-warmer :strike-through t :background unspecified)))
+           `(wgrep-reject-face ((t :inherit nil :foreground ,magenta-warmer :weight bold :background unspecified)))
+           `(embrace-help-key-face ((t :inherit nil :family ,geo-font :foreground ,salient :weight bold)))
+           `(embrace-help-separator-face ((t :inherit nil :family ,geo-font :foreground ,faded)))
+           `(embrace-help-pair-face ((t :inherit nil :family ,geo-font :foreground ,fg-main :background ,hl-bg :weight semibold)))
+           `(embrace-help-mark-func-face ((t :inherit nil :family ,geo-font :foreground ,fg-dim)))
+           ;; Dired & Dirvish
+           `(dired-header ((t :inherit nil :family ,geo-font :foreground ,fg-main :weight semibold)))
+           `(dired-directory ((t :inherit nil :foreground ,fg-main :weight semibold)))
+           `(nerd-icons-dired-dir-face ((t :inherit nil :foreground ,fg-main :weight semibold)))
+           `(dirvish-hl-line ((t :inherit nil :background ,hl-bg :extend t)))
+           `(dirvish-hl-line-inactive ((t :inherit nil :background ,hl-bg-inactive :extend t)))
+           `(geo-dirvish-guide-bar ((t :inherit nil :background ,guide-bg)))
+           `(dirvish-file-size ((t :inherit geo-faded :foreground unspecified :family ,geo-font)))
+           `(dirvish-file-time ((t :inherit geo-faded :foreground unspecified :family ,geo-font)))
+           `(dirvish-subtree-state ((t :inherit geo-faded :foreground unspecified)))
+           `(dirvish-subtree-guide ((t :inherit geo-faded :foreground unspecified)))
+           `(dirvish-collapse-dir-face ((t :inherit geo-faded :foreground unspecified)))
+           `(dirvish-collapse-empty-dir-face ((t :inherit geo-faded :foreground unspecified)))
+           `(dirvish-inactive ((t :inherit geo-faded :foreground unspecified)))
+           `(dirvish-free-space ((t :inherit geo-salient :foreground unspecified)))
+           `(dirvish-media-info-heading ((t :inherit geo-strong :foreground unspecified)))
+           `(dirvish-media-info-property-key ((t :inherit geo-faded :foreground unspecified :family ,geo-font :weight medium :slant normal)))
+           `(dirvish-vc-edited-state ((t :inherit nil :background unspecified :foreground ,yellow-warmer)))
+           `(dirvish-vc-added-state ((t :inherit nil :background unspecified :foreground ,fg-dim)))
+           `(dirvish-vc-removed-state ((t :inherit nil :background unspecified :foreground ,popout)))
+           `(dirvish-vc-missing-state ((t :inherit nil :background unspecified :foreground ,popout)))
+           `(dirvish-vc-conflict-state ((t :inherit nil :background unspecified :foreground ,popout)))
+           `(dirvish-vc-needs-merge-face ((t :inherit nil :background unspecified :foreground ,popout)))
+           `(dirvish-vc-locked-state ((t :inherit nil :background unspecified :foreground ,blue-cooler)))
+           `(dirvish-vc-needs-update-state ((t :inherit nil :background unspecified :foreground ,blue-cooler)))
+           `(dirvish-vc-unregistered-face ((t :inherit nil :background unspecified :foreground ,fg-dim)))
+           ;; Flymake, Sideline, Eglot, Compilation, CSV, DevDocs, Bookmark, Dictionary
+           `(flymake-error-fringe ((t :foreground ,popout :background unspecified)))
+           `(flymake-warning-fringe ((t :foreground ,yellow-warmer :background unspecified)))
+           `(flymake-note-fringe ((t :foreground ,cyan-cooler :background unspecified)))
+           `(eglot-code-action-indicator-face ((t :foreground ,fg-dim :background unspecified :weight regular)))
+           `(sideline-default ((t :inherit nil :family ,geo-italic-font :slant italic :foreground ,fg-dim :background unspecified)))
+           `(sideline-backend ((t :inherit nil :family ,geo-italic-font :slant italic :foreground ,faded :background unspecified)))
+           `(sideline-flymake-error ((t :inherit nil :family ,geo-italic-font :slant italic :foreground ,red-faint :background unspecified :weight regular)))
+           `(sideline-flymake-warning ((t :inherit nil :family ,geo-italic-font :slant italic :foreground ,yellow-faint :background unspecified :weight regular)))
+           `(sideline-flymake-note ((t :inherit nil :family ,geo-italic-font :slant italic :foreground ,cyan-faint :background unspecified :weight regular)))
+           `(compilation-error ((t :family ,geo-font :foreground ,red-cooler :weight bold)))
+           `(compilation-warning ((t :family ,geo-font :foreground ,yellow-warmer :weight bold)))
+           `(compilation-info ((t :family ,geo-font :foreground ,green-cooler :weight semibold)))
+           `(csv-separator-face ((t :foreground ,fg-dim)))
+           `(devdocs-code-block ((t :inherit nil :family ,geo-font :background ,subtle :extend t)))
+           `(bookmark-face ((t :inherit nil :foreground ,(geo-mix-colors salient bg-main 0.75) :background ,bg-main)))
+           `(olivetti-fringe ((t :inherit nil :background unspecified)))
+           `(dictionary-word-definition-face ((t :inherit nil :family ,geo-font :foreground ,fg-main)))
+           `(dictionary-word-entry-face ((t :inherit geo-strong)))
+           `(dictionary-reference-face ((t :inherit link)))
+           `(dictionary-button-face ((t :inherit nil :family ,geo-font :foreground ,salient :weight semibold)))
+           ;; Geoline (Polygon Progression Meow shapes pinned to Noto Sans Math / FreeSans)
+           `(geoline-buffer-name ((t :inherit nil :family ,geo-font :foreground ,fg-main :weight semibold)))
+           `(geoline-position ((t :inherit nil :family ,geo-font :foreground ,fg-main :weight regular)))
+           `(geoline-faded ((t :inherit nil :family ,geo-font :foreground ,fg-dim :weight regular)))
+           `(geoline-faint ((t :inherit nil :family ,geo-font :foreground ,faded :weight regular)))
+           `(geoline-italic-faded ((t :inherit nil :family ,geo-italic-font :foreground ,faded :weight regular :slant italic)))
+           `(geoline-symbol-faded ((t :inherit nil :family "Noto Sans Math" :height 1.05 :foreground ,faded :weight regular :slant normal)))
+           `(geoline-status-rw ((t :inherit nil :family ,geo-font :foreground ,strip-rw :background ,strip-rw)))
+           `(geoline-status-inactive ((t :inherit nil :family ,geo-font :foreground ,strip-inact :background ,strip-inact)))
+           `(geoline-status-mod ((t :inherit nil :family ,geo-font :foreground ,yellow-warmer :background unspecified)))
+           `(geoline-status-ro ((t :inherit nil :family ,geo-font :foreground ,magenta-cooler :background unspecified)))
+           `(geoline-status-narrow ((t :inherit nil :family ,geo-font :foreground ,cyan-cooler :weight semibold)))
+           `(geoline-macro ((t :inherit nil :family ,geo-font :foreground ,red-cooler :weight bold)))
+           `(geoline-iedit ((t :inherit nil :family ,geo-font :foreground ,magenta-cooler :weight semibold)))
+           ;; Semantic Meow state colors: normal blue, insert green, motion silver,
+           ;; keypad amber, beacon coral.  FreeSans `△' matches Noto Sans Math stroke.
+           `(geoline-meow-normal ((t :inherit nil :family "Noto Sans Math" :height 1.05 :foreground ,blue-warmer :weight regular :slant normal)))
+           `(geoline-meow-insert ((t :inherit nil :family "FreeSans" :height 1.05 :foreground ,green-cooler :weight regular :slant normal)))
+           `(geoline-meow-motion ((t :inherit nil :family "Noto Sans Math" :height 1.05 :foreground ,fg-dim :weight regular :slant normal)))
+           `(geoline-meow-keypad ((t :inherit nil :family "Noto Sans Math" :height 1.05 :foreground ,yellow-warmer :weight regular :slant normal)))
+           `(geoline-meow-beacon ((t :inherit nil :family "Noto Sans Math" :height 1.05 :foreground ,red-cooler :weight regular :slant normal)))
+           `(geoline-vc-branch ((t :inherit nil :family ,geo-italic-font :foreground ,blue-warmer :slant italic)))
+           `(geoline-vc-edited ((t :inherit nil :family ,geo-font :foreground ,yellow-warmer :weight bold)))
+           `(geoline-vc-conflict ((t :inherit nil :family ,geo-font :foreground ,magenta-warmer :weight bold)))
+           `(geoline-diff-added ((t :inherit nil :family ,geo-font :foreground ,green-cooler :weight regular)))
+           `(geoline-diff-deleted ((t :inherit nil :family ,geo-font :foreground ,red-faint :weight regular)))
+           `(geoline-check-ok ((t :inherit nil :family ,geo-font :foreground ,green-cooler :weight regular)))
+           `(geoline-check-error ((t :inherit nil :family ,geo-font :foreground ,red-faint :weight bold)))
+           `(geoline-check-warning ((t :inherit nil :family ,geo-font :foreground ,yellow-warmer :weight bold)))
+           `(geoline-check-note ((t :inherit nil :family ,geo-font :foreground ,green-cooler :weight bold)))
+           ;; Org, Org Modern, Org Agenda, Outline, Markdown
+           `(org-document-title ((t :inherit fixed-pitch :family ,geo-font :weight bold :height 1.5 :foreground ,fg-main :background unspecified :slant normal :overline nil :underline nil :box nil)))
+           `(org-level-1 ((t :inherit fixed-pitch :family ,geo-font :weight bold :height 1.2 :foreground ,fg-main :background unspecified :slant normal :overline nil :underline nil :box nil)))
+           `(org-level-2 ((t :inherit fixed-pitch :family ,geo-font :weight bold :height 1.15 :foreground ,fg-main :background unspecified :slant normal :overline nil :underline nil :box nil)))
+           `(org-level-3 ((t :inherit fixed-pitch :family ,geo-font :weight semibold :height 1.1 :foreground ,fg-main :background unspecified :slant normal :overline nil :underline nil :box nil)))
+           `(org-level-4 ((t :inherit fixed-pitch :family ,geo-font :weight semibold :height 1.05 :foreground ,fg-main :background unspecified :slant normal :overline nil :underline nil :box nil)))
+           `(org-level-5 ((t :inherit fixed-pitch :family ,geo-font :weight normal :height 1.0 :foreground ,fg-main :background unspecified :slant normal :overline nil :underline nil :box nil)))
+           `(org-level-6 ((t :inherit org-level-5)))
+           `(org-level-7 ((t :inherit org-level-5)))
+           `(org-level-8 ((t :inherit org-level-5)))
+           `(org-ellipsis ((t :inherit nil :foreground ,faded :underline nil)))
+           `(org-block ((t :inherit fixed-pitch :family ,geo-font :background ,block-bg :extend t :box nil :overline nil :underline nil)))
+           `(org-block-begin-line ((t :inherit nil :family ,geo-font :slant normal :weight semibold :background unspecified :foreground ,faded :height 0.85 :extend nil :box nil :overline nil :underline nil)))
+           `(org-block-end-line ((t :inherit nil :family ,geo-font :background unspecified :foreground ,faded :height 0.85 :extend nil :box nil :overline nil :underline nil)))
+           `(org-code ((t :inherit fixed-pitch :family ,geo-font :weight regular :foreground ,fg-alt)))
+           `(org-verbatim ((t :inherit geo-popout :family ,geo-font)))
+           `(org-table ((t :inherit fixed-pitch :family ,geo-font :weight regular :foreground ,fg-main)))
+           `(org-formula ((t :inherit geo-faded :family ,geo-font)))
+           `(org-checkbox ((t :inherit geo-faded :family ,geo-font :foreground unspecified :weight regular)))
+           `(org-checkbox-statistics-todo ((t :inherit geo-faded :family ,geo-font)))
+           `(org-checkbox-statistics-done ((t :inherit geo-faded :family ,geo-font)))
+           `(org-meta-line ((t :inherit geo-faded :family ,geo-font)))
+           `(org-document-info ((t :inherit geo-faded :family ,geo-font)))
+           `(org-document-info-keyword ((t :inherit geo-faded :family ,geo-font)))
+           `(org-special-keyword ((t :inherit geo-faded :family ,geo-font)))
+           `(org-property-value ((t :inherit geo-faded :family ,geo-font)))
+           `(org-drawer ((t :inherit geo-faded :family ,geo-font)))
+           `(org-date ((t :inherit geo-faded :family ,geo-font)))
+           `(org-tag ((t :inherit geo-popout :family ,geo-font)))
+           `(org-link ((t :inherit geo-salient :underline t)))
+           `(org-todo ((t :inherit geo-salient)))
+           `(org-done ((t :inherit default)))
+           `(org-warning ((t :inherit geo-popout)))
+           `(org-headline-done ((t :inherit geo-faded)))
+           `(org-archived ((t :inherit geo-faded)))
+           `(org-footnote ((t :inherit geo-faded)))
+           `(org-quote ((t :inherit geo-faded)))
+           `(org-verse ((t :inherit geo-faded)))
+           `(org-latex-and-related ((t :inherit geo-faded)))
+           `(org-priority ((t :inherit geo-faded)))
+           `(org-indent ((t :family ,geo-font)))
+           `(org-hide ((t :family ,geo-font)))
+           `(org-modern-symbol ((t :family ,geo-font)))
+           `(org-modern-label ((t :family ,geo-font)))
+           `(org-modern-horizontal-rule ((t :underline ,border :strike-through nil :extend t)))
+           `(org-agenda-structure ((t :inherit nil :family ,geo-font :foreground ,fg-main :weight semibold :height 1.15)))
+           `(org-super-agenda-header ((t :inherit nil :family ,geo-font :foreground ,fg-dim :background unspecified :weight semibold :height 0.86 :overline nil :underline nil)))
+           `(org-agenda-date ((t :inherit nil :family ,geo-font :foreground ,fg-dim :weight semibold :underline nil)))
+           `(org-agenda-date-today ((t :inherit nil :family ,geo-font :foreground ,fg-main :weight bold :height 1.15 :underline nil :overline nil :box nil)))
+           `(org-agenda-date-weekend ((t :inherit nil :family ,geo-font :foreground ,faded :weight semibold :underline nil)))
+           `(org-agenda-current-time ((t :inherit nil :family ,geo-font :foreground ,yellow-warmer :weight semibold)))
+           `(org-agenda-done ((t :inherit geo-faded :family ,geo-font :foreground unspecified :strike-through nil)))
+           `(org-agenda-dimmed-todo-face ((t :inherit geo-faded :family ,geo-font :foreground unspecified)))
+           `(org-scheduled ((t :inherit nil :family ,geo-font :foreground ,fg-main :weight regular)))
+           `(org-scheduled-today ((t :inherit nil :family ,geo-font :foreground ,fg-main :weight regular)))
+           `(org-scheduled-previously ((t :inherit nil :family ,geo-font :foreground ,yellow-faint)))
+           `(org-upcoming-deadline ((t :inherit nil :family ,geo-font :foreground ,yellow-warmer)))
+           `(org-imminent-deadline ((t :inherit nil :family ,geo-font :foreground ,fg-main :weight semibold)))
+           `(outline-1 ((t :family ,geo-font)))
+           `(outline-2 ((t :family ,geo-font)))
+           `(outline-3 ((t :family ,geo-font)))
+           `(outline-4 ((t :family ,geo-font)))
+           `(outline-5 ((t :family ,geo-font)))
+           `(outline-6 ((t :family ,geo-font)))
+           `(outline-7 ((t :family ,geo-font)))
+           `(outline-8 ((t :family ,geo-font)))
+           `(markdown-header-face-1 ((t :family ,geo-font)))
+           `(markdown-header-face-2 ((t :family ,geo-font)))
+           `(markdown-header-face-3 ((t :family ,geo-font)))
+           `(markdown-header-face-4 ((t :family ,geo-font)))
+           `(markdown-header-face-5 ((t :family ,geo-font)))
+           `(markdown-header-face-6 ((t :family ,geo-font)))
+           ;; Elfeed, shr, shared card faces
+           `(elfeed-search-date-face ((t :inherit geo-faded :family ,geo-font :foreground unspecified)))
+           `(elfeed-search-title-face ((t :inherit geo-faded :family ,geo-font :foreground unspecified :weight regular)))
+           `(elfeed-search-unread-title-face ((t :inherit nil :family ,geo-font :foreground ,fg-main :weight semibold)))
+           `(elfeed-search-feed-face ((t :inherit nil :family ,geo-font :foreground ,fg-alt :weight regular)))
+           `(elfeed-search-tag-face ((t :inherit geo-faded :family ,geo-font :foreground unspecified :weight regular)))
+           `(elfeed-search-filter-face ((t :inherit nil :family ,geo-font :foreground ,salient :weight semibold)))
+           `(elfeed-show-title-face ((t :inherit nil :family ,geo-font :foreground ,fg-main :weight bold :height 1.38)))
+           `(elfeed-show-author-face ((t :inherit nil :family ,geo-font :foreground ,fg-dim :weight regular)))
+           `(elfeed-show-feed-face ((t :inherit nil :family ,geo-font :foreground ,cyan-faint :weight semibold)))
+           `(elfeed-show-tag-face ((t :inherit nil :family ,geo-font :foreground ,green :weight regular)))
+           `(elfeed-show-misc-face ((t :inherit geo-faded :family ,geo-font :foreground unspecified)))
+           `(geo-card-row ((t :inherit nil :family ,geo-font :background unspecified :extend nil)))
+           `(geo-card-header ((t :inherit nil :family ,geo-font :height 0.84 :weight semibold :foreground ,fg-dim :background unspecified :extend nil)))
+           `(geo-card-sub-header ((t :inherit nil :family ,geo-font :height 0.80 :weight semibold :foreground ,faded :background unspecified :extend nil)))
+           `(geo-card-key ((t :inherit nil :family ,geo-font :height 0.92 :foreground ,faded :background unspecified)))
+           `(geo-card-val ((t :inherit nil :family ,geo-font :height 0.94 :foreground ,fg-main :background unspecified)))
+           `(shr-h1 ((t :inherit nil :family ,geo-font :height 1.25 :weight bold :foreground ,fg-main)))
+           `(shr-h2 ((t :inherit nil :family ,geo-font :height 1.14 :weight semibold :foreground ,fg-main)))
+           `(shr-h3 ((t :inherit nil :family ,geo-font :height 1.05 :weight semibold :foreground ,fg-alt)))
+           `(shr-link ((t :foreground ,salient :underline t)))))))))
 
-(defun geo-svg-checkbox (state)
-  "Return a minimal monochrome SVG checkbox image for STATE (`empty', `partial', `done')."
-  (geo-svg-cached
-   (list 'checkbox state)
-   (lambda ()
-     (require 'svg)
-     (let* ((m (geo-svg-metrics))
-            (h (plist-get m :h))
-            (size 13.0)
-            (w (max 18 (round (+ size 4))))
-            (x (/ (- w size) 2.0))
-            (y (/ (- h size) 2.0))
-            (faded (or (geo-faded-color) "#86868e"))
-            (page (or (geo-hex-color (face-background 'default nil t) 'bg-main) "#0d0e1c"))
-            (svg (svg-create (* w 2) (* h 2)
-                             :viewBox (format "0 0 %d %d" w h))))
-       (pcase state
-         ('empty
-          (svg-rectangle svg x y size size
-                         :fill "none" :stroke faded :stroke-width 1.35 :rx 3))
-         ('partial
-          (svg-rectangle svg x y size size
-                         :fill "none" :stroke faded :stroke-width 1.35 :rx 3)
-          (svg-line svg (+ x 3.2) (/ h 2.0) (- (+ x size) 3.2) (/ h 2.0)
-                    :stroke faded :stroke-width 1.5 :stroke-linecap "round"))
-         ('done
-          (svg-rectangle svg x y size size
-                         :fill faded :rx 3)
-          (svg-node svg 'path
-                    :d (format "M %.2f %.2f L %.2f %.2f L %.2f %.2f"
-                               (+ x 3.0) (+ y (* size 0.52))
-                               (+ x (* size 0.43)) (+ y (* size 0.72))
-                               (+ x (- size 2.8)) (+ y (* size 0.28)))
-                    :fill "none" :stroke page :stroke-width 1.65
-                    :stroke-linecap "round" :stroke-linejoin "round")))
-       (svg-image svg :ascent 'center :scale 0.5 :mask 'heuristic)))))
-
-(defun geo-set-face (face &rest attributes)
-  "Set ATTRIBUTES on FACE when it exists."
-  (when (facep face)
-    (apply #'set-face-attribute face nil attributes)))
-
-(defun geo-reset-face (face role)
-  "Clear FACE's own look and make it inherit ROLE, as NANO's `set-face' does."
-  (geo-set-face face :foreground 'unspecified :background 'unspecified
-                    :family 'unspecified :slant 'unspecified :weight 'unspecified
-                    :height 'unspecified :underline 'unspecified :overline 'unspecified
-                    :box 'unspecified :inherit role))
-
-(defun geo-quiet-faces (&rest _)
-  "Fade secondary text and keep highlights subtle."
-  (let ((text (geo-hex-color (face-foreground 'default nil t) 'fg-main))
-        (faded (geo-faded-color))
-        (subtle (geo-shade 0.07))
-        (strong (geo-shade 0.16))
-        (salient (geo-hex-color (face-foreground 'link nil t) 'fg-link))
-        (popout (geo-hex-color (face-foreground 'error nil t) 'err))
-        (background (geo-hex-color (face-background 'default nil t) 'bg-main))
-        (hl-bg (geo-shade 0.04))
-        (hl-bg-inactive (geo-shade 0.02))
-        (selection (and (fboundp 'modus-themes-get-color-value)
-                        (modus-themes-get-color-value 'bg-completion)))
-        (border (and (fboundp 'modus-themes-get-color-value)
-                     (modus-themes-get-color-value 'border))))
-    (when (and (stringp text) (stringp faded) (stringp subtle) (stringp salient))
-      (clrhash geo-label-cache)
-      (set-face-attribute 'geo-faded nil :inherit nil :foreground faded)
-      (geo-set-face 'hl-line :inherit nil :background hl-bg :extend t)
-      (geo-set-face 'highlight :inherit nil :background hl-bg :extend t)
-      (geo-set-face 'vertico-current :inherit nil :background hl-bg :extend t)
-      (geo-set-face 'consult-preview-line :inherit nil :background hl-bg :extend t)
-      (geo-set-face 'vertico-group-title :inherit 'geo-faded :weight 'semibold :slant 'normal)
-      (geo-set-face 'vertico-group-separator :inherit 'geo-faded :strike-through nil)
-      (dolist (face '(orderless-match-face-0 orderless-match-face-1 orderless-match-face-2
-                      orderless-match-face-3 completions-common-part))
-        (geo-set-face face :inherit nil :background 'unspecified
-                           :foreground salient :weight 'bold))
-      (dolist (face (face-list))
-        (when (and (string-prefix-p "marginalia-" (symbol-name face))
-                   (not (eq face 'marginalia-key)))
-          (set-face-attribute face nil :inherit 'geo-faded
-                              :family geo-font :foreground 'unspecified
-                              :background 'unspecified :weight 'normal :slant 'normal)))
-      (geo-set-face 'marginalia-key :family geo-font :inherit nil :foreground text :weight 'semibold)
-      (let ((bg-main (or (modus-themes-get-color-value 'bg-main) background))
-            (bg-dim (or (modus-themes-get-color-value 'bg-dim) subtle))
-            (bg-bar-active (geo-mix-colors
-                            (or (modus-themes-get-color-value 'bg-dim) subtle)
-                            (or (modus-themes-get-color-value 'bg-main) background)
-                            0.60))
-            (bg-bar-inactive (geo-mix-colors
-                              (or (modus-themes-get-color-value 'bg-dim) subtle)
-                              (or (modus-themes-get-color-value 'bg-main) background)
-                              0.25))
-            (bg-inactive (or (modus-themes-get-color-value 'bg-inactive) subtle))
-            (fg-dim (or (modus-themes-get-color-value 'fg-dim) faded))
-            (fg-alt (or (modus-themes-get-color-value 'fg-alt) text))
-            (annot (or (modus-themes-get-color-value 'blue-warmer) salient))
-            (blue-cooler (or (modus-themes-get-color-value 'blue-cooler) salient))
-            (blue-warmer (or (modus-themes-get-color-value 'blue-warmer) salient))
-            (green (or (modus-themes-get-color-value 'green) salient))
-            (green-cooler (or (modus-themes-get-color-value 'green-cooler) salient))
-            (green-warmer (or (modus-themes-get-color-value 'green-warmer) salient))
-            (red (or (modus-themes-get-color-value 'red) popout))
-            (red-cooler (or (modus-themes-get-color-value 'red-cooler) popout))
-            (red-faint (or (modus-themes-get-color-value 'red-faint) popout))
-            (yellow-faint (or (modus-themes-get-color-value 'yellow-faint) popout))
-            (yellow-cooler (or (modus-themes-get-color-value 'yellow-cooler) popout))
-            (yellow-warmer (or (modus-themes-get-color-value 'yellow-warmer) popout))
-            (popup-hl (geo-mix-colors text
-                                       (or (modus-themes-get-color-value 'bg-dim) subtle)
-                                       0.06))
-            (cyan-cooler (or (modus-themes-get-color-value 'cyan-cooler) salient))
-            (cyan-faint (or (modus-themes-get-color-value 'cyan-faint) salient))
-            (magenta-cooler (or (modus-themes-get-color-value 'magenta-cooler) salient))
-            (magenta-warmer (or (modus-themes-get-color-value 'magenta-warmer) popout))
-            (bg-lavender (or (modus-themes-get-color-value 'bg-lavender) selection))
-            (bg-blue-intense (or (modus-themes-get-color-value 'bg-blue-intense) selection))
-            (bg-blue-subtle (or (modus-themes-get-color-value 'bg-blue-subtle) selection))
-            (bg-hover (or (modus-themes-get-color-value 'bg-hover) selection)))
-        (geo-set-face 'fill-column-indicator :foreground bg-inactive :background 'unspecified)
-        (geo-set-face 'corfu-default :family geo-font :slant 'normal
-                       :background bg-dim :foreground text)
-        (geo-set-face 'corfu-popupinfo :inherit 'corfu-default :family geo-font
-                       :weight 'regular :slant 'normal :background bg-dim
-                       :foreground text :height 1.0)
-        (geo-set-face 'corfu-bar :background fg-dim)
-        (geo-set-face 'corfu-annotations :inherit nil :family geo-font
-                       :foreground fg-dim :slant 'normal)
-        (geo-set-face 'eldoc-box-body :inherit nil :family geo-font
-                       :weight 'regular :slant 'normal
-                       :background bg-dim :foreground text)
-        (geo-set-face 'eldoc-box-border :background border)
-        (geo-set-face 'child-frame-border :background border)
-        (geo-set-face 'geo-tty-border :foreground border)
-        (geo-set-face 'which-key-key-face :family geo-font :inherit nil :foreground salient :weight 'bold)
-        (geo-set-face 'which-key-separator-face :inherit 'geo-faded)
-        (geo-set-face 'which-key-group-description-face :family geo-font :inherit 'geo-strong)
-        (geo-set-face 'which-key-command-description-face :family geo-font :inherit nil :foreground text)
-        (geo-set-face 'which-key-note-face :inherit 'geo-faded)
-        (geo-set-face 'which-key-special-key-face :inherit 'geo-faded)
-        (setq pdf-view-midnight-colors (cons text bg-main))
-        (geo-set-face 'csv-separator-face :foreground fg-dim)
-        (geo-set-face 'cursor :background text)
-        (dolist (cursor-face '(meow-normal-cursor
-                               meow-unknown-cursor
-                               meow-insert-cursor
-                               meow-beacon-cursor
-                               meow-motion-cursor
-                               meow-keypad-cursor))
-          (geo-set-face cursor-face :background text))
-        (geo-set-face 'secondary-selection :inherit nil :background bg-dim
-                          :foreground 'unspecified :extend nil)
-        (geo-set-face 'meow-beacon-fake-cursor :inherit nil :background magenta-cooler
-                          :foreground bg-main :weight 'bold :extend nil)
-        (geo-set-face 'meow-beacon-fake-selection :inherit nil :background bg-lavender
-                          :foreground text :box (list :line-width '(-1 . -1) :color magenta-cooler))
-        (dolist (face '(meow-position-highlight-number
-                        meow-position-highlight-number-1
-                        meow-position-highlight-reverse-number-1))
-          (geo-set-face face :inherit nil :family geo-font
-                            :background 'unspecified :box nil :height 'unspecified
-                            :foreground fg-dim :weight 'regular))
-        (dolist (face '(meow-position-highlight-number-2
-                        meow-position-highlight-reverse-number-2
-                        meow-position-highlight-number-3
-                        meow-position-highlight-reverse-number-3))
-          (geo-set-face face :inherit nil :family geo-font
-                            :background 'unspecified :box nil :height 'unspecified
-                            :foreground faded :weight 'regular))
-        (geo-set-face 'meow-region-cursor-1 :inherit nil :background bg-blue-intense
-                          :foreground text)
-        (geo-set-face 'meow-region-cursor-2 :inherit nil :background selection
-                          :foreground text)
-        (geo-set-face 'meow-region-cursor-3 :inherit nil :background bg-blue-subtle
-                          :foreground text)
-        (geo-set-face 'meow-search-highlight :inherit nil :background bg-hover
-                          :foreground 'unspecified :weight 'unspecified)
-        (geo-set-face 'meow-search-indicator :inherit nil :family geo-font
-                          :foreground fg-dim :weight 'regular)
-        (geo-set-face 'meow-cheatsheet-highlight :inherit 'meow-cheatsheet-command
-                          :foreground blue-cooler :weight 'bold)
-        (geo-set-face 'meow-keypad-cannot-display :inherit 'geo-faded
-                          :foreground 'unspecified)
-        (geo-set-face 'avy-background-face :inherit nil :foreground faded :background 'unspecified)
-        (geo-set-face 'avy-lead-face :inherit nil :family geo-font
-                          :background 'unspecified :box nil :foreground salient :weight 'bold)
-        (geo-set-face 'avy-lead-face-0 :inherit nil :family geo-font
-                          :background 'unspecified :box nil :foreground magenta-cooler :weight 'bold)
-        (geo-set-face 'avy-lead-face-1 :inherit nil :family geo-font
-                          :background 'unspecified :box nil :foreground fg-dim :weight 'regular)
-        (geo-set-face 'avy-lead-face-2 :inherit nil :family geo-font
-                          :background 'unspecified :box nil :foreground salient :weight 'bold)
-        (geo-set-face 'avy-goto-char-timer-face :inherit nil :background bg-hover
-                          :foreground 'unspecified :weight 'unspecified)
-        (geo-set-face 'aw-background-face :inherit nil :foreground faded :background 'unspecified)
-        (geo-set-face 'aw-leading-char-face :inherit nil :family geo-font
-                          :background 'unspecified :box nil :foreground salient
-                          :weight 'bold :height 1.8)
-        (geo-set-face 'iedit-occurrence :inherit nil :background bg-lavender
-                          :foreground text :box (list :line-width '(-1 . -1) :color magenta-cooler))
-        (geo-set-face 'iedit-read-only-occurrence :inherit nil :background bg-dim
-                          :foreground fg-dim :box (list :line-width '(-1 . -1) :color border))
-        (geo-set-face 'wgrep-face :inherit nil :background bg-blue-subtle :foreground text)
-        (geo-set-face 'wgrep-file-face :inherit nil :background bg-dim :foreground blue-cooler)
-        (geo-set-face 'wgrep-done-face :inherit nil
-                          :foreground (or (face-foreground 'success nil t) cyan-cooler)
-                          :background 'unspecified)
-        (geo-set-face 'wgrep-delete-face :inherit nil
-                          :foreground (or (face-foreground 'error nil t) magenta-warmer)
-                          :strike-through t :background 'unspecified)
-        (geo-set-face 'wgrep-reject-face :inherit nil
-                          :foreground (or (face-foreground 'error nil t) magenta-warmer)
-                          :weight 'bold :background 'unspecified)
-        (geo-set-face 'dired-header :inherit nil :family geo-font
-                       :foreground text :weight 'semibold)
-        (geo-set-face 'dirvish-hl-line :inherit nil :background hl-bg :extend t)
-        (geo-set-face 'dirvish-hl-line-inactive :inherit nil :background hl-bg-inactive :extend t)
-        (geo-set-face 'geo-dirvish-guide-bar :inherit nil :background (geo-shade 0.30))
-        (dolist (face '(dirvish-file-size dirvish-file-time))
-          (geo-set-face face :inherit 'geo-faded :foreground 'unspecified
-                         :family geo-font))
-        (dolist (face '(dirvish-subtree-state
-                        dirvish-subtree-guide dirvish-collapse-dir-face
-                        dirvish-collapse-empty-dir-face dirvish-inactive))
-          (geo-set-face face :inherit 'geo-faded :foreground 'unspecified))
-        (geo-set-face 'dirvish-free-space :inherit 'geo-salient :foreground 'unspecified)
-        (geo-set-face 'dirvish-media-info-heading :inherit 'geo-strong :foreground 'unspecified)
-        (geo-set-face 'dirvish-vc-edited-state :inherit nil :background 'unspecified
-                       :foreground (or (face-foreground 'warning nil t) yellow-warmer))
-        (geo-set-face 'dirvish-vc-added-state :inherit nil :background 'unspecified
-                       :foreground (or (face-foreground 'success nil t) fg-dim))
-        (dolist (face '(dirvish-vc-removed-state dirvish-vc-missing-state
-                        dirvish-vc-conflict-state dirvish-vc-needs-merge-face))
-          (geo-set-face face :inherit nil :background 'unspecified
-                         :foreground (or (face-foreground 'error nil t) popout)))
-        (dolist (face '(dirvish-vc-locked-state dirvish-vc-needs-update-state))
-          (geo-set-face face :inherit nil :background 'unspecified :foreground blue-cooler))
-        (geo-set-face 'dirvish-vc-unregistered-face :inherit nil :background 'unspecified
-                       :foreground fg-dim)
-        (geo-set-face 'dirvish-media-info-property-key
-                          :inherit 'geo-faded :foreground 'unspecified
-                          :family geo-font :weight 'medium :slant 'normal)
-        (face-spec-set 'flymake-error-fringe `((t :foreground ,popout :background unspecified))
-                       'face-override-spec)
-        (face-spec-set 'flymake-warning-fringe `((t :foreground ,yellow-warmer :background unspecified))
-                       'face-override-spec)
-        (face-spec-set 'flymake-note-fringe `((t :foreground ,cyan-cooler :background unspecified))
-                       'face-override-spec)
-        (face-spec-set 'eglot-code-action-indicator-face
-                       `((t :foreground ,fg-dim :background unspecified :weight regular))
-                       'face-override-spec)
-        (dolist (face '(mode-line mode-line-active header-line))
-          (face-spec-set face
-                         `((t :inherit nil :family ,geo-font :height 0.96
-                              :background ,bg-bar-active :foreground ,text
-                              :box nil :overline nil :underline nil))
-                         'face-override-spec))
-        (dolist (face '(mode-line-inactive header-line-inactive))
-          (face-spec-set face
-                         `((t :inherit nil :family ,geo-font :height 0.96
-                              :background ,bg-bar-inactive :foreground ,faded
-                              :box nil :overline nil :underline nil))
-                         'face-override-spec))
-        ;; Inline `sideline-flymake' diagnostics: quiet italic end-of-line text.
-        (geo-set-face 'sideline-default :inherit nil :family geo-italic-font
-                       :slant 'italic :foreground fg-dim :background 'unspecified)
-        (geo-set-face 'sideline-backend :inherit nil :family geo-italic-font
-                       :slant 'italic :foreground faded :background 'unspecified)
-        (geo-set-face 'sideline-flymake-error :inherit nil :family geo-italic-font
-                       :slant 'italic :foreground red-faint :background 'unspecified
-                       :weight 'regular)
-        (geo-set-face 'sideline-flymake-warning :inherit nil :family geo-italic-font
-                       :slant 'italic :foreground yellow-faint :background 'unspecified
-                       :weight 'regular)
-        (geo-set-face 'sideline-flymake-note :inherit nil :family geo-italic-font
-                       :slant 'italic :foreground cyan-faint :background 'unspecified
-                       :weight 'regular)
-        (geo-set-face 'geoline-buffer-name :inherit nil :family geo-font
-                       :foreground text :weight 'semibold)
-        (geo-set-face 'geoline-position :inherit nil :family geo-font
-                       :foreground text :weight 'regular)
-        (geo-set-face 'geoline-faded :inherit nil :family geo-font
-                       :foreground fg-dim :weight 'regular)
-        (geo-set-face 'geoline-faint :inherit nil :family geo-font
-                       :foreground faded :weight 'regular)
-        (geo-set-face 'geoline-italic-faded :inherit nil :family geo-italic-font
-                       :foreground faded :weight 'regular :slant 'italic)
-        ;; Pin Polygon Progression Meow mode shapes (`○' normal, `◇' motion,
-        ;; `⬠' keypad, `⬡' beacon) to Regular Noto Sans Math at 1.05x, and
-        ;; `△' insert to Regular FreeSans at 1.05x (`Noto Sans Math' `△' has a
-        ;; heavier 72 UPM stroke whereas `FreeSans' matches the ~51 UPM stroke
-        ;; weight and cap-height of the rest).  Render all other `geoline'
-        ;; text, status, VC, and check elements in Lilex.
-        (geo-set-face 'geoline-symbol-faded :inherit nil :family "Noto Sans Math" :height 1.05
-                       :foreground faded :weight 'regular :slant 'normal)
-        ;; Keep `mod' warm amber (never error-red) and `ro' soft amethyst so the
-        ;; 2px hairline matches the calm `rw' register instead of reading like an
-        ;; error or neon alert.
-        (let ((strip-rw (geo-mix-colors border bg-bar-active 0.45))
-              (strip-inact (geo-mix-colors border bg-bar-inactive 0.22)))
-          (geo-set-face 'geoline-status-rw :inherit nil :family geo-font
-                         :foreground strip-rw :background strip-rw)
-          (geo-set-face 'geoline-status-inactive :inherit nil :family geo-font
-                         :foreground strip-inact :background strip-inact))
-        (geo-set-face 'geoline-status-mod :inherit nil :family geo-font
-                       :foreground yellow-warmer :background 'unspecified)
-        (geo-set-face 'geoline-status-ro :inherit nil :family geo-font
-                       :foreground magenta-cooler :background 'unspecified)
-        (geo-set-face 'geoline-status-narrow :inherit nil :family geo-font
-                       :foreground cyan-cooler :weight 'semibold)
-        (geo-set-face 'geoline-macro :inherit nil :family geo-font
-                       :foreground red-cooler :weight 'bold)
-        (geo-set-face 'geoline-iedit :inherit nil :family geo-font
-                       :foreground magenta-cooler :weight 'semibold)
-        ;; Semantic Meow state colors: `normal' blue (calm resting), `insert'
-        ;; green (active writing), `motion' silver (read-only browse), `keypad'
-        ;; amber (leader chord), `beacon' coral (high-alert multi-cursor/macro).
-        (geo-set-face 'geoline-meow-normal :inherit nil :family "Noto Sans Math" :height 1.05
-                       :foreground blue-warmer :weight 'regular :slant 'normal)
-        (geo-set-face 'geoline-meow-insert :inherit nil :family "FreeSans" :height 1.05
-                       :foreground green-cooler :weight 'regular :slant 'normal)
-        (geo-set-face 'geoline-meow-motion :inherit nil :family "Noto Sans Math" :height 1.05
-                       :foreground fg-dim :weight 'regular :slant 'normal)
-        (geo-set-face 'geoline-meow-keypad :inherit nil :family "Noto Sans Math" :height 1.05
-                       :foreground yellow-warmer :weight 'regular :slant 'normal)
-        (geo-set-face 'geoline-meow-beacon :inherit nil :family "Noto Sans Math" :height 1.05
-                       :foreground red-cooler :weight 'regular :slant 'normal)
-        (geo-set-face 'geoline-vc-branch :inherit nil :family geo-italic-font
-                       :foreground blue-warmer :slant 'italic)
-        (geo-set-face 'geoline-vc-edited :inherit nil :family geo-font
-                       :foreground yellow-warmer :weight 'bold)
-        (geo-set-face 'geoline-vc-conflict :inherit nil :family geo-font
-                       :foreground magenta-warmer :weight 'bold)
-        (geo-set-face 'geoline-diff-added :inherit nil :family geo-font
-                       :foreground green-cooler :weight 'regular)
-        (geo-set-face 'geoline-diff-deleted :inherit nil :family geo-font
-                       :foreground red-faint :weight 'regular)
-        (geo-set-face 'geoline-check-ok :inherit nil :family geo-font
-                       :foreground green-cooler :weight 'regular)
-        (geo-set-face 'geoline-check-error :inherit nil :family geo-font
-                       :foreground red-faint :weight 'bold)
-        (geo-set-face 'geoline-check-warning :inherit nil :family geo-font
-                       :foreground yellow-warmer :weight 'bold)
-        (geo-set-face 'geoline-check-note :inherit nil :family geo-font
-                       :foreground green-cooler :weight 'bold)
-        (geo-set-face 'compilation-error :family geo-font :foreground red-cooler :weight 'bold)
-        (geo-set-face 'compilation-warning :family geo-font :foreground yellow-warmer :weight 'bold)
-        (geo-set-face 'compilation-info :family geo-font :foreground green-cooler :weight 'semibold)
-        (geo-set-face 'embrace-help-key-face :inherit nil :family geo-font
-                       :foreground salient :weight 'bold)
-        (geo-set-face 'embrace-help-separator-face :inherit nil :family geo-font
-                       :foreground faded)
-        (geo-set-face 'embrace-help-pair-face :inherit nil :family geo-font
-                       :foreground text :background hl-bg :weight 'semibold)
-        (geo-set-face 'embrace-help-mark-func-face :inherit nil :family geo-font
-                       :foreground fg-dim)
-        (geo-set-face 'corfu-current :inherit nil :family geo-font :slant 'normal
-                       :background popup-hl :foreground text :weight 'bold)
-        ;; Org Agenda & Super Agenda
-        (geo-set-face 'org-agenda-structure :inherit nil :family geo-font
-                       :foreground text :weight 'semibold :height 1.15)
-        (geo-set-face 'org-super-agenda-header :inherit nil :family geo-font
-                       :foreground fg-dim :background 'unspecified
-                       :weight 'semibold :height 0.86
-                       :overline nil :underline nil)
-        (geo-set-face 'org-agenda-date :inherit nil :family geo-font
-                       :foreground fg-dim :weight 'semibold :underline nil)
-        (geo-set-face 'org-agenda-date-today :inherit nil :family geo-font
-                       :foreground text :weight 'bold :height 1.15
-                       :underline nil :overline nil :box nil)
-        (geo-set-face 'org-agenda-date-weekend :inherit nil :family geo-font
-                       :foreground faded :weight 'semibold :underline nil)
-        (geo-set-face 'org-agenda-current-time :inherit nil :family geo-font
-                       :foreground yellow-warmer :weight 'semibold)
-        (geo-set-face 'org-agenda-done :inherit 'geo-faded :family geo-font
-                       :foreground 'unspecified :strike-through nil)
-        (geo-set-face 'org-agenda-dimmed-todo-face :inherit 'geo-faded :family geo-font
-                       :foreground 'unspecified)
-        (geo-set-face 'org-scheduled :inherit nil :family geo-font
-                       :foreground text :weight 'regular)
-        (geo-set-face 'org-scheduled-today :inherit nil :family geo-font
-                       :foreground text :weight 'regular)
-        (geo-set-face 'org-scheduled-previously :inherit nil :family geo-font
-                       :foreground yellow-faint)
-        (geo-set-face 'org-upcoming-deadline :inherit nil :family geo-font
-                       :foreground yellow-warmer)
-        (geo-set-face 'org-imminent-deadline :inherit nil :family geo-font
-                       :foreground text :weight 'semibold)
-        ;; Elfeed & shr
-        (geo-set-face 'elfeed-search-date-face :inherit 'geo-faded :family geo-font
-                       :foreground 'unspecified)
-        (geo-set-face 'elfeed-search-title-face :inherit 'geo-faded :family geo-font
-                       :foreground 'unspecified :weight 'regular)
-        (geo-set-face 'elfeed-search-unread-title-face :inherit nil :family geo-font
-                       :foreground text :weight 'semibold)
-        (geo-set-face 'elfeed-search-feed-face :inherit nil :family geo-font
-                       :foreground fg-alt :weight 'regular)
-        (geo-set-face 'elfeed-search-tag-face :inherit 'geo-faded :family geo-font
-                       :foreground 'unspecified :weight 'regular)
-        (geo-set-face 'elfeed-search-filter-face :inherit nil :family geo-font
-                       :foreground salient :weight 'semibold)
-        (geo-set-face 'elfeed-show-title-face :inherit nil :family geo-font
-                       :foreground text :weight 'bold :height 1.38)
-        (geo-set-face 'elfeed-show-author-face :inherit nil :family geo-font
-                       :foreground fg-dim :weight 'regular)
-        (geo-set-face 'elfeed-show-feed-face :inherit nil :family geo-font
-                       :foreground cyan-faint :weight 'semibold)
-        (geo-set-face 'elfeed-show-tag-face :inherit nil :family geo-font
-                       :foreground green :weight 'regular)
-        (geo-set-face 'elfeed-show-misc-face :inherit 'geo-faded :family geo-font
-                       :foreground 'unspecified)
-        ;; Shared Obsidian-style card faces (`geo-card-*') — transparent on `bg-main'
-        (geo-set-face 'geo-card-row :inherit nil :family geo-font
-                       :background 'unspecified :extend nil)
-        (geo-set-face 'geo-card-header :inherit nil :family geo-font
-                       :height 0.84 :weight 'semibold
-                       :foreground fg-dim
-                       :background 'unspecified :extend nil)
-        (geo-set-face 'geo-card-sub-header :inherit nil :family geo-font
-                       :height 0.80 :weight 'semibold
-                       :foreground faded
-                       :background 'unspecified :extend nil)
-        (geo-set-face 'dired-directory :inherit nil :foreground text :weight 'semibold)
-        (geo-set-face 'nerd-icons-dired-dir-face :inherit nil :foreground text :weight 'semibold)
-        (geo-set-face 'geo-card-key :inherit nil :family geo-font
-                       :height 0.92 :foreground faded :background 'unspecified)
-        (geo-set-face 'geo-card-val :inherit nil :family geo-font
-                       :height 0.94 :foreground text :background 'unspecified)
-        (geo-set-face 'geo-card-meta :inherit nil :family geo-font
-                       :height 0.90 :foreground fg-dim :background 'unspecified)
-        (geo-set-face 'geo-card-title :inherit nil :family geo-font
-                       :weight 'semibold :foreground text :background 'unspecified)
-        (geo-set-face 'geo-card-title-read :inherit nil :family geo-font
-                       :weight 'regular :foreground faded :background 'unspecified)
-        (geo-set-face 'shr-h1 :inherit nil :family geo-font
-                       :height 1.25 :weight 'bold :foreground text)
-        (geo-set-face 'shr-h2 :inherit nil :family geo-font
-                       :height 1.14 :weight 'semibold :foreground text)
-        (geo-set-face 'shr-h3 :inherit nil :family geo-font
-                       :height 1.05 :weight 'semibold :foreground fg-alt)
-        (geo-set-face 'shr-link :foreground salient :underline t)
-        ;; Olivetti, bookmarks, and Dictionary
-        (geo-set-face 'bookmark-face :inherit nil
-                       :foreground (geo-mix-colors salient bg-main 0.75)
-                       :background bg-main)
-        (geo-set-face 'org-checkbox :inherit 'geo-faded :foreground 'unspecified
-                       :weight 'regular)
-        (geo-set-face 'geo-agenda-rule :inherit nil
-                       :underline (list :color (geo-mix-colors border bg-main 0.45) :position t)
-                       :extend t :height 0.4)
-        (geo-set-face 'olivetti-fringe :inherit nil :background 'unspecified)
-        (geo-set-face 'dictionary-word-definition-face :inherit nil :family geo-font
-                      :foreground text)
-        (geo-set-face 'dictionary-button-face :inherit nil :family geo-font
-                      :foreground salient))
-      (geo-set-face 'corfu-border :background border)
-      (geo-set-face 'completion-preview :inherit 'geo-faded :foreground 'unspecified)
-      (geo-set-face 'completion-preview-common :inherit 'geo-faded
-                         :foreground 'unspecified :underline nil)
-      (geo-set-face 'completion-preview-exact :inherit 'geo-faded
-                         :foreground 'unspecified :underline t)
-      (geo-set-face 'corfu-deprecated :inherit 'geo-faded :foreground 'unspecified
-                         :strike-through t)
-      (set-face-attribute 'geo-salient nil :inherit nil :foreground salient)
-      (set-face-attribute 'geo-popout nil :inherit nil :foreground popout)
-      (set-face-attribute 'geo-strong nil :inherit nil :family geo-bold-font
-                          :foreground text :weight 'semibold)
-      (set-face-attribute 'geo-subtle nil :inherit nil :background subtle)
-      (geo-reset-face 'bold 'geo-strong)
-      (geo-set-face 'bold :family geo-bold-font :weight 'bold)
-      (geo-reset-face 'bold-italic 'geo-strong)
-      (geo-set-face 'bold-italic :family geo-bold-italic-font :weight 'bold :slant 'italic)
-      (geo-reset-face 'italic 'geo-faded)
-      (geo-set-face 'italic :family geo-italic-font :weight 'regular :slant 'italic)
-      (dolist (face '(font-lock-comment-face font-lock-comment-delimiter-face))
-        (geo-set-face face :family geo-italic-font :weight 'regular :slant 'italic))
-      (dolist (face '(font-lock-doc-face font-lock-doc-markup-face))
-        (geo-set-face face :family geo-italic-font :weight 'regular :slant 'italic))
-      (dolist (face '(org-document-title
-                      org-level-1 org-level-2 org-level-3 org-level-4
-                      org-level-5 org-level-6 org-level-7 org-level-8
-                      org-modern-symbol org-modern-label))
-        (geo-set-face face :family geo-font))
-      (geo-set-face 'org-modern-horizontal-rule :underline border :strike-through nil :extend t)
-      (geo-set-face 'devdocs-code-block :inherit nil :family geo-font
-                     :background subtle :extend t)
-      (dolist (face '(outline-1 outline-2 outline-3 outline-4
-                      outline-5 outline-6 outline-7 outline-8
-                      markdown-header-face-1 markdown-header-face-2
-                      markdown-header-face-3 markdown-header-face-4
-                      markdown-header-face-5 markdown-header-face-6))
-        (geo-set-face face :family geo-font))
-      (dolist (face (face-list))
-        (when (eq (face-attribute face :family nil) 'unspecified)
-          (let* ((slant (face-attribute face :slant nil))
-                 (weight (face-attribute face :weight nil))
-                 (italic-p (memq slant '(italic oblique)))
-                 (bold-p (memq weight '(bold semibold extrabold))))
-            (cond
-             ((and italic-p bold-p)
-              (set-face-attribute face nil :family geo-bold-italic-font))
-             (italic-p
-              (set-face-attribute face nil :family geo-italic-font))
-             (bold-p
-              (set-face-attribute face nil :family geo-bold-font))))))
-      (set-face-attribute 'geo-pulse nil :background strong :extend t)
-      ;; Override `spacious-padding's `:background "black"' on `line-number'
-      ;; and `margin' so TTY frames never paint a solid black left gutter
-      ;; over Foot's translucent frosted glass.
-      (face-spec-set 'line-number
-                     `((t :inherit default :family ,geo-font
-                          :foreground ,(or (modus-themes-get-color-value 'fg-dim) faded)
-                          :background unspecified))
-                     'face-override-spec)
-      (face-spec-set 'line-number-current-line
-                     `((t :inherit line-number :family ,geo-font
-                          :foreground ,text :background unspecified
-                          :weight bold))
-                     'face-override-spec)
-      (face-spec-set 'margin
-                     '((t :inherit default :background unspecified))
-                     'face-override-spec)
-      (geo-set-face 'minibuffer-prompt :inherit 'geo-faded :foreground 'unspecified
-                         :weight 'normal))))
-
-(add-hook 'after-init-hook
-          (lambda ()
-            (dolist (feature '(org org-modern org-agenda org-super-agenda bookmark
-                               markdown-mode nov elfeed shr olivetti
-                               dirvish dirvish-widgets dirvish-vc dirvish-fd dirvish-subtree
-                               corfu corfu-popupinfo marginalia consult which-key eldoc-box
-                               hl-line csv-mode avy ace-window iedit iedit-lib wgrep
-                               flymake sideline sideline-flymake eglot geoline embrace
-                               sly web-mode agent-shell devdocs dictionary))
-              (with-eval-after-load feature
-                (geo-quiet-faces)))))
+(add-hook 'modus-themes-post-load-hook #'geo-apply-theme-faces)
+(add-hook 'enable-theme-functions #'geo-apply-theme-faces 80)
 
 (with-eval-after-load 'bookmark
   (when (display-graphic-p)
     (define-fringe-bitmap 'geo-bookmark-bar (make-vector 10 7) nil 3 'center)
     (setq bookmark-fringe-mark 'geo-bookmark-bar)))
 
-(add-hook 'enable-theme-functions #'geo-quiet-faces 90)
-(defun geo-theme-faces ()
-  "Derive faces again in a frame that can resolve the theme's colors.
-That is a graphical frame when there is one.  A terminal frame shows the
-terminal's own background, so it gets the theme's for the derivation."
-  (if-let* ((frame (seq-find #'display-graphic-p (frame-list))))
-      (with-selected-frame frame
-        (run-hook-with-args 'enable-theme-functions (car custom-enabled-themes)))
-    (set-face-background 'default (modus-themes-get-color-value 'bg-main) (selected-frame))
-    (run-hook-with-args 'enable-theme-functions (car custom-enabled-themes))
-    (geo-transparent-background)))
-
-(add-hook 'server-after-make-frame-hook #'geo-theme-faces)
-(add-hook 'after-init-hook #'geo-quiet-faces 90)
-(add-hook 'tty-setup-hook #'geo-theme-faces)
-(add-hook 'after-make-frame-functions
-          (lambda (frame)
-            (unless (display-graphic-p frame)
-              (with-selected-frame frame
-                (geo-theme-faces)))))
-
 (setq modus-themes-headings '((0 . (semibold 1.4)) (1 . (semibold 1.3)) (2 . (semibold 1.15)) (t . (semibold 1.0))))
 (load-theme 'modus-vivendi-tinted t)
-
+(geo-apply-theme-faces)
 
 (defun geo-transparent-background (&rest _)
   "Let a terminal's own translucency show through in text frames."
@@ -999,6 +654,8 @@ terminal's own background, so it gets the theme's for the derivation."
 (add-hook 'after-make-frame-functions #'geo-transparent-background 90)
 (add-hook 'server-after-make-frame-hook #'geo-transparent-background 90)
 
+;;; Terminal & Child Frames
+
 (xterm-mouse-mode 1)
 (setq xterm-extra-capabilities '(modifyOtherKeys getSelection setSelection)
       mouse-wheel-scroll-amount '(3 ((shift) . 1))
@@ -1008,10 +665,6 @@ terminal's own background, so it gets the theme's for the derivation."
 (unless standard-display-table
   (setq standard-display-table (make-display-table)))
 (standard-display-unicode-special-glyphs)
-
-(defface geo-tty-border
-  `((t :foreground ,(modus-themes-get-color-value 'border)))
-  "Face of window dividers and child frame borders in a terminal.")
 
 (dolist (slot '(vertical-border box-vertical box-horizontal box-down-right
                 box-down-left box-up-right box-up-left))
@@ -1051,6 +704,8 @@ terminal's own background, so it gets the theme's for the derivation."
       (when (and focused (frame-live-p parent))
         (select-frame-set-input-focus parent)))))
 (advice-add 'make-frame-invisible :around #'geo-delete-focused-child-frame)
+
+;;; Keyword Labels & Code Chrome
 
 (defface geo-label
   '((t :height 0.85 :width condensed :weight semibold :slant normal))
@@ -1176,6 +831,8 @@ Active/urgent keywords use body text color; deferred/done keywords use faded."
   (indent-bars-highlight-current-depth '(:face font-lock-function-name-face :blend 0.45))
   :config
   (require 'indent-bars-ts))
+
+;;; Popups, Pulsar, Ligatures & Scrolling
 
 (defvar geo-popup-buffers
   '("\\`\\*compilation" "\\`\\*Help\\*" "\\`\\*helpful" "\\`\\*grep\\*" "\\`\\*xref\\*"

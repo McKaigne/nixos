@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos."boot-splash" = {pkgs, ...}: {
+  modules.nixos."boot-splash" = {pkgs, ...}: {
     # adi1090x's spinner_alt, alone out of the whole collection.
     boot.plymouth = {
       enable = true;

@@ -1,11 +1,15 @@
 {
-  nixos.base = {
+  modules.nixos.base = {
     services.printing.enable = false;
     services.gvfs.enable = true;
     services.tumbler.enable = true;
+    services.fstrim.enable = true;
+    # A file-name index (plocate, rebuilt daily) for Emacs's locate keys,
+    # SPC f l and SPC s f.
+    services.locate.enable = true;
   };
 
-  homeManager.base = {config, ...}: let
+  modules.homeManager.base = {config, ...}: let
     home = config.home.homeDirectory;
   in {
     # Keep XDG user directories aligned with the lowercase Developer/Domain

@@ -77,96 +77,6 @@
 
 ;;; Org Appearance
 
-(defface geo-org-faded
-  '((t :inherit geo-faded :weight light))
-  "Face for secondary text in notes, as NANO's faded face.")
-
-(defface geo-org-salient
-  '((t :inherit geo-salient :weight light))
-  "Face for accented text in notes, as NANO's salient face.")
-
-(defface geo-org-strong
-  '((t :inherit geo-strong :weight medium))
-  "Face for headings in notes, as NANO's strong face.")
-
-(defconst geo-org-face-roles
-  '((geo-org-faded
-     org-archived org-block-begin-line org-block-end-line
-     org-checkbox-statistics-done org-checkbox-statistics-todo org-clock-overlay
-     org-code org-column org-column-title org-date org-date-selected org-default
-     org-document-info org-document-info-keyword org-drawer
-     org-ellipsis org-footnote org-formula org-headline-done org-latex-and-related
-     org-list-dt org-macro org-meta-line org-mode-line-clock org-mode-line-clock-overrun
-     org-priority org-property-value org-quote org-scheduled org-scheduled-previously
-     org-sexp-date org-special-keyword org-table org-tag-group org-target org-time-grid
-     org-verse)
-    (geo-org-salient org-link org-todo)
-    (geo-popout org-tag org-verbatim org-warning)
-    (default org-done org-upcoming-deadline)
-    ((geo-org-salient geo-org-strong) org-scheduled-today))
-  "Org faces with the NANO role each one inherits.")
-
-(defun geo-org-faces (&rest _)
-  "Derive clean monospace Org faces from the active theme."
-  (pcase-dolist (`(,role . ,faces) geo-org-face-roles)
-    (dolist (face faces)
-      (geo-reset-face face role)))
-  (let* ((bg-main (or (modus-themes-get-color-value 'bg-main) "#0d0e1c"))
-         (bg-dim (or (modus-themes-get-color-value 'bg-dim) (geo-shade 0.05)))
-         (faded (or (geo-faded-color) (modus-themes-get-color-value 'fg-dim)))
-         (block-bg (geo-mix-colors bg-dim bg-main 0.32)))
-    (geo-set-face 'org-block :family geo-font :background block-bg :extend t
-                  :box nil :overline nil :underline nil)
-    (geo-set-face 'org-block-begin-line :inherit nil :family geo-font
-                  :slant 'normal :weight 'semibold :background 'unspecified
-                  :foreground faded :height 0.85 :extend nil
-                  :box nil :overline nil :underline nil)
-    (geo-set-face 'org-block-end-line :inherit nil :family geo-font
-                  :background 'unspecified :foreground faded :height 0.85 :extend nil
-                  :box nil :overline nil :underline nil))
-  (dolist (face '(org-code org-verbatim org-table org-formula
-                  org-checkbox org-checkbox-statistics-todo
-                  org-checkbox-statistics-done org-meta-line
-                  org-document-info-keyword org-special-keyword
-                  org-property-value org-drawer org-date org-tag
-                  org-indent org-hide org-modern-symbol org-modern-label))
-    (geo-set-face face :family geo-font))
-  (dolist (face '(org-code org-table))
-    (geo-set-face face :family geo-font :weight 'regular
-                   :foreground (if (eq face 'org-code)
-                                   (or (modus-themes-get-color-value 'fg-alt)
-                                       (geo-hex-color (face-foreground 'default nil t) 'fg-main))
-                                 (or (geo-hex-color (face-foreground 'default nil t) 'fg-main)
-                                     (modus-themes-get-color-value 'fg-main))))))
-
-(defun geo-org-heading-faces (&rest _)
-  "Keep Org titles and headings in monospace Lilex."
-  (let ((text (geo-hex-color (face-foreground 'default nil t) 'fg-main))
-        (faded (geo-faded-color)))
-    (when (and (stringp text) (string-prefix-p "#" text))
-      (pcase-dolist (`(,face . ,spec)
-                     `((org-document-title :weight bold :height 1.5)
-                       (org-level-1 :weight bold :height 1.2)
-                       (org-level-2 :weight bold :height 1.15)
-                       (org-level-3 :weight semibold :height 1.1)
-                       (org-level-4 :weight semibold :height 1.05)
-                       (org-level-5 :weight normal :height 1.0)
-                       (org-level-6 :weight normal :height 1.0)
-                       (org-level-7 :weight normal :height 1.0)
-                       (org-level-8 :weight normal :height 1.0)))
-        (face-spec-set face `((t :inherit fixed-pitch :family ,geo-font
-                                 ,@spec :foreground ,text
-                                 :background unspecified :slant normal
-                                 :overline nil :underline nil :box nil))
-                       'face-override-spec))
-      (when (and (stringp faded) (string-prefix-p "#" faded))
-        (face-spec-set 'org-ellipsis
-                       `((t :inherit nil :foreground ,faded :underline nil))
-                       'face-override-spec)))))
-
-(add-hook 'enable-theme-functions #'geo-org-faces 95)
-(add-hook 'enable-theme-functions #'geo-org-heading-faces 96)
-
 (with-eval-after-load 'org
   (setq org-startup-with-inline-images t
         org-image-actual-width '(560)
@@ -191,12 +101,7 @@
         org-ellipsis "..."
         org-startup-indented nil
         org-hide-leading-stars nil
-        org-adapt-indentation nil)
-  (geo-org-faces)
-  (geo-org-heading-faces))
-
-(with-eval-after-load 'org-modern
-  (geo-org-faces))
+        org-adapt-indentation nil))
 
 (defun geo-org-format-buffer ()
   "Realign every table and recount progress cookies in this buffer."

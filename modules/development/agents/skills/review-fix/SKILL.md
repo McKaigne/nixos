@@ -32,10 +32,9 @@ than once.
 
 ## 4. Test
 Run the code you changed, not just a build:
-- `/etc/nixos`: `nix build .#nixosConfigurations.hyde.config.system.build.toplevel --no-link`,
-  plus `castor` if its modules changed, and `.#checks.x86_64-linux.noctalia-config`
-  if Noctalia modules changed. For Emacs Lisp, load the changed file in a batch
-  Emacs from that build and exercise the fixed commands.
+- `/etc/nixos`: `nix flake check` plus `nix build .#nixosConfigurations.hyde.config.system.build.toplevel --no-link`
+  (and `castor` if its modules changed). For Emacs Lisp, load the changed file
+  in a batch Emacs from that build and exercise the fixed commands.
 - Catalist: build and run its tests with `CATALIST_CSV` set to a temp file.
 - Barya: `go vet ./...` and `go build ./...`.
 
@@ -45,9 +44,9 @@ done without having run it.
 ## 5. Commit and push
 - Commit only the files this skill changed; leave other uncommitted work
   alone. End the message with the attribution lines from the system reminder.
-- `/etc/nixos`: push without asking (its CLAUDE.md says so).
+- `/etc/nixos`: push without asking (its `AGENTS.md` says so).
 - Other repos: commit locally, then ask before pushing unless that project's
-  CLAUDE.md or memory says otherwise.
+  `AGENTS.md` or memory says otherwise.
 
 ## 6. Report
 Briefly: what was fixed (one line each), what was skipped and why, the

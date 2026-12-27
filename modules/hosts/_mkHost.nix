@@ -7,7 +7,7 @@ inputs.nixpkgs.lib.nixosSystem {
   modules = [
     m.nixos.host-common
     m.nixos."host-${name}"
-    m.nixos."desktop-${settings.desktop}"
+    m.nixos."desktop-${settings.desktop or "umbriel"}"
     m.nixos.noctalia-greeter
     {workstation = settings;}
   ];

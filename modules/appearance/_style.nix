@@ -1,6 +1,6 @@
 # One place for the desktop's shared look. Umbriel, the Noctalia bar and panels,
 # foot, GTK and the fonts all read from here. Ignored by import-tree (leading _).
-{
+rec {
   # Lilex + IBM Plex typography stack:
   # - Lilex: sole code/monospace font (calt + ss01,ss02,cv01,cv02,cv09,cv11,cv13,cv15 baked in)
   # - IBM Plex Sans: primary UI & documentation prose
@@ -48,6 +48,22 @@
 
   # Gap between windows; the floating bar is inset by the same amount.
   gap = 8;
+
+  # A lone column is half the viewport (screen minus outer gaps):
+  # 0.5 * (width - 2*gap + gap) - gap, centered, so each side margin is
+  # width/4 + 3*gap/4 (486px margin, 948px bar width at 1920 wide).
+  barGeometry = width: let
+    paneMargin =
+      if width == null
+      then 486
+      else width / 4 + 3 * gap / 4;
+    barWidth =
+      if width == null
+      then 948
+      else width - 2 * paneMargin;
+  in {
+    inherit paneMargin barWidth;
+  };
 
   # Unfocused windows are darkened by this fraction; their transparency
   # matches the focused window's (opacity 1.0 = unchanged), so only the

@@ -3,9 +3,9 @@
   config,
   ...
 }: let
-  m = config.flake.modules;
+  m = config.modules;
 in {
-  nixos.base = {
+  modules.nixos.base = {
     config,
     lib,
     ...
@@ -19,20 +19,7 @@ in {
       extraSpecialArgs = {inherit inputs;};
       sharedModules = [
         m.generic.workstation-options
-        {
-          workstation = {
-            inherit
-              (config.workstation)
-              username
-              hostname
-              stateVersion
-              system
-              desktop
-              screenWidth
-              git
-              ;
-          };
-        }
+        {workstation = config.workstation;}
       ];
     };
     systemd.services."home-manager-${config.workstation.username}".serviceConfig.TimeoutStartSec =

@@ -152,8 +152,8 @@ in
       stylesheet = "";
       darkSchemeBackgroundColor = m.bg-main;
       darkSchemeTextColor = m.fg-main;
-      lightSchemeBackgroundColor = "#dcdad7";
-      lightSchemeTextColor = "#181a1b";
+      lightSchemeBackgroundColor = m.operandi.bg-dim;
+      lightSchemeTextColor = m.operandi.fg-main;
       scrollbarColor = "";
       selectionColor = "auto";
       styleSystemControls = false;

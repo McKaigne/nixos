@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager."microfetch" = {pkgs, ...}: {
+  modules.homeManager."microfetch" = {pkgs, ...}: {
     home.packages = [pkgs.microfetch];
   };
 }

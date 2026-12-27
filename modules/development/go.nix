@@ -1,15 +1,21 @@
 {
-  flake.modules.homeManager.development = {
+  modules.homeManager.development = {
     config,
     lib,
     pkgs,
     ...
   }: let
+    mkToolchainEnv = import ./_toolchain.nix {inherit lib;};
     goData = "${config.xdg.dataHome}/go";
     toolchain = {
       GOPATH = goData;
       GOMODCACHE = "${config.xdg.cacheHome}/go/mod";
       GOBIN = "${goData}/bin";
+    };
+    toolchainEnv = mkToolchainEnv {
+      confName = "50-go.conf";
+      vars = toolchain;
+      extraFishInit = "\nfish_add_path -g ${lib.escapeShellArg "${goData}/bin"}\n";
     };
   in {
     home.packages = with pkgs; [
@@ -25,18 +31,6 @@
 
     home.sessionPath = ["${goData}/bin"];
 
-    xdg.configFile."environment.d/50-go.conf".text =
-      lib.concatStringsSep "\n" (lib.mapAttrsToList (name: value: "${name}=${value}") toolchain) + "\n";
-
-    # Cover Fish sessions started outside systemd without replacing a dev shell's
-    # explicit Go environment.
-    programs.fish.shellInit =
-      lib.concatStringsSep "\n" (lib.mapAttrsToList (name: value: ''
-          if not set -q ${name}
-            set -gx ${name} ${lib.escapeShellArg value}
-          end
-        '')
-        toolchain)
-      + "\nfish_add_path -g ${lib.escapeShellArg "${goData}/bin"}\n";
+    inherit (toolchainEnv) xdg programs;
   };
 }

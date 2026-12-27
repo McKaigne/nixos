@@ -1,9 +1,9 @@
 {config, ...}: {
-  flake.modules.nixos."git" = {pkgs, ...}: {
+  modules.nixos."git" = {pkgs, ...}: {
     environment.systemPackages = [pkgs.git];
-    home-manager.sharedModules = [config.flake.modules.homeManager."git"];
+    home-manager.sharedModules = [config.modules.homeManager."git"];
   };
-  flake.modules.homeManager."git" = {
+  modules.homeManager."git" = {
     pkgs,
     lib,
     config,

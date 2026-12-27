@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.foot = {
+  modules.homeManager.foot = {
     config,
     lib,
     ...

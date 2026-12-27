@@ -1,6 +1,6 @@
 function fish_greeting
     if test -t 1
-        # microfetch uses ANSI palette slots; foot's Noctalia theme maps them.
+        # microfetch uses ANSI palette slots; foot's Modus theme maps them.
         # Lines are cut to the window width with an ellipsis, so a long
         # hardware name doesn't wrap under the logo. Intel's brand string is
         # trimmed to the model ("Core i5-1135G7"), without its base clock.

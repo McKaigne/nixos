@@ -100,10 +100,8 @@ and `geo-agenda-ignore-dirs'."
           ((and dom-readme (file-exists-p dom-readme)) dom-readme)
           (t (user-error "No README.org found for current project")))))
 
-(defun geo-project-goto-todos ()
-  "Jump to `* Tasks' in the current project's `README.org', creating it if absent."
-  (interactive)
-  (find-file (geo-project-readme-file))
+(defun geo-goto-readme-tasks ()
+  "Move point to `* Tasks' (or `* TODOs') in the current buffer, creating it if absent."
   (widen)
   (goto-char (point-min))
   (let ((case-fold-search t))
@@ -111,8 +109,16 @@ and `geo-agenda-ignore-dirs'."
         (goto-char (match-beginning 0))
       (goto-char (point-max))
       (unless (bolp) (insert "\n"))
-      (insert "\n* Tasks\n")
-      (forward-line -1)))
+      (unless (or (bobp) (looking-back "\n[ \t]*\n" 4))
+        (insert "\n"))
+      (insert "* Tasks\n")
+      (forward-line -1))))
+
+(defun geo-project-goto-todos ()
+  "Jump to `* Tasks' in the current project's `README.org', creating it if absent."
+  (interactive)
+  (find-file (geo-project-readme-file))
+  (geo-goto-readme-tasks)
   (org-fold-show-subtree)
   (recenter))
 
@@ -120,21 +126,10 @@ and `geo-agenda-ignore-dirs'."
   "Point Org Capture at `* Tasks' in the current project's `README.org'.
 Leaves point on the level-1 heading so `org-capture-place-entry' computes
 `target-entry-p' = t and appends `** TODO' at the end of that subtree."
-  (let ((file (geo-project-readme-file)))
-    (set-buffer (org-capture-target-buffer file))
-    (unless (derived-mode-p 'org-mode)
-      (org-mode))
-    (widen)
-    (goto-char (point-min))
-    (let ((case-fold-search t))
-      (if (re-search-forward "^\\* \\(?:Tasks\\|TODOs?\\)\\b" nil t)
-          (goto-char (match-beginning 0))
-        (goto-char (point-max))
-        (unless (bolp) (insert "\n"))
-        (unless (or (bobp) (looking-back "\n[ \t]*\n" 4))
-          (insert "\n"))
-        (insert "* Tasks\n")
-        (forward-line -1)))))
+  (set-buffer (org-capture-target-buffer (geo-project-readme-file)))
+  (unless (derived-mode-p 'org-mode)
+    (org-mode))
+  (geo-goto-readme-tasks))
 
 ;;; Capture & Refile
 
@@ -196,9 +191,8 @@ Leaves point on the level-1 heading so `org-capture-place-entry' computes
                       'face 'geo-faded)))
 
 (defun geo-agenda-setup-buffer ()
-  "Enable centered margins and line highlighting in Org Agenda buffers."
+  "Enable centered margins in Org Agenda buffers."
   (setq-local line-spacing 0.2)
-  (hl-line-mode 1)
   (when (fboundp 'olivetti-mode)
     (olivetti-mode 1)))
 

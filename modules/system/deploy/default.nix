@@ -1,5 +1,5 @@
 {
-  nixos.base = {
+  modules.nixos.base = {
     config,
     lib,
     ...
@@ -71,12 +71,9 @@
     users.users.root.openssh.authorizedKeys.keys = deployKeyLines;
 
     programs.ssh = {
-      knownHosts = {
-        hyde.publicKey = keys.hostKeys.hyde;
-        castor.publicKey = keys.hostKeys.castor;
-      };
+      knownHosts = lib.mapAttrs (_name: publicKey: {inherit publicKey;}) keys.hostKeys;
       extraConfig = ''
-        Host hyde castor
+        Host ${lib.concatStringsSep " " (builtins.attrNames keys.hostKeys)}
           User root
           IdentityFile ~/.ssh/deploy_ed25519
           IdentitiesOnly yes

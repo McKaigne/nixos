@@ -1,3 +1,3 @@
 {
-  nixos.base = {services.power-profiles-daemon.enable = true;};
+  modules.nixos.base = {services.power-profiles-daemon.enable = true;};
 }

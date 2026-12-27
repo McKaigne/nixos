@@ -1,22 +1,22 @@
 {config, ...}: let
   flakeConfig = config;
 in {
-  flake.modules.nixos.fish = {
+  modules.nixos.fish = {
     config,
     lib,
     pkgs,
     ...
   }: {
-    home-manager.sharedModules = [flakeConfig.flake.modules.homeManager.fish];
+    home-manager.sharedModules = [flakeConfig.modules.homeManager.fish];
     programs.fish.enable = true;
     # NixOS's default l/ll/ls aliases hide the real command in history; fish's
     # own ls and ll functions stand in for them.
     environment.shellAliases = lib.mkForce {};
     users.users.${config.workstation.username}.shell = pkgs.fish;
   };
-  flake.modules.homeManager."fish" = {
+  modules.homeManager."fish" = {
     lib,
-    config,
+    pkgs,
     ...
   }: let
     m = import ../../appearance/_modus.nix;
@@ -65,51 +65,19 @@ in {
         (builtins.readFile ./data/config.fish)
         + ''
 
-          # Noctalia's old fzf template appended its colours to a universal
-          # FZF_DEFAULT_OPTS on every theme change; fzf now reads them from a file.
-          set -qU FZF_DEFAULT_OPTS; and set -Ue FZF_DEFAULT_OPTS
-
           # Command-line highlighting in Modus's code colours, as in Emacs:
           # commands violet, arguments white, strings blue, comments grey.
           ${fishColours}
-
-          # Tide's settings, left behind as universal variables.
-          if set -qU __nixos_tide_vars_hash
-            set -Ue (set -Un | string match -r '^_?_?(nixos_)?tide_.*')
-          end
         '';
       functions.fish_user_key_bindings.body = builtins.readFile ./data/fish_user_key_bindings.fish;
     };
 
-    # Starship's Jetpack preset, unchanged: plain coloured text, no segment
+    # Starship's Jetpack preset from nixpkgs: plain coloured text, no segment
     # backgrounds, so it reads the same in foot and Emacs terminals.
     programs.starship = {
       enable = true;
       enableTransience = true;
-      settings = builtins.fromTOML (builtins.readFile ./data/jetpack.toml);
+      settings = builtins.fromTOML (builtins.readFile "${pkgs.starship}/share/starship/presets/jetpack.toml");
     };
-
-    # fish_variables must be writable; a nix-store symlink breaks universal var updates
-    home.activation.removeManagedFishVariables = lib.hm.dag.entryAfter ["writeBoundary"] ''
-      fish_vars="${config.home.homeDirectory}/.config/fish/fish_variables"
-      if [ -L "$fish_vars" ] && readlink "$fish_vars" | grep -q '^/nix/store/'; then
-        $DRY_RUN_CMD rm -f "$fish_vars"
-      fi
-    '';
-
-    home.activation.retireNoctaliaCompletion = lib.hm.dag.entryAfter ["linkGeneration"] ''
-      completion="${config.xdg.configHome}/fish/completions/noctalia.fish"
-      marker="${config.xdg.stateHome}/nixos/noctalia-completion-v1"
-      if [ ! -e "$marker" ]; then
-        run mkdir -p "$(dirname "$marker")"
-        if [ -f "$completion" ]; then
-          if [ ! -e "$marker.fish" ]; then
-            run cp "$completion" "$marker.fish"
-          fi
-          run rm -f "$completion"
-        fi
-        run touch "$marker"
-      fi
-    '';
   };
 }

@@ -204,7 +204,6 @@ With HERE, open it in `default-directory' instead."
         (set-window-hscroll win 0)))))
 
 (use-package dirvish
-  :defer 0.3
   :commands (dirvish dirvish-side dirvish-dwim dirvish-quick-access
              dirvish-fd dirvish-dispatch dired dired-jump)
   :custom

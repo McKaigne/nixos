@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.development = {pkgs, ...}: {
+  modules.homeManager.development = {pkgs, ...}: {
     home.packages = with pkgs; [
       (python3.withPackages (ps:
         with ps; [

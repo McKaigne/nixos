@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager."fish" = {pkgs, ...}: {
+  modules.homeManager."fish" = {pkgs, ...}: {
     programs.fish = {
       shellAbbrs = {
         ncd = "z /etc/nixos";
@@ -103,16 +103,11 @@
         zr = "zoxide remove";
 
         gor = "go run .";
+        ntrace = {
+          position = "anywhere";
+          expansion = "--show-trace";
+        };
       };
-
-      interactiveShellInit = ''
-        abbr --add ntrace --position anywhere -- --show-trace
-
-        # fzf colors from the Noctalia fzf template.
-        if test -r ~/.config/fzf/themes/noctalia.fish
-          source ~/.config/fzf/themes/noctalia.fish
-        end
-      '';
 
       functions = {
         fkill = {

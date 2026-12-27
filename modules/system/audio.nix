@@ -1,5 +1,5 @@
 {
-  nixos.base = {pkgs, ...}: {
+  modules.nixos.base = {pkgs, ...}: {
     services.pulseaudio.enable = false;
     security.rtkit.enable = true;
     services.pipewire = {
@@ -7,7 +7,6 @@
       alsa.enable = true;
       alsa.support32Bit = true;
       pulse.enable = true;
-      jack.enable = true;
       wireplumber.enable = true;
     };
 
@@ -23,11 +22,12 @@
     ];
   };
 
-  homeManager.base = {
+  modules.homeManager.base = {
     pkgs,
     lib,
     ...
   }: let
+    modus = import ../appearance/_modus.nix;
     easyeffectsWrapped = pkgs.symlinkJoin {
       name = "easyeffects-${pkgs.easyeffects.version}";
       inherit (pkgs.easyeffects) version;
@@ -166,19 +166,18 @@
     # with Modus Vivendi Tinted (its own variant, see appearance/qt), leaving
     # its other keys alone.
     home.activation.easyeffectsModus = let
-      m = import ../appearance/_modus.nix;
       write = file: group: key: value: "$DRY_RUN_CMD ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file ${file} --group ${group} --key ${key} -- ${lib.escapeShellArg value}";
       graph = write "$HOME/.config/easyeffects/db/graphrc" "Graph";
     in
       lib.hm.dag.entryAfter ["writeBoundary"] ''
         $DRY_RUN_CMD mkdir -p "$HOME/.config/easyeffects/db"
         ${write "$HOME/.config/easyeffectsrc" "UiSettings" "ColorScheme" "ModusVivendiTintedEasyEffects"}
-        ${graph "backgroundColor" (m.rgb m.bg-main)}
-        ${graph "plotAreaBackgroundColor" (m.rgb m.bg-main)}
-        ${graph "labelBackgroundColor" (m.rgb m.bg-main)}
-        ${graph "labelTextColor" (m.rgb m.fg-dim)}
-        ${graph "seriesColors" (m.rgb m.accent)}
-        ${graph "borderColors" (m.rgb m.accent)}
+        ${graph "backgroundColor" (modus.rgb modus.bg-main)}
+        ${graph "plotAreaBackgroundColor" (modus.rgb modus.bg-main)}
+        ${graph "labelBackgroundColor" (modus.rgb modus.bg-main)}
+        ${graph "labelTextColor" (modus.rgb modus.fg-dim)}
+        ${graph "seriesColors" (modus.rgb modus.accent)}
+        ${graph "borderColors" (modus.rgb modus.accent)}
       '';
 
     xdg.dataFile = {
@@ -195,14 +194,12 @@
     # Modus Vivendi Tinted: bars rise through the three accents.
     xdg.configFile."cava/config" = {
       force = true;
-      text = let
-        m = import ../appearance/_modus.nix;
-      in ''
+      text = ''
         [color]
         gradient = 1
-        gradient_color_1 = '${m.accent3}'
-        gradient_color_2 = '${m.accent}'
-        gradient_color_3 = '${m.accent2}'
+        gradient_color_1 = '${modus.accent3}'
+        gradient_color_2 = '${modus.accent}'
+        gradient_color_3 = '${modus.accent2}'
       '';
     };
   };

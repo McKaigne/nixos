@@ -4,7 +4,7 @@
 # do not export ODIN_ROOT globally — dev shells pinning another Odin version keep
 # their own matching ODIN_ROOT. Native debugging (lldb/gdb) is provided by cpp.nix.
 {
-  flake.modules.homeManager.development = {pkgs, ...}: {
+  modules.homeManager.development = {pkgs, ...}: {
     home.packages = with pkgs; [
       odin
       ols # provides both `ols` (LSP) and `odinfmt` (formatter)

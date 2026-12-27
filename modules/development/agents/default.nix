@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.development = {
+  modules.homeManager.development = {
     config,
     lib,
     pkgs,
@@ -27,7 +27,8 @@
         })
       names);
 
-    claudeSettings = pkgs.writeText "claude-settings.json" (builtins.toJSON {
+    converge = import ../../lib/_converge.nix {inherit pkgs lib;};
+    portableClaudeSettings = {
       model = "opus";
       statusLine = {
         type = "command";
@@ -52,12 +53,16 @@
         "Bash(ctest:*)"
         "Bash(clang-format:*)"
       ];
-    });
+    };
     settingsPath = "${config.home.homeDirectory}/.claude/settings.json";
   in {
     home.file =
       {
         ".claude/CLAUDE.md" = {
+          source = ./rules.md;
+          force = true;
+        };
+        ".codex/AGENTS.md" = {
           source = ./rules.md;
           force = true;
         };
@@ -67,36 +72,16 @@
         };
       }
       // mkSkillFiles ".claude/skills" (generalSkills ++ claudeOnlySkills)
+      // mkSkillFiles ".codex/skills" generalSkills
       // mkSkillFiles ".gemini/config/skills" generalSkills;
 
     # Merge only portable keys into ~/.claude/settings.json so Claude Code can
     # keep writing runtime state and local project/machine notes stay out of git.
-    home.activation.claudeSettings = lib.hm.dag.entryAfter ["writeBoundary"] ''
-      settings=${lib.escapeShellArg settingsPath}
-      settingsDir="$(${pkgs.coreutils}/bin/dirname "$settings")"
-
-      if [ -n "''${DRY_RUN_CMD:-}" ]; then
-        echo "Would converge portable Claude settings in $settings"
-      else
-        ${pkgs.coreutils}/bin/mkdir -p "$settingsDir"
-        temporary="$(${pkgs.coreutils}/bin/mktemp "$settingsDir/.settings.json.XXXXXX")"
-        trap '${pkgs.coreutils}/bin/rm -f "$temporary"' EXIT
-
-        if [ -f "$settings" ] && ${pkgs.jq}/bin/jq -e . "$settings" >/dev/null 2>&1; then
-          ${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$settings" ${claudeSettings} > "$temporary"
-          ${pkgs.coreutils}/bin/chmod 600 "$temporary"
-        else
-          ${pkgs.jq}/bin/jq . ${claudeSettings} > "$temporary"
-          ${pkgs.coreutils}/bin/chmod 600 "$temporary"
-        fi
-
-        if [ -f "$settings" ] && ${pkgs.diffutils}/bin/cmp -s "$settings" "$temporary"; then
-          ${pkgs.coreutils}/bin/rm -f "$temporary"
-        else
-          ${pkgs.coreutils}/bin/mv "$temporary" "$settings"
-        fi
-        trap - EXIT
-      fi
-    '';
+    home.activation.claudeSettings = lib.hm.dag.entryAfter ["writeBoundary"] (converge.json {
+      path = settingsPath;
+      jqFilter = ". * ${builtins.toJSON portableClaudeSettings}";
+      mode = "600";
+      label = "portable Claude settings in ${settingsPath}";
+    });
   };
 }

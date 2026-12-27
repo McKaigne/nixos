@@ -1,17 +1,23 @@
 {config, ...}: let
   flakeConfig = config;
+  # Single source of truth for declarative Proton runners across Steam & Heroic.
+  protonRunners = pkgs: {
+    dwproton = pkgs.dwproton-bin;
+    proton-ge = pkgs.proton-ge-bin;
+    proton-cachyos = pkgs.proton-cachyos-bin;
+  };
 in {
   # Per-host opt-in gaming suite: Steam + declarative Proton/dwproton runners,
   # Gamescope, GameMode, scx_lavd scheduler, ntsync, LACT, non-Steam/gacha
   # launchers, controller drivers, and Modus Vivendi Tinted MangoHud.
-  flake.modules.nixos.gaming = {
+  modules.nixos.gaming = {
     config,
     pkgs,
     ...
   }: let
     user = config.workstation.username;
   in {
-    home-manager.sharedModules = [flakeConfig.flake.modules.homeManager.gaming];
+    home-manager.sharedModules = [flakeConfig.modules.homeManager.gaming];
 
     programs.steam = {
       enable = true;
@@ -21,11 +27,7 @@ in {
       localNetworkGameTransfers.openFirewall = false;
       # Declaratively managed Proton runners: `nix flake update` updates them
       # and weekly `nh clean --keep-since 14d` prunes old versions automatically.
-      extraCompatPackages = with pkgs; [
-        proton-ge-bin
-        dwproton-bin
-        proton-cachyos-bin
-      ];
+      extraCompatPackages = builtins.attrValues (protonRunners pkgs);
     };
 
     programs.gamescope = {
@@ -120,7 +122,7 @@ in {
     ];
   };
 
-  flake.modules.homeManager.gaming = {
+  modules.homeManager.gaming = {
     config,
     lib,
     pkgs,
@@ -128,12 +130,25 @@ in {
   }: let
     m = import ../../appearance/_modus.nix;
     style = import ../../appearance/_style.nix;
+    converge = import ../../lib/_converge.nix {inherit pkgs lib;};
+    runners = protonRunners pkgs;
     heroicDir = "${config.xdg.configHome}/heroic";
     heroicThemesDir = "${heroicDir}/themes";
     heroicConfig = "${heroicDir}/config.json";
-    heroicStoreDir = "${heroicDir}/store";
-    heroicStoreConfig = "${heroicStoreDir}/config.json";
+    heroicStoreConfig = "${heroicDir}/store/config.json";
     prismCfg = "${config.xdg.dataHome}/PrismLauncher/prismlauncher.cfg";
+    defaultWinePrefixRoot = "${config.home.homeDirectory}/Games/Heroic/Prefixes";
+    defaultWinePrefix = "${defaultWinePrefixRoot}/shared";
+    defaultInstallPath = "${config.home.homeDirectory}/Games/Heroic";
+    heroicFilter = ''
+      .version = (.version // "v0")
+      | .defaultSettings = ((.defaultSettings // {})
+        | .customThemesPath = ${builtins.toJSON heroicThemesDir}
+        | .useGameMode = true
+        | if has("defaultInstallPath") then . else .defaultInstallPath = ${builtins.toJSON defaultInstallPath} end
+        | if has("defaultWinePrefix") then . else .defaultWinePrefix = ${builtins.toJSON defaultWinePrefixRoot} end
+        | if has("winePrefix") then . else .winePrefix = ${builtins.toJSON defaultWinePrefix} end)
+    '';
   in {
     programs.mangohud = {
       enable = true;
@@ -185,17 +200,10 @@ in {
       };
     };
 
-    # Stable runner paths for Heroic/umu synced with flake updates.
-    xdg.dataFile = {
-      "proton-runners/dwproton".source = pkgs.dwproton-bin.steamcompattool;
-      "proton-runners/proton-ge".source = pkgs.proton-ge-bin.steamcompattool;
-      "proton-runners/proton-cachyos".source = pkgs.proton-cachyos-bin.steamcompattool;
-
-      # Expose Nix-managed Proton runners where Heroic scans Steam compat tools.
-      "Steam/compatibilitytools.d/dwproton".source = pkgs.dwproton-bin.steamcompattool;
-      "Steam/compatibilitytools.d/proton-ge".source = pkgs.proton-ge-bin.steamcompattool;
-      "Steam/compatibilitytools.d/proton-cachyos".source = pkgs.proton-cachyos-bin.steamcompattool;
-    };
+    # Stable runner paths for Heroic/umu and Steam compat tools synced with flake updates.
+    xdg.dataFile =
+      (lib.mapAttrs' (name: pkg: lib.nameValuePair "proton-runners/${name}" {source = pkg.steamcompattool;}) runners)
+      // (lib.mapAttrs' (name: pkg: lib.nameValuePair "Steam/compatibilitytools.d/${name}" {source = pkg.steamcompattool;}) runners);
 
     # Heroic 2.22.4 custom theme (injected as `<style class="customTheme">` with
     # `document.body.className = "modus-vivendi-tinted"` via `getThemeCSS`).
@@ -347,76 +355,40 @@ in {
     # Seed Heroic's GlobalConfig (`config.json` -> `defaultSettings.customThemesPath`)
     # and electron-store (`store/config.json` -> `theme`), preserving all user keys.
     home.activation.heroicModus = lib.hm.dag.entryAfter ["writeBoundary"] ''
-      cfg=${lib.escapeShellArg heroicConfig}
-      cfgDir=${lib.escapeShellArg heroicDir}
-      themesDir=${lib.escapeShellArg heroicThemesDir}
-      storeCfg=${lib.escapeShellArg heroicStoreConfig}
-      storeDir=${lib.escapeShellArg heroicStoreDir}
-      defaultWinePrefix=${lib.escapeShellArg "${config.home.homeDirectory}/Games/Heroic/Prefixes/shared"}
-      defaultInstallPath=${lib.escapeShellArg "${config.home.homeDirectory}/Games/Heroic"}
-      defaultWinePrefixRoot=${lib.escapeShellArg "${config.home.homeDirectory}/Games/Heroic/Prefixes"}
-
-      if [ -n "''${DRY_RUN_CMD:-}" ]; then
-        echo "Would configure Heroic customThemesPath and Modus Vivendi Tinted theme"
-      elif ${pkgs.procps}/bin/pgrep -x heroic >/dev/null 2>&1 \
+      if ${pkgs.procps}/bin/pgrep -x heroic >/dev/null 2>&1 \
         || ${pkgs.procps}/bin/pgrep -f 'heroic/resources/app\.asar' >/dev/null 2>&1; then
         echo "warning: Heroic is running; close it and activate again to update its theme config" >&2
       else
-        patch_json() {
-          target="$1"
-          dir="$2"
-          shift 2
-          ${pkgs.coreutils}/bin/mkdir -p "$dir"
-          tmp="$(${pkgs.coreutils}/bin/mktemp "$dir/.config.XXXXXX")"
-          if [ -f "$target" ]; then
-            ${pkgs.jq}/bin/jq "$@" "$target" > "$tmp"
-            ${pkgs.coreutils}/bin/chmod --reference="$target" "$tmp"
-          else
-            ${pkgs.jq}/bin/jq -n "$@" > "$tmp"
-            ${pkgs.coreutils}/bin/chmod 600 "$tmp"
-          fi
-          if [ -f "$target" ] && ${pkgs.diffutils}/bin/cmp -s "$target" "$tmp"; then
-            ${pkgs.coreutils}/bin/rm -f "$tmp"
-          else
-            ${pkgs.coreutils}/bin/mv "$tmp" "$target"
-          fi
-        }
-
-        # Preserve winePrefix when seeding config.json before Heroic's first run,
-        # since GlobalConfigV0.getSettings() spreads `winePrefix` explicitly.
-        ${pkgs.coreutils}/bin/mkdir -p "$defaultWinePrefixRoot"
-        patch_json "$cfg" "$cfgDir" \
-          --arg themesDir "$themesDir" \
-          --arg defaultInstallPath "$defaultInstallPath" \
-          --arg defaultWinePrefixRoot "$defaultWinePrefixRoot" \
-          --arg defaultWinePrefix "$defaultWinePrefix" \
-          '.version = (.version // "v0")
-           | .defaultSettings = ((.defaultSettings // {})
-             | .customThemesPath = $themesDir
-             | .useGameMode = true
-             | if has("defaultInstallPath") then . else .defaultInstallPath = $defaultInstallPath end
-             | if has("defaultWinePrefix") then . else .defaultWinePrefix = $defaultWinePrefixRoot end
-             | if has("winePrefix") then . else .winePrefix = $defaultWinePrefix end)'
-
-        patch_json "$storeCfg" "$storeDir" \
-          '.theme = "modus-vivendi-tinted.css"'
+        [ -n "''${DRY_RUN_CMD:-}" ] || ${pkgs.coreutils}/bin/mkdir -p ${lib.escapeShellArg defaultWinePrefixRoot}
+        ${converge.json {
+          path = heroicConfig;
+          jqFilter = heroicFilter;
+          label = "Heroic config.json";
+        }}
+        ${converge.json {
+          path = heroicStoreConfig;
+          jqFilter = ''.theme = "modus-vivendi-tinted.css"'';
+          label = "Heroic store/config.json";
+        }}
       fi
     '';
 
     # Prism Launcher uses Qt6 via qt6ct (`ApplicationTheme=system` -> ModusVivendiTinted);
     # seed `breeze_dark` icons so dark-background glyphs stay legible on `#0d0e1c`.
     home.activation.prismLauncherModus = lib.hm.dag.entryAfter ["writeBoundary"] ''
-      prismCfg=${lib.escapeShellArg prismCfg}
-      prismDir="$(${pkgs.coreutils}/bin/dirname "$prismCfg")"
-
-      if [ -n "''${DRY_RUN_CMD:-}" ]; then
-        echo "Would configure Prism Launcher system theme and dark icon pack"
-      elif ${pkgs.procps}/bin/pgrep -x prismlauncher >/dev/null 2>&1; then
+      if ${pkgs.procps}/bin/pgrep -x prismlauncher >/dev/null 2>&1; then
         echo "warning: Prism Launcher is running; close it and activate again to update its theme config" >&2
       else
-        ${pkgs.coreutils}/bin/mkdir -p "$prismDir"
-        ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file "$prismCfg" --group General --key ApplicationTheme system
-        ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file "$prismCfg" --group General --key IconTheme breeze_dark
+        ${converge.ini {
+          path = prismCfg;
+          sections = {
+            General = {
+              ApplicationTheme = "system";
+              IconTheme = "breeze_dark";
+            };
+          };
+          label = "Prism Launcher config";
+        }}
       fi
     '';
   };

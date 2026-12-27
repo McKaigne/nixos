@@ -1,5 +1,5 @@
 {
-  nixos.base = {
+  modules.nixos.base = {
     hardware.graphics.enable = true;
   };
 }

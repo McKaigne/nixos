@@ -1,8 +1,8 @@
 {config, ...}: let
   flakeConfig = config;
 in {
-  flake.modules.nixos.cli = {pkgs, ...}: {
-    home-manager.sharedModules = [flakeConfig.flake.modules.homeManager.cli];
+  modules.nixos.cli = {pkgs, ...}: {
+    home-manager.sharedModules = [flakeConfig.modules.homeManager.cli];
     environment.systemPackages = with pkgs; [
       psmisc
       tree
@@ -28,7 +28,7 @@ in {
     ];
   };
 
-  flake.modules.homeManager.cli = {
+  modules.homeManager.cli = {
     lib,
     pkgs,
     ...
@@ -77,10 +77,19 @@ in {
       ];
     };
     batThemeFile = pkgs.writeText "modus-vivendi-tinted.tmTheme" batTheme;
+    fdCmd = type: "${pkgs.fd}/bin/fd --type ${type} --strip-cwd-prefix --hidden --follow --exclude .git";
+    sel = {
+      fg = m.on-selected;
+      bg = m.selected;
+      bold = true;
+    };
+    roundedBox = attrs:
+      {
+        border = {fg = m.border;};
+        border_set = {as = "rounded";};
+      }
+      // attrs;
   in {
-    # Noctalia's old bat template left its own config here.
-    xdg.configFile."bat/config".force = true;
-
     programs = {
       zoxide = {
         enable = true;
@@ -92,13 +101,13 @@ in {
         enable = true;
         enableBashIntegration = true;
         enableFishIntegration = true;
-        defaultCommand = "${pkgs.fd}/bin/fd --type f --strip-cwd-prefix --hidden --follow --exclude .git";
+        defaultCommand = fdCmd "f";
         fileWidget = {
-          command = "${pkgs.fd}/bin/fd --type f --strip-cwd-prefix --hidden --follow --exclude .git";
+          command = fdCmd "f";
           options = ["--preview '${pkgs.bat}/bin/bat -n --color=always --line-range :500 {}'" "--preview-window=right:60%:wrap"];
         };
         changeDirWidget = {
-          command = "${pkgs.fd}/bin/fd --type d --strip-cwd-prefix --hidden --follow --exclude .git";
+          command = fdCmd "d";
           options = ["--preview '${pkgs.eza}/bin/eza --tree --level=2 --color=always {} | head -200'" "--preview-window=right:60%:wrap"];
         };
         historyWidget.command = "";
@@ -244,11 +253,7 @@ in {
             syntect_theme = "${batThemeFile}";
           };
           tabs = {
-            active = {
-              fg = m.on-selected;
-              bg = m.selected;
-              bold = true;
-            };
+            active = sel;
             inactive = {
               fg = m.fg-dim;
               bg = m.bg-dim;
@@ -263,11 +268,7 @@ in {
             };
           };
           mode = {
-            normal_main = {
-              fg = m.on-selected;
-              bg = m.selected;
-              bold = true;
-            };
+            normal_main = sel;
             normal_alt = {
               fg = m.fg-alt;
               bg = m.bg-dim;
@@ -296,11 +297,7 @@ in {
               bg = m.bg-inactive;
               fg = m.fg-main;
             };
-            current = {
-              bg = m.selected;
-              fg = m.on-selected;
-              bold = true;
-            };
+            current = sel;
             preview = {
               bg = m.bg-dim;
               fg = m.fg-main;
@@ -338,9 +335,7 @@ in {
               bg = m.bg-red-intense;
             };
           };
-          which = {
-            border = {fg = m.border;};
-            border_set = {as = "rounded";};
+          which = roundedBox {
             cols = 3;
             mask = {};
             cand = {fg = m.accent2;};
@@ -349,26 +344,18 @@ in {
             separator = "  ";
             separator_style = {fg = m.fg-dim;};
           };
-          confirm = {
-            border = {fg = m.border;};
-            border_set = {as = "rounded";};
+          confirm = roundedBox {
             title = {
               fg = m.accent;
               bold = true;
             };
             body = {fg = m.fg-main;};
             list = {fg = m.fg-alt;};
-            btn_yes = {
-              fg = m.on-selected;
-              bg = m.selected;
-              bold = true;
-            };
+            btn_yes = sel;
             btn_no = {fg = m.fg-dim;};
             btn_labels = ["  [Y]es  " "  (N)o  "];
           };
-          spot = {
-            border = {fg = m.border;};
-            border_set = {as = "rounded";};
+          spot = roundedBox {
             title = {
               fg = m.accent;
               bold = true;
@@ -385,19 +372,12 @@ in {
             title_warn = {fg = m.yellow-warmer;};
             title_error = {fg = m.red;};
           };
-          pick = {
-            border = {fg = m.border;};
-            border_set = {as = "rounded";};
-            active = {
-              fg = m.on-selected;
-              bg = m.selected;
-              bold = true;
-            };
+          pick = roundedBox {
+            active = sel;
             inactive = {fg = m.fg-main;};
           };
-          input = {
+          input = roundedBox {
             border = {fg = m.accent;};
-            border_set = {as = "rounded";};
             title = {fg = m.accent;};
             value = {fg = m.fg-main;};
             hint = {
@@ -409,35 +389,21 @@ in {
               bg = m.bg-region;
             };
           };
-          cmp = {
-            border = {fg = m.border;};
-            border_set = {as = "rounded";};
+          cmp = roundedBox {
             active = {
               fg = m.on-selected;
               bg = m.selected;
             };
             inactive = {fg = m.fg-main;};
           };
-          tasks = {
-            border = {fg = m.border;};
-            border_set = {as = "rounded";};
+          tasks = roundedBox {
             title = {fg = m.accent;};
-            hovered = {
-              fg = m.on-selected;
-              bg = m.selected;
-              bold = true;
-            };
+            hovered = sel;
           };
-          help = {
-            border = {fg = m.border;};
-            border_set = {as = "rounded";};
+          help = roundedBox {
             chord = {fg = m.accent2;};
             action = {fg = m.fg-main;};
-            hovered = {
-              fg = m.on-selected;
-              bg = m.selected;
-              bold = true;
-            };
+            hovered = sel;
           };
           filetype = {
             rules = [

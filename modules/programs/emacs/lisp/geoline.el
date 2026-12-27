@@ -23,9 +23,7 @@
 (defvar flymake-mode-line-note-counter)
 (defvar iedit-occurrences-overlays)
 
-(declare-function nerd-icons-codicon "nerd-icons" (icon-name &rest args))
-(declare-function nerd-icons-mdicon "nerd-icons" (icon-name &rest args))
-(declare-function nerd-icons-octicon "nerd-icons" (icon-name &rest args))
+(declare-function geo-icon "ui" (name face &optional family fallback v-adjust))
 (declare-function pdf-cache-number-of-pages "pdf-cache" ())
 (declare-function pdf-view-current-page "pdf-view" (&optional window))
 (declare-function project-root "project" (project))
@@ -152,6 +150,14 @@
   (propertize " " 'display '(space :width (0) :height (34) :ascent 68))
   "Zero-width vertical cushion giving the bar balanced top/bottom padding.")
 
+(defconst geoline--gap-12
+  (propertize " " 'display '(space :width (12)))
+  "Precomputed 12px horizontal spacer for graphical `geoline' renders.")
+
+(defconst geoline--gap-14
+  (propertize " " 'display '(space :width (14)))
+  "Precomputed 14px trailing spacer for graphical `geoline' renders.")
+
 (defvar-local geo--header-line-padded nil
   "Last `header-line-format' value already wrapped with `geoline--pad'.")
 
@@ -206,67 +212,12 @@
     (beacon "⬡" . geoline-meow-beacon))
   "Polygon Progression `(STATE GLYPH . FACE)' table for Meow indicators.")
 
-(defvar geoline--meow-slot-cache (make-hash-table :test 'eq :weakness 'key)
-  "Per-frame cache mapping FRAME to `(FONT-KEY . GLYPH-PADS-ALIST)'.")
-
-;; Noto Sans Math is proportional (`⬡' 826, `○' 838, `⬠' 872, `◇' 938 UPM),
-;; and FreeSans (`△') has its own metrics, so bare glyphs shift following
-;; mode-line items horizontally on state changes.  Measure each glyph in
-;; `(FACE mode-line)' so `:height 0.96' applies, then center its ink bounds
-;; inside one fixed even-pixel slot.
-(defun geoline--meow-slots ()
-  "Return cached per-frame `(GLYPH LEFT-PAD . RIGHT-PAD)' pixel spacers."
-  (when (display-graphic-p)
-    (let* ((frame (selected-frame))
-           (key (list (face-font 'mode-line frame)
-                      (face-font 'geoline-meow-normal frame)
-                      (face-font 'geoline-meow-insert frame)))
-           (cached (gethash frame geoline--meow-slot-cache)))
-      (if (and cached (equal (car cached) key))
-          (cdr cached)
-        (let ((metrics
-               (mapcar
-                (lambda (entry)
-                  (let* ((glyph (cadr entry))
-                         (face (cddr entry))
-                         (sample (propertize glyph 'face (list face 'mode-line)))
-                         (font (ignore-errors (font-at 0 nil sample)))
-                         (gv (and font (ignore-errors (font-get-glyphs font 0 1 glyph))))
-                         (g (and (vectorp gv) (> (length gv) 0) (aref gv 0)))
-                         (adv (if g (aref g 4) (string-pixel-width sample)))
-                         (lb (if g (aref g 5) 0))
-                         (rb (if g (aref g 6) adv)))
-                    (list glyph adv lb rb)))
-                geoline--meow-states)))
-          (when (seq-every-p (lambda (m) (> (nth 1 m) 0)) metrics)
-            (let* ((max-adv (apply #'max (mapcar (lambda (m) (nth 1 m)) metrics)))
-                   (slot-w (+ max-adv (logand max-adv 1)))
-                   (target-mid (/ slot-w 2.0))
-                   (make-pad (lambda (px)
-                               (if (> px 0)
-                                   (propertize " " 'display `(space :width (,px)))
-                                 "")))
-                   (table
-                    (mapcar
-                     (lambda (m)
-                       (pcase-let* ((`(,glyph ,adv ,lb ,rb) m)
-                                    (ink-mid (/ (+ lb rb) 2.0))
-                                    (left (max 0 (min (- slot-w adv)
-                                                      (floor (- target-mid ink-mid)))))
-                                    (right (- slot-w adv left)))
-                         (cons glyph (cons (funcall make-pad left)
-                                           (funcall make-pad right)))))
-                     metrics)))
-              (puthash frame (cons key table) geoline--meow-slot-cache)
-              table)))))))
-
 (defvar geoline--svg-cache (make-hash-table :test 'equal)
   "Cache mapping `(STATE . COLOR)' to propertized 2x Retina SVG strings.")
 
 (defun geoline--clear-caches (&rest _)
-  "Clear cached Meow SVG images and slot spacers on theme changes."
-  (clrhash geoline--svg-cache)
-  (clrhash geoline--meow-slot-cache))
+  "Clear cached Meow SVG images on theme changes."
+  (clrhash geoline--svg-cache))
 
 (add-hook 'enable-theme-functions #'geoline--clear-caches)
 
@@ -344,33 +295,15 @@
                     'geoline-symbol-faded)))
         (propertize glyph 'face face)))))
 
-(defun geoline--icon (name face &optional fallback family)
-  "Render icon NAME in FAMILY (`cod', `md', or `oct') with FACE, or FALLBACK.
-Explicitly preserves `:family' and `:inherit' so `nerd-icons-color-icons' nil
-never strips the face."
-  (let ((fn (pcase family
-              ('cod #'nerd-icons-codicon)
-              ('oct #'nerd-icons-octicon)
-              (_ #'nerd-icons-mdicon))))
-    (if (and (display-graphic-p) (fboundp fn))
-        (let* ((raw (funcall fn name :v-adjust 0.0))
-               (fam (or (plist-get (get-text-property 0 'face raw) :family)
-                        "Symbols Nerd Font Mono")))
-          (propertize (substring-no-properties raw)
-                      'face (list :family fam :inherit face)
-                      'display (get-text-property 0 'display raw)
-                      'rear-nonsticky t))
-      (propertize (or fallback "") 'face face))))
-
 (defun geoline--live ()
   "Render transient macro recording dot or iedit occurrence count."
   (let* ((macro-face (geoline--face 'geoline-macro))
          (iedit-face (geoline--face 'geoline-iedit))
          (macro (when defining-kbd-macro
-                  (geoline--icon "nf-md-circle_medium" macro-face "●")))
+                  (geo-icon "nf-md-circle_medium" macro-face 'md "●")))
          (iedit (when (and (bound-and-true-p iedit-mode)
                            (bound-and-true-p iedit-occurrences-overlays))
-                  (concat (geoline--icon "nf-md-find_replace" iedit-face)
+                  (concat (geo-icon "nf-md-find_replace" iedit-face 'md)
                           (propertize (format " %d" (length iedit-occurrences-overlays))
                                       'face iedit-face))))
          (items (seq-filter #'identity (list macro iedit))))
@@ -383,17 +316,35 @@ never strips the face."
 (defvar-local geoline--vc-cache nil
   "Cached `(BRANCH STATE ADDED DELETED)' list for the current buffer.")
 
-(defun geoline--git-numstat (file)
-  "Return `(ADDED . DELETED)' line counts against HEAD for FILE, or nil."
-  (when (and file (file-exists-p file))
-    (ignore-errors
-      (let* ((default-directory (file-name-directory file))
-             (rel (file-relative-name file))
-             (lines (process-lines "git" "diff" "HEAD" "--numstat" "--" rel))
-             (line (car lines)))
-        (when (and line (string-match "\\`\\([0-9]+\\)\t\\([0-9]+\\)\t" line))
-          (cons (string-to-number (match-string 1 line))
-                (string-to-number (match-string 2 line))))))))
+(defvar-local geoline--git-proc nil
+  "In-flight async `git diff --numstat' process for this buffer.")
+
+(defun geoline--git-numstat-async (file)
+  "Update `geoline--vc-cache' line counts for FILE asynchronously."
+  (when (and file (file-exists-p file) (executable-find "git"))
+    (when (process-live-p geoline--git-proc)
+      (delete-process geoline--git-proc))
+    (let* ((buf (current-buffer))
+           (default-directory (file-name-directory file))
+           (rel (file-relative-name file))
+           (out ""))
+      (setq geoline--git-proc
+            (make-process
+             :name "geoline-git-numstat"
+             :command (list "git" "diff" "HEAD" "--numstat" "--" rel)
+             :noquery t
+             :connection-type 'pipe
+             :filter (lambda (_proc chunk) (setq out (concat out chunk)))
+             :sentinel (lambda (proc _event)
+                         (when (and (eq (process-status proc) 'exit)
+                                    (buffer-live-p buf))
+                           (with-current-buffer buf
+                             (setq geoline--git-proc nil)
+                             (when (and geoline--vc-cache
+                                        (string-match "\\`\\([0-9]+\\)\t\\([0-9]+\\)\t" out))
+                               (setf (nth 2 geoline--vc-cache) (string-to-number (match-string 1 out))
+                                     (nth 3 geoline--vc-cache) (string-to-number (match-string 2 out)))
+                               (force-mode-line-update))))))))))
 
 (defun geoline--context-refresh (&rest _)
   "Refresh cached project name and VC branch/state/diff off redisplay."
@@ -401,20 +352,23 @@ never strips the face."
         (when-let* ((proj (ignore-errors (project-current nil))))
           (file-name-nondirectory (directory-file-name (project-root proj)))))
   (when-let* ((file (buffer-file-name (buffer-base-buffer))))
-    (setq geoline--vc-cache
-          (when-let* ((backend (ignore-errors (vc-backend file))))
-            (let* ((branch (or (and (eq backend 'Git)
-                                    (require 'vc-git nil t)
-                                    (fboundp 'vc-git--symbolic-ref)
-                                    (vc-git--symbolic-ref file))
-                               (and (boundp 'vc-mode)
-                                    (stringp vc-mode)
-                                    (string-match "[:@-]\\(.+\\)\\'" vc-mode)
-                                    (match-string 1 vc-mode))
-                               "HEAD"))
-                   (st (ignore-errors (vc-state file backend)))
-                   (diff (and (eq backend 'Git) (geoline--git-numstat file))))
-              (list branch st (or (car diff) 0) (or (cdr diff) 0)))))))
+    (let ((prev-added (or (nth 2 geoline--vc-cache) 0))
+          (prev-deleted (or (nth 3 geoline--vc-cache) 0)))
+      (setq geoline--vc-cache
+            (when-let* ((backend (ignore-errors (vc-backend file))))
+              (let ((branch (or (and (eq backend 'Git)
+                                     (require 'vc-git nil t)
+                                     (fboundp 'vc-git--symbolic-ref)
+                                     (vc-git--symbolic-ref file))
+                                (and (boundp 'vc-mode)
+                                     (stringp vc-mode)
+                                     (string-match "[:@-]\\(.+\\)\\'" vc-mode)
+                                     (match-string 1 vc-mode))
+                                "HEAD"))
+                    (st (ignore-errors (vc-state file backend))))
+                (when (eq backend 'Git)
+                  (geoline--git-numstat-async file))
+                (list branch st prev-added prev-deleted)))))))
 
 (defun geoline--dirvish-side-p ()
   "Return non-nil when the current window holds a `dirvish-side' sidebar."
@@ -479,7 +433,7 @@ never strips the face."
          (st (nth 1 entry))
          (added (or (nth 2 entry) 0))
          (deleted (or (nth 3 entry) 0))
-         (icon (geoline--icon "nf-md-source_branch" 'geoline-faint "⎇"))
+         (icon (geo-icon "nf-md-source_branch" 'geoline-faint 'md "⎇"))
          (branch-str (when branch
                        (propertize branch 'face
                                    (if active 'geoline-vc-branch 'geoline-italic-faded))))
@@ -559,15 +513,6 @@ never strips the face."
             (scroll (string-trim (format-mode-line "%p"))))
         (propertize (concat coord ":" scroll) 'face face))))))
 
-(with-eval-after-load 'flymake
-  (customize-set-variable 'flymake-suppress-zero-counters t)
-  (customize-set-variable 'flymake-mode-line-counter-format
-                          '("" flymake-mode-line-error-counter
-                            flymake-mode-line-warning-counter
-                            flymake-mode-line-note-counter ""))
-  (customize-set-variable 'flymake-mode-line-format
-                          '(" " flymake-mode-line-counters)))
-
 (defun geoline--flymake ()
   "Render Flymake counters and Set B Octicon busy cue; silent when clean."
   (when (bound-and-true-p flymake-mode)
@@ -589,7 +534,7 @@ never strips the face."
        (parts
         (string-join parts " "))
        ((and running (cl-set-difference running reported))
-        (geoline--icon "nf-oct-sync" 'geoline-faint "..." 'oct))))))
+        (geo-icon "nf-oct-sync" 'geoline-faint 'oct "..."))))))
 
 (defun geoline--capture-hint ()
   "Render save/cancel keys inside `org-capture-mode'."
@@ -611,7 +556,7 @@ never strips the face."
   (when (or (bound-and-true-p eglot--managed-mode)
             (derived-mode-p 'ghostel-mode)
             (bound-and-true-p ghostel-mode))
-    (geoline--icon "nf-cod-terminal" 'geoline-faint "" 'cod)))
+    (geo-icon "nf-cod-terminal" 'geoline-faint 'cod "")))
 
 (defun geoline--right ()
   "Join right-side `geoline' context, Flymake counters, and cursor position."
@@ -630,27 +575,25 @@ never strips the face."
           (string-join groups "  ")
         ""))))
 
-(defconst geoline--format
-  `((:eval (when (display-graphic-p) geoline--pad))
-    (:eval (if (display-graphic-p)
-               (propertize " " 'display '(space :width (12)))
-             " "))
-    (:eval (geoline--meow))
-    (:eval (if (display-graphic-p)
-               (propertize " " 'display '(space :width (12)))
-             " "))
-    (:eval (geoline--divider))
-    (:eval (if (display-graphic-p)
-               (propertize " " 'display '(space :width (12)))
-             " "))
-    (:eval (geoline--buffer))
-    "  "
-    mode-line-format-right-align
-    (:eval (geoline--right))
-    (:eval (if (display-graphic-p)
-               (propertize " " 'display '(space :width (14)))
-             " ")))
-  "Compiled `mode-line-format' specification for `geoline-mode'.")
+(defun geoline--make-format (&optional wrap)
+  "Build a `mode-line-format' list, optionally wrapping segment fns with WRAP."
+  (let ((call (lambda (fn)
+                (if wrap
+                    `(:eval (,wrap #',fn))
+                  `(:eval (,fn)))))
+        (gap12 '(:eval (if (display-graphic-p) geoline--gap-12 " ")))
+        (gap14 '(:eval (if (display-graphic-p) geoline--gap-14 " "))))
+    `((:eval (when (display-graphic-p) geoline--pad))
+      ,gap12
+      ,(funcall call 'geoline--meow)
+      ,gap12
+      ,(funcall call 'geoline--divider)
+      ,gap12
+      ,(funcall call 'geoline--buffer)
+      "  "
+      mode-line-format-right-align
+      ,(funcall call 'geoline--right)
+      ,gap14)))
 
 (defun geoline--in-dirvish-index (fn)
   "Evaluate FN in the active full-frame Dirvish index buffer, if any."
@@ -663,28 +606,12 @@ never strips the face."
             (funcall fn)))
       (funcall fn))))
 
+(defconst geoline--format (geoline--make-format)
+  "Compiled `mode-line-format' specification for `geoline-mode'.")
+
 ;; Keep `mode-line-format-right-align' top-level so Emacs aligns against the
 ;; full-width Dirvish global footer window rather than the narrow index pane.
-(defconst geoline--dirvish-format
-  `((:eval (when (display-graphic-p) geoline--pad))
-    (:eval (if (display-graphic-p)
-               (propertize " " 'display '(space :width (12)))
-             " "))
-    (:eval (geoline--in-dirvish-index #'geoline--meow))
-    (:eval (if (display-graphic-p)
-               (propertize " " 'display '(space :width (12)))
-             " "))
-    (:eval (geoline--in-dirvish-index #'geoline--divider))
-    (:eval (if (display-graphic-p)
-               (propertize " " 'display '(space :width (12)))
-             " "))
-    (:eval (geoline--in-dirvish-index #'geoline--buffer))
-    "  "
-    mode-line-format-right-align
-    (:eval (geoline--in-dirvish-index #'geoline--right))
-    (:eval (if (display-graphic-p)
-               (propertize " " 'display '(space :width (14)))
-             " ")))
+(defconst geoline--dirvish-format (geoline--make-format #'geoline--in-dirvish-index)
   "Mode-line format bridging `geoline' into Dirvish's global footer window.")
 
 (defun geoline--refresh-focus (&rest _)

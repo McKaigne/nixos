@@ -1,14 +1,14 @@
 {config, ...}: let
   flakeConfig = config;
 in {
-  flake.modules.nixos.zathura = {
-    home-manager.sharedModules = [flakeConfig.flake.modules.homeManager.zathura];
+  modules.nixos.zathura = {
+    home-manager.sharedModules = [flakeConfig.modules.homeManager.zathura];
   };
 
-  flake.modules.homeManager.zathura = let
+  modules.homeManager.zathura = let
     style = import ../../appearance/_style.nix;
     m = import ../../appearance/_modus.nix;
-    glass = color: m.rgba color (import ../../appearance/_style.nix).opacity;
+    glass = color: m.rgba color style.opacity;
     clear = color: m.rgba color 0;
   in {
     programs.zathura = {

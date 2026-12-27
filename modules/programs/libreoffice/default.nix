@@ -4,28 +4,18 @@ in {
   # Qt6 LibreOffice backend inherits qt6ct's Fusion + ModusVivendiTinted palette
   # and QSS automatically; Umbriel's rules.nix applies `crisp-glass` for exact
   # 1:1 frosted-glass parity with Foot.
-  flake.modules.nixos.libreoffice = {pkgs, ...}: {
-    home-manager.sharedModules = [flakeConfig.flake.modules.homeManager.libreoffice];
+  modules.nixos.libreoffice = {pkgs, ...}: {
+    home-manager.sharedModules = [flakeConfig.modules.homeManager.libreoffice];
     environment.systemPackages = [pkgs.libreoffice-qt];
   };
 
-  flake.modules.homeManager.libreoffice = {
+  modules.homeManager.libreoffice = {
     config,
     lib,
     pkgs,
     ...
   }: let
     m = import ../../appearance/_modus.nix;
-    # Convert "#RRGGBB" to LibreOffice's decimal 24-bit RGB integer.
-    hexToDec = c: let
-      hex = {
-        "0" = 0; "1" = 1; "2" = 2; "3" = 3; "4" = 4; "5" = 5; "6" = 6; "7" = 7;
-        "8" = 8; "9" = 9; "a" = 10; "b" = 11; "c" = 12; "d" = 13; "e" = 14; "f" = 15;
-      };
-      d = i: hex.${builtins.substring i 1 c};
-    in
-      ((d 1) * 16 + (d 2)) * 65536 + ((d 3) * 16 + (d 4)) * 256 + ((d 5) * 16 + (d 6));
-
     xcuPath = "${config.xdg.configHome}/libreoffice/4/user/registrymodifications.xcu";
 
     # Idempotently merge Modus Vivendi Tinted entries into registrymodifications.xcu
@@ -34,6 +24,7 @@ in {
       #!${pkgs.python3}/bin/python3
       import os
       import sys
+      import tempfile
       import xml.etree.ElementTree as ET
 
       OOR = "http://openoffice.org/2001/registry"
@@ -79,23 +70,34 @@ in {
       set_prop("/org.openoffice.Office.UI/ColorScheme", "CurrentColorScheme", scheme)
 
       colors = {
-          "DocColor": ${toString (hexToDec m.bg-main)},
-          "AppBackground": ${toString (hexToDec m.bg-main)},
-          "Shadow": ${toString (hexToDec m.bg-main)},
-          "FontColor": ${toString (hexToDec m.fg-main)},
-          "Links": ${toString (hexToDec m.accent)},
-          "LinksVisited": ${toString (hexToDec m.accent3)},
-          "CalcGrid": ${toString (hexToDec m.bg-inactive)},
-          "WriterTextGrid": ${toString (hexToDec m.bg-inactive)},
-          "TableBoundaries": ${toString (hexToDec m.bg-active)},
-          "DocBoundaries": ${toString (hexToDec m.bg-active)},
+          "DocColor": ${toString (m.dec m.bg-main)},
+          "AppBackground": ${toString (m.dec m.bg-main)},
+          "Shadow": ${toString (m.dec m.bg-main)},
+          "FontColor": ${toString (m.dec m.fg-main)},
+          "Links": ${toString (m.dec m.accent)},
+          "LinksVisited": ${toString (m.dec m.accent3)},
+          "CalcGrid": ${toString (m.dec m.bg-inactive)},
+          "WriterTextGrid": ${toString (m.dec m.bg-inactive)},
+          "TableBoundaries": ${toString (m.dec m.bg-active)},
+          "DocBoundaries": ${toString (m.dec m.bg-active)},
       }
       for group, dec in colors.items():
           set_prop(f"{base}/{group}", "Color", dec)
 
-      tmp = path + ".tmp"
-      tree.write(tmp, encoding="UTF-8", xml_declaration=True)
-      os.replace(tmp, path)
+      target_dir = os.path.dirname(path) or "."
+      fd, tmp = tempfile.mkstemp(prefix=".registrymodifications.", dir=target_dir)
+      try:
+          with os.fdopen(fd, "wb") as f:
+              tree.write(f, encoding="UTF-8", xml_declaration=True)
+          if os.path.exists(path):
+              os.chmod(tmp, os.stat(path).st_mode & 0o777)
+          else:
+              os.chmod(tmp, 0o644)
+          os.replace(tmp, path)
+      except Exception:
+          if os.path.exists(tmp):
+              os.unlink(tmp)
+          raise
     '';
   in {
     home.activation.libreofficeModus = lib.hm.dag.entryAfter ["writeBoundary"] ''

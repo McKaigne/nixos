@@ -1,33 +1,32 @@
 {config, ...}: let
   flakeConfig = config;
+  pickBlender = pkgs: drivers:
+    if builtins.elem "amdgpu" drivers
+    then pkgs.pkgsRocm.blender
+    else pkgs.blender;
 in {
-  flake.modules.nixos.blender = {
+  modules.nixos.blender = {
     config,
     pkgs,
     ...
   }: {
-    home-manager.sharedModules = [flakeConfig.flake.modules.homeManager.blender];
+    home-manager.sharedModules = [flakeConfig.modules.homeManager.blender];
     # ROCm builds for Cycles on AMD GPUs (hyde); plain Blender elsewhere.
-    environment.systemPackages = [
-      (
-        if builtins.elem "amdgpu" config.services.xserver.videoDrivers
-        then pkgs.pkgsRocm.blender
-        else pkgs.blender
-      )
-    ];
+    environment.systemPackages = [(pickBlender pkgs config.services.xserver.videoDrivers)];
   };
 
-  flake.modules.homeManager.blender = {
+  modules.homeManager.blender = {
     lib,
     pkgs,
     osConfig ? null,
     ...
   }: let
     m = import ../appearance/_modus.nix;
-    blenderPkg =
-      if osConfig != null && builtins.elem "amdgpu" (osConfig.services.xserver.videoDrivers or [])
-      then pkgs.pkgsRocm.blender
-      else pkgs.blender;
+    blenderPkg = pickBlender pkgs (
+      if osConfig != null
+      then osConfig.services.xserver.videoDrivers or []
+      else []
+    );
     blenderVer = lib.versions.majorMinor blenderPkg.version;
     themeXml = import ./_blender_theme.nix m;
     startupPy = ''

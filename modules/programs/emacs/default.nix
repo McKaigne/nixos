@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.emacs = {
+  modules.homeManager.emacs = {
     config,
     lib,
     pkgs,
@@ -7,6 +7,7 @@
   }: let
     emacs = config.programs.emacs.finalPackage;
     style = import ../../appearance/_style.nix;
+    modus = import ../../appearance/_modus.nix;
     orgDir = "${config.home.homeDirectory}/notes";
     ghostelDir = "${config.xdg.dataHome}/emacs/ghostel";
     ghostelModule = (pkgs.emacsPackagesFor pkgs.emacs-pgtk).ghostel.module;
@@ -55,175 +56,7 @@
     geoSheet = pkgs.writers.writePython3Bin "geo-sheet" {
       libraries = with pkgs.python3Packages; [openpyxl odfpy xlrd];
       doCheck = false;
-    } ''
-      import argparse
-      import csv
-      import datetime
-      import os
-      import sys
-
-
-      def clean_cell(val):
-          if val is None:
-              return ""
-          if isinstance(val, datetime.datetime):
-              s = val.isoformat(sep=" ")
-          elif isinstance(val, datetime.date):
-              s = val.isoformat()
-          elif isinstance(val, bool):
-              s = "TRUE" if val else "FALSE"
-          else:
-              s = str(val)
-          return s.replace("\r\n", " ").replace("\r", " ").replace("\n", " ")
-
-
-      def trim_table(rows):
-          while rows and not any(c != "" for c in rows[-1]):
-              rows.pop()
-          max_col = max((i + 1 for r in rows for i, c in enumerate(r) if c != ""), default=0)
-          return [r[:max_col] for r in rows]
-
-
-      def read_openpyxl(path, sheet_name=None, list_only=False):
-          import openpyxl
-
-          wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
-          try:
-              names = list(wb.sheetnames)
-              if list_only:
-                  return names, []
-              target = sheet_name or (names[0] if names else None)
-              if target not in names:
-                  raise ValueError(f"Unknown sheet: {target}")
-              ws = wb[target]
-              rows = []
-              for raw_row in ws.iter_rows(values_only=True):
-                  cleaned = [clean_cell(v) for v in raw_row]
-                  while cleaned and cleaned[-1] == "":
-                      cleaned.pop()
-                  rows.append(cleaned)
-              return names, trim_table(rows)
-          finally:
-              wb.close()
-
-
-      def read_xlrd(path, sheet_name=None, list_only=False):
-          import xlrd
-
-          wb = xlrd.open_workbook(path)
-          names = wb.sheet_names()
-          if list_only:
-              return names, []
-          target = sheet_name or (names[0] if names else None)
-          if target not in names:
-              raise ValueError(f"Unknown sheet: {target}")
-          sh = wb.sheet_by_name(target)
-          rows = []
-          for r in range(sh.nrows):
-              row = []
-              for c in range(sh.ncols):
-                  ctype = sh.cell_type(r, c)
-                  val = sh.cell_value(r, c)
-                  if ctype == xlrd.XL_CELL_EMPTY:
-                      row.append("")
-                  elif ctype == xlrd.XL_CELL_DATE:
-                      row.append(clean_cell(xlrd.xldate_as_datetime(val, wb.datemode)))
-                  elif ctype == xlrd.XL_CELL_BOOLEAN:
-                      row.append("TRUE" if val else "FALSE")
-                  elif ctype == xlrd.XL_CELL_NUMBER and isinstance(val, float) and val.is_integer():
-                      row.append(str(int(val)))
-                  else:
-                      row.append(clean_cell(val))
-              rows.append(row)
-          return names, trim_table(rows)
-
-
-      def read_odf(path, sheet_name=None, list_only=False):
-          from odf import teletype
-          from odf.opendocument import load
-          from odf.table import Table, TableCell, TableRow
-          from odf.text import P
-
-          doc = load(path)
-          tables = doc.spreadsheet.getElementsByType(Table)
-          names = [t.getAttribute("name") or f"Sheet{i + 1}" for i, t in enumerate(tables)]
-          if list_only:
-              return names, []
-          target = sheet_name or (names[0] if names else None)
-          if target not in names:
-              raise ValueError(f"Unknown sheet: {target}")
-          table = tables[names.index(target)]
-          rows = []
-          pending_empty_rows = 0
-          for row_el in table.getElementsByType(TableRow):
-              repeat_rows = int(row_el.getAttribute("numberrowsrepeated") or 1)
-              row_vals = []
-              pending_empty_cols = 0
-              for child in row_el.childNodes:
-                  if getattr(child, "qname", None) != TableCell().qname:
-                      continue
-                  repeat_cols = int(child.getAttribute("numbercolumnsrepeated") or 1)
-                  paras = child.getElementsByType(P)
-                  if paras:
-                      text = " ".join(teletype.extractText(p) for p in paras)
-                  else:
-                      text = teletype.extractText(child)
-                  if text == "" and child.getAttribute("valuetype") in ("date", "time"):
-                      text = child.getAttribute("datevalue") or child.getAttribute("timevalue") or ""
-                  val = clean_cell(text)
-                  if val == "":
-                      pending_empty_cols += repeat_cols
-                  else:
-                      if pending_empty_cols:
-                          row_vals.extend([""] * pending_empty_cols)
-                          pending_empty_cols = 0
-                      row_vals.extend([val] * repeat_cols)
-              if row_vals:
-                  if pending_empty_rows:
-                      rows.extend([[] for _ in range(pending_empty_rows)])
-                      pending_empty_rows = 0
-                  for _ in range(repeat_rows):
-                      rows.append(list(row_vals))
-              else:
-                  pending_empty_rows += repeat_rows
-          return names, trim_table(rows)
-
-
-      def main():
-          sys.stdout.reconfigure(encoding="utf-8")
-          parser = argparse.ArgumentParser(description="Convert spreadsheet sheets to CSV.")
-          parser.add_argument("--list", action="store_true", help="Print sheet names")
-          parser.add_argument("--sheet", help="Sheet name to export (default: first)")
-          parser.add_argument("file", help="Path to .xlsx/.xlsm/.xls/.ods file")
-          args = parser.parse_args()
-
-          ext = os.path.splitext(args.file)[1].lower()
-          try:
-              if ext in (".xlsx", ".xlsm", ".xltx", ".xltm"):
-                  names, rows = read_openpyxl(args.file, args.sheet, args.list)
-              elif ext == ".xls":
-                  names, rows = read_xlrd(args.file, args.sheet, args.list)
-              elif ext == ".ods":
-                  names, rows = read_odf(args.file, args.sheet, args.list)
-              else:
-                  raise ValueError(f"Unsupported spreadsheet extension: {ext}")
-          except Exception as exc:
-              print(f"geo-sheet: {exc}", file=sys.stderr)
-              sys.exit(1)
-
-          if args.list:
-              for name in names:
-                  print(name)
-              return
-
-          writer = csv.writer(sys.stdout, lineterminator="\n")
-          for row in rows:
-              writer.writerow(row)
-
-
-      if __name__ == "__main__":
-          main()
-    '';
+    } (builtins.readFile ./scripts/geo-sheet.py);
     # Default D2 to the G1 (Modus Minimal) dark palette, rounded thin strokes,
     # and transparent canvas unless the block specifies its own `d2-config'.
     geoD2 = pkgs.writeShellScriptBin "geo-d2" ''
@@ -243,24 +76,24 @@
           theme-id: 201
           pad: 14
           theme-overrides: {
-            N1: "#e8ecff"
-            N2: "#c6daff"
-            N3: "#989898"
-            N4: "#4a4f69"
-            N5: "#2b3045"
-            N6: "#171a2b"
+            N1: "${modus.fg-main}"
+            N2: "${modus.fg-alt}"
+            N3: "${modus.fg-dim}"
+            N4: "${modus.bg-active}"
+            N5: "${modus.bg-inactive}"
+            N6: "${modus.bg-dim}"
             N7: "transparent"
-            B1: "#79a8ff"
-            B2: "#79a8ff"
-            B3: "#1d2235"
-            B4: "#171a2b"
-            B5: "#171a2b"
-            B6: "#171a2b"
-            AA2: "#6ae4b9"
-            AA4: "#171a2b"
-            AA5: "#171a2b"
-            AB4: "#171a2b"
-            AB5: "#171a2b"
+            B1: "${modus.blue-warmer}"
+            B2: "${modus.blue-warmer}"
+            B3: "${modus.bg-dim}"
+            B4: "${modus.bg-main}"
+            B5: "${modus.bg-main}"
+            B6: "${modus.bg-main}"
+            AA2: "${modus.cyan-cooler}"
+            AA4: "${modus.bg-main}"
+            AA5: "${modus.bg-main}"
+            AB4: "${modus.bg-main}"
+            AB5: "${modus.bg-main}"
           }
         }
       }
@@ -394,49 +227,48 @@
         exit 1
       fi
     '';
-    launcher = pkgs.writeShellScriptBin "emacs" ''
-      args=()
-      tty=
-      for arg in "$@"; do
-        case "$arg" in
-          --batch|-Q|-q|--no-init-file|--daemon*|--fg-daemon*|--version|--help)
-            exec ${emacs}/bin/emacs "$@"
-            ;;
-          -nw|--no-window-system) tty=1 ;;
-          *) args+=("$arg") ;;
-        esac
-      done
-      ${guard}
-      if [ -n "''${tty-}" ]; then
-        # foot's default terminfo only advertises 256 colors (quantizing #1d2235
-        # to royal blue); foot-direct enables 24-bit truecolor for TTY Emacs only.
-        [ "''${TERM-}" = "foot" ] && export TERM=foot-direct
-        exec ${emacs}/bin/emacsclient --tty "''${args[@]}"
-      fi
-      exec ${emacs}/bin/emacsclient --create-frame "''${args[@]}"
-    '';
-    client = pkgs.writeShellScriptBin "emacsclient" ''
-      args=()
-      tty=
-      for arg in "$@"; do
-        case "$arg" in
-          -e|--eval|--eval=*|-V|--version|-H|--help)
-            exec ${emacs}/bin/emacsclient "$@"
-            ;;
-          -t|-nw|--tty) tty=1 ;;
-          -c|--create-frame) ;;
-          *) args+=("$arg") ;;
-        esac
-      done
-      ${guard}
-      if [ -n "''${tty-}" ]; then
-        # foot's default terminfo only advertises 256 colors (quantizing #1d2235
-        # to royal blue); foot-direct enables 24-bit truecolor for TTY Emacs only.
-        [ "''${TERM-}" = "foot" ] && export TERM=foot-direct
-        exec ${emacs}/bin/emacsclient --tty "''${args[@]}"
-      fi
-      exec ${emacs}/bin/emacsclient --create-frame "''${args[@]}"
-    '';
+    mkWrapper = {
+      name,
+      directBin,
+      directCases,
+      ttyCases,
+      dropCases ? "",
+    }:
+      pkgs.writeShellScriptBin name ''
+        args=()
+        tty=
+        for arg in "$@"; do
+          case "$arg" in
+            ${directCases})
+              exec ${emacs}/bin/${directBin} "$@"
+              ;;
+            ${ttyCases}) tty=1 ;;
+            ${lib.optionalString (dropCases != "") "${dropCases}) ;;"}
+            *) args+=("$arg") ;;
+          esac
+        done
+        ${guard}
+        if [ -n "''${tty-}" ]; then
+          # foot's default terminfo only advertises 256 colors (quantizing #1d2235
+          # to royal blue); foot-direct enables 24-bit truecolor for TTY Emacs only.
+          [ "''${TERM-}" = "foot" ] && export TERM=foot-direct
+          exec ${emacs}/bin/emacsclient --tty "''${args[@]}"
+        fi
+        exec ${emacs}/bin/emacsclient --create-frame "''${args[@]}"
+      '';
+    launcher = mkWrapper {
+      name = "emacs";
+      directBin = "emacs";
+      directCases = "--batch|-Q|-q|--no-init-file|--daemon*|--fg-daemon*|--version|--help";
+      ttyCases = "-nw|--no-window-system";
+    };
+    client = mkWrapper {
+      name = "emacsclient";
+      directBin = "emacsclient";
+      directCases = "-e|--eval|--eval=*|-V|--version|-H|--help";
+      ttyCases = "-t|-nw|--tty";
+      dropCases = "-c|--create-frame";
+    };
     spellDictionaries = pkgs.runCommand "geo-hunspell" {} ''
       mkdir $out
       ln -s ${pkgs.hunspellDicts.en_US}/share/hunspell/en_US.{aff,dic} $out/
@@ -474,27 +306,27 @@
         background = "transparent";
         fontFamily = "${style.sansFont}, sans-serif";
         fontSize = "13px";
-        primaryColor = "#171a2b";
-        primaryTextColor = "#e8ecff";
-        primaryBorderColor = "#4a4f69";
-        secondaryColor = "#1d2235";
-        secondaryTextColor = "#e8ecff";
-        secondaryBorderColor = "#79a8ff";
-        tertiaryColor = "#141726";
-        tertiaryTextColor = "#c6daff";
-        tertiaryBorderColor = "#4a4f69";
-        lineColor = "#79a8ff";
-        textColor = "#e8ecff";
-        mainBkg = "#171a2b";
-        nodeBorder = "#4a4f69";
-        clusterBkg = "#111322";
-        clusterBorder = "#383b4f";
-        edgeLabelBackground = "#0d0e1c";
-        actorBkg = "#171a2b";
-        actorBorder = "#4a4f69";
-        actorTextColor = "#e8ecff";
-        signalColor = "#79a8ff";
-        signalTextColor = "#e8ecff";
+        primaryColor = modus.bg-dim;
+        primaryTextColor = modus.fg-main;
+        primaryBorderColor = modus.bg-active;
+        secondaryColor = modus.bg-inactive;
+        secondaryTextColor = modus.fg-main;
+        secondaryBorderColor = modus.blue-warmer;
+        tertiaryColor = modus.bg-main;
+        tertiaryTextColor = modus.fg-alt;
+        tertiaryBorderColor = modus.bg-active;
+        lineColor = modus.blue-warmer;
+        textColor = modus.fg-main;
+        mainBkg = modus.bg-dim;
+        nodeBorder = modus.bg-active;
+        clusterBkg = modus.bg-main;
+        clusterBorder = modus.border;
+        edgeLabelBackground = modus.bg-main;
+        actorBkg = modus.bg-dim;
+        actorBorder = modus.bg-active;
+        actorTextColor = modus.fg-main;
+        signalColor = modus.blue-warmer;
+        signalTextColor = modus.fg-main;
       };
       themeCSS = "text, tspan { white-space: pre; } .node rect, .node polygon, .node circle { rx: 6px; ry: 6px; stroke-width: 1.2px; filter: none !important; } .edgePath .path { stroke-width: 1.3px; } * { filter: none !important; }";
     });
@@ -545,7 +377,6 @@
           git-modes
           git-timemachine
           docker
-          dockerfile-mode
           dape
           diff-hl
           ghostel
@@ -558,7 +389,6 @@
           nov
           csv-mode
           sqlite-mode-extras
-          svg-lib
           svg-tag-mode
           hl-todo
           rainbow-delimiters
@@ -617,13 +447,11 @@
           sly
           sly-asdf
           inf-ruby
-          robe
           rspec-mode
           minitest
           rake
           projectile-rails
           web-mode
-          jtsx
           cargo-mode
           (treesit-grammars.with-grammars (g:
             with g; [
@@ -733,9 +561,6 @@
         (defvar geo-ghostel-module-directory "${ghostelDir}/")
         (defvar geo-font "${style.font}")
         (defvar geo-font-size ${toString style.fontSize})
-        (defvar geo-sans-font "${style.sansFont}")
-        (defvar geo-serif-font "${style.serifFont}")
-        (defvar geo-condensed-font "${style.condensedFont}")
         (defvar geo-bold-font "${style.boldFont}")
         (defvar geo-italic-font "${style.italicFont}")
         (defvar geo-bold-italic-font "${style.boldItalicFont}")

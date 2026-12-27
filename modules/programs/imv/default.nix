@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.imv = let
+  modules.homeManager.imv = let
     m = import ../../appearance/_modus.nix;
   in {
     programs.imv = {

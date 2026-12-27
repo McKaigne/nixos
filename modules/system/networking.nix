@@ -1,5 +1,5 @@
 {
-  nixos.base = {
+  modules.nixos.base = {
     networking.networkmanager = {
       enable = true;
       dns = "systemd-resolved";
@@ -17,7 +17,5 @@
         LLMNR = false;
       };
     };
-
-    services.fstrim.enable = true;
   };
 }

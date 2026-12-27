@@ -3,8 +3,8 @@
   config,
   ...
 }: {
-  flake.modules.nixos."desktop-umbriel" = {pkgs, ...}: {
-    home-manager.sharedModules = [config.flake.modules.homeManager."desktop-umbriel"];
+  modules.nixos."desktop-umbriel" = {pkgs, ...}: {
+    home-manager.sharedModules = [config.modules.homeManager."desktop-umbriel"];
     imports = [
       inputs.umbriel.nixosModules.default
     ];
@@ -21,7 +21,7 @@
       brightnessctl
     ];
   };
-  flake.modules.homeManager."desktop-umbriel" = {
+  modules.homeManager."desktop-umbriel" = {
     programs.umbriel.enable = true;
     imports = [inputs.umbriel.homeModules.default];
   };

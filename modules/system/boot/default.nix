@@ -1,5 +1,5 @@
 {inputs, ...}: {
-  nixos.base = {lib, ...}: {
+  modules.nixos.base = {lib, ...}: {
     # GRUB for callmenoodles' Space Isolation theme (the Alien: Isolation
     # main menu), in its 1920x1080 variant; os-prober adds a future Windows.
     boot.loader.grub = {

@@ -1,161 +1,168 @@
 {
-  nixos.base = {
+  modules.nixos.base = {
     config,
     lib,
     pkgs,
     ...
   }: let
     mkFerrisConfig = isWide: let
-      baseRows =
-        if isWide
-        then ''
-          esc  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
-          tab  q    w    e    r    t    [    y    u    i    o    p    '    \
-          esc  a    s    d    f    g    ]    h    j    k    l    scln ret
-          lsft z    x    c    v    b    /    n    m    ,    .    rsft
-          lctl lmet @nav           spc                 @osr rmet @sym
-        ''
-        else ''
-          esc  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
-          tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
-          esc  a    s    d    f    g    h    j    k    l    scln '    ret
-          lsft z    x    c    v    b    n    m    ,    .    /    @osr
-          lctl lmet @nav           spc                 @sym rmet rctl
-        '';
+      splitAt = idx: list: {
+        left = lib.take idx list;
+        right = lib.drop idx list;
+      };
 
-      navRows =
-        if isWide
-        then ''
-          _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
-          _    esc  @tbl @swp @tbr @tbn _    home @pd  @pu  end  @cw  _    _
-          _    @oa  @oc  @om  @os  @lch _    left down up   rght tab  _
-          _    @un  @ct  @cp  @ps  @rdo ssrq ret  bspc del  menu _
-          _    _    _              ret                 _    _    @num
-        ''
-        else ''
-          _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
-          _    esc  @tbl @swp @tbr @tbn home @pd  @pu  end  @cw  _    _    _
-          _    @oa  @oc  @om  @os  @lch left down up   rght tab  _    _
-          _    @un  @ct  @cp  @ps  @rdo ret  bspc del  menu ssrq _
-          _    _    _              ret                 @num _    _
-        '';
+      # Shift a row's right hand one column outward to place `mid` at index 6
+      # (between `t`/`g`/`b` and `y`/`h`/`n`), keeping the rightmost anchor key
+      # (`\`, `ret`, `_`) in place and dropping the displaced penultimate key.
+      widenRow = mid: row: let
+        parts = splitAt 6 row;
+      in
+        parts.left ++ [mid] ++ (lib.init (lib.init parts.right)) ++ [(lib.last parts.right)];
 
-      symRows =
+      # Apply wide-mod to rows 1-3 using per-row center keys.
+      applyWide = mids: thumb: rows:
         if isWide
-        then ''
-          _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
-          _    @pl  [    @lb  @lp  @lt  _    @gt  @rp  @rb  ]    @tld _    _
-          _    -    @st  @und =    @at  _    @hs  @os  @om  @oc  @oa  _
-          _    @cr  @cln scln /    @pc  grv  @dl  \    @am  @pip _
-          _    _    @num           _                   _    _    _
-        ''
-        else ''
-          _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
-          _    @pl  [    @lb  @lp  @lt  @gt  @rp  @rb  ]    @tld _    _    _
-          _    -    @st  @und =    @at  @hs  @os  @om  @oc  @oa  _    _
-          _    @cr  @cln scln /    @pc  @dl  \    @am  @pip grv  _
-          _    _    @num           _                   _    _    _
-        '';
+        then [
+          (builtins.elemAt rows 0)
+          (widenRow (builtins.elemAt mids 0) (builtins.elemAt rows 1))
+          (widenRow (builtins.elemAt mids 1) (builtins.elemAt rows 2))
+          (widenRow (builtins.elemAt mids 2) (builtins.elemAt rows 3))
+          (
+            if thumb == null
+            then builtins.elemAt rows 4
+            else thumb
+          )
+        ]
+        else rows;
 
-      numRows =
+      # Override tokens by name across a layer matrix (used to derive gaming and
+      # deadlock layers from `baseMatrix` so they stay in lockstep with wide-mod).
+      overrideTokens = overrides: map (map (tok: overrides.${tok} or tok));
+
+      # Apply positional overrides to a single row: { idx = newToken; }.
+      overrideRowAt = patches: row:
+        lib.imap0 (i: tok: patches.${toString i} or tok) row;
+
+      renderRows = rows:
+        lib.concatMapStringsSep "\n" (lib.concatStringsSep " ") rows;
+
+      blankRow15 = lib.genList (_: "_") 15;
+      blankRow7 = lib.genList (_: "_") 7;
+
+      baseMatrix = let
+        core = [
+          ["esc" "grv" "1" "2" "3" "4" "5" "6" "7" "8" "9" "0" "-" "=" "bspc"]
+          ["tab" "q" "w" "e" "r" "t" "y" "u" "i" "o" "p" "[" "]" "\\"]
+          ["esc" "a" "s" "d" "f" "g" "h" "j" "k" "l" "scln" "'" "ret"]
+          ["lsft" "z" "x" "c" "v" "b" "n" "m" "," "." "/" "@osr"]
+          ["lctl" "lmet" "@nav" "spc" "@sym" "rmet" "rctl"]
+        ];
+      in
         if isWide
-        then ''
-          _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
-          _    XX   =    /    @st  XX   _    XX   7    8    9    XX   _    _
-          _    @oa  @oc  @om  @os  @ofn _    .    4    5    6    0    _
-          _    XX   @und -    @pl  XX   XX   XX   1    2    3    _
-          _    _    _              spc                 _    _    _
-        ''
-        else ''
-          _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
-          _    XX   =    /    @st  XX   XX   7    8    9    XX   _    _    _
-          _    @oa  @oc  @om  @os  @ofn .    4    5    6    0    _    _
-          _    XX   @und -    @pl  XX   XX   1    2    3    XX   _
-          _    _    _              spc                 _    _    _
-        '';
+        then [
+          (builtins.elemAt core 0)
+          (overrideRowAt {"12" = "'";} (widenRow "[" (builtins.elemAt core 1)))
+          (widenRow "]" (builtins.elemAt core 2))
+          (overrideRowAt {"11" = "rsft";} (widenRow "/" (builtins.elemAt core 3)))
+          ["lctl" "lmet" "@nav" "spc" "@osr" "rmet" "@sym"]
+        ]
+        else core;
 
-      fnRows =
-        if isWide
-        then ''
-          _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
-          _    _    f10  f11  f12  _    _    _    f7   f8   f9   _    _    _
-          _    _    _    _    _    _    _    _    f4   f5   f6   _    _
-          _    _    _    _    _    _    _    _    f1   f2   f3   _
-          _    _    _              _                   _    _    _
-        ''
-        else ''
-          _    _    _    _    _    _    _    _    _    _    _    _    _    _    _
-          _    _    f10  f11  f12  _    _    f7   f8   f9   _    _    _    _
-          _    _    _    _    _    _    _    f4   f5   f6   _    _    _
-          _    _    _    _    _    _    _    f1   f2   f3   _    _
-          _    _    _              _                   _    _    _
-        '';
+      navMatrix =
+        applyWide ["_" "_" "ssrq"] ["_" "_" "_" "ret" "_" "_" "@num"] [
+          blankRow15
+          ["_" "esc" "@tbl" "@swp" "@tbr" "@tbn" "home" "@pd" "@pu" "end" "@cw" "_" "_" "_"]
+          ["_" "@oa" "@oc" "@om" "@os" "@lch" "left" "down" "up" "rght" "tab" "_" "_"]
+          ["_" "@un" "@ct" "@cp" "@ps" "@rdo" "ret" "bspc" "del" "menu" "ssrq" "_"]
+          ["_" "_" "_" "ret" "@num" "_" "_"]
+        ];
 
-      # Explicit copy of `baseRows` with only `grv` -> `@ggrv` and `esc`/`caps` -> `@gg1`:
+      symMatrix =
+        applyWide ["_" "_" "grv"] null [
+          blankRow15
+          ["_" "@pl" "[" "@lb" "@lp" "@lt" "@gt" "@rp" "@rb" "]" "@tld" "_" "_" "_"]
+          ["_" "-" "@st" "@und" "=" "@at" "@hs" "@os" "@om" "@oc" "@oa" "_" "_"]
+          ["_" "@cr" "@cln" "scln" "/" "@pc" "@dl" "\\" "@am" "@pip" "grv" "_"]
+          ["_" "_" "@num" "_" "_" "_" "_"]
+        ];
+
+      numMatrix =
+        applyWide ["_" "_" "XX"] null [
+          blankRow15
+          ["_" "XX" "=" "/" "@st" "XX" "XX" "7" "8" "9" "XX" "_" "_" "_"]
+          ["_" "@oa" "@oc" "@om" "@os" "@ofn" "." "4" "5" "6" "0" "_" "_"]
+          ["_" "XX" "@und" "-" "@pl" "XX" "XX" "1" "2" "3" "XX" "_"]
+          ["_" "_" "_" "spc" "_" "_" "_"]
+        ];
+
+      fnMatrix =
+        applyWide ["_" "_" "_"] null [
+          blankRow15
+          ["_" "_" "f10" "f11" "f12" "_" "_" "f7" "f8" "f9" "_" "_" "_" "_"]
+          ["_" "_" "_" "_" "_" "_" "_" "f4" "f5" "f6" "_" "_" "_"]
+          ["_" "_" "_" "_" "_" "_" "_" "f1" "f2" "f3" "_" "_"]
+          blankRow7
+        ];
+
+      # Derived from `baseMatrix` with only `grv` -> `@ggrv` and `esc`/`caps` -> `@gg1`:
       # Kanata defaults `delegate-to-first-layer` to `no`, so `_` in a switched
       # layer falls through to `defsrc` (breaking `@nav`, `@osr`, `@sym`, wide-mod).
       # Bind both `esc` and `caps` because Akko Alice firmware sends `KEY_ESC` on CapsLock.
-      gamingRows =
-        if isWide
-        then ''
-          @gg1 @ggrv 1    2    3    4    5    6    7    8    9    0    -    =    bspc
-          tab  q     w    e    r    t    [    y    u    i    o    p    '    \
-          @gg1 a     s    d    f    g    ]    h    j    k    l    scln ret
-          lsft z     x    c    v    b    /    n    m    ,    .    rsft
-          lctl lmet  @nav           spc                 @osr rmet @sym
-        ''
-        else ''
-          @gg1 @ggrv 1    2    3    4    5    6    7    8    9    0    -    =    bspc
-          tab  q     w    e    r    t    y    u    i    o    p    [    ]    \
-          @gg1 a     s    d    f    g    h    j    k    l    scln '    ret
-          lsft z     x    c    v    b    n    m    ,    .    /    @osr
-          lctl lmet  @nav           spc                 @sym rmet rctl
-        '';
+      gamingMatrix =
+        overrideTokens {
+          esc = "@gg1";
+          grv = "@ggrv";
+        }
+        baseMatrix;
 
       # Left-hand gaming layer (held via CapsLock): pulls hotbar 6-0, right-hand
       # game keys (Y-P, H-L, N-., Enter/Backspace), and holdable lalt onto the
       # left hand so the right hand never leaves the mouse.
-      g1Rows = ''
-        _    _    6    7    8    9    0    _    _    _    _    _    _    _    _
-        _    y    u    i    o    p    _    _    _    _    _    _    _    _
-        _    h    j    k    l    _    _    _    _    _    _    _    _
-        _    n    m    ,    .    bspc _    _    _    _    _    _
-        _    _    lalt           ret                 _    _    _
-      '';
+      g1Matrix = [
+        ["_" "_" "6" "7" "8" "9" "0" "_" "_" "_" "_" "_" "_" "_" "_"]
+        ["_" "y" "u" "i" "o" "p" "_" "_" "_" "_" "_" "_" "_" "_"]
+        ["_" "h" "j" "k" "l" "_" "_" "_" "_" "_" "_" "_" "_"]
+        ["_" "n" "m" "," "." "bspc" "_" "_" "_" "_" "_" "_"]
+        ["_" "_" "lalt" "ret" "_" "_" "_"]
+      ];
 
-      # Explicit copy of `baseRows` for Deadlock (auto-switched on steam_app_1422450):
+      # Derived from `baseMatrix` for Deadlock (auto-switched on steam_app_1422450):
       # only `grv` -> `@dlgrv`, `b` -> `@dlshp` (freeing `4/5/6` for Items 1-3),
-      # `esc`/`caps` -> `@dl1`, and palm `lmet` -> `@dlwin` / `lctl` -> `@dlctl`
-      # (1-tap-only macros for Items 4/5 so they cannot be held down or fire
-      # `Mod+*`/`Ctrl+*`; `Mod` stays on `rmet` and `@nav` + `d`) differ.
+      # `esc`/`caps` -> `@dl1`, `2` -> `@dlpng`, and palm `lmet` -> `@dlwin` /
+      # `lctl` -> `@dlctl` (1-tap-only macros for Items 4/5 so they cannot be held
+      # down or fire `Mod+*`/`Ctrl+*`; `Mod` stays on `rmet` and `@nav` + `d`).
       # Bind both `esc` and `caps` because Akko Alice firmware sends `KEY_ESC` on CapsLock.
-      deadlockRows =
-        if isWide
-        then ''
-          @dl1   @dlgrv 1    @dlpng 3    4    5    6      7    8    9    0    -    =    bspc
-          tab    q      w    e      r    t    [    y      u    i    o    p    '    \
-          @dl1   a      s    d      f    g    ]    h      j    k    l    scln ret
-          lsft   z      x    c      v    @dlshp /  n      m    ,    .    rsft
-          @dlctl @dlwin @nav             spc                   @osr rmet @sym
-        ''
-        else ''
-          @dl1   @dlgrv 1    @dlpng 3    4    5    6      7    8    9    0    -    =    bspc
-          tab    q      w    e      r    t    y    u      i    o    p    [    ]    \
-          @dl1   a      s    d      f    g    h    j      k    l    scln '    ret
-          lsft   z      x    c      v    @dlshp n  m      ,    .    /    @osr
-          @dlctl @dlwin @nav             spc                   @sym rmet rctl
-        '';
+      deadlockMatrix =
+        overrideTokens {
+          esc = "@dl1";
+          grv = "@dlgrv";
+          "2" = "@dlpng";
+          b = "@dlshp";
+          lctl = "@dlctl";
+          lmet = "@dlwin";
+        }
+        baseMatrix;
 
       # Deadlock out-of-combat utility layer (held via CapsLock/Esc): Pause,
       # teammate cams 1-5 (F1-F5), Quickbuy (F6), Voice/Mute (F10 on v),
       # Upgrade 1-4 (Alt+F/G/R/T), and Team/All Chat (`@dlcht`).
-      dl1Rows = ''
-        _    p    f1   f2   f3   f4   f5   f6   _    _    _    _    _    _    _
-        _    _    _    _    A-r  A-t  _    _    _    _    _    _    _    _
-        _    _    _    _    A-f  A-g  _    _    _    _    _    _    _
-        _    _    _    _    f10  _    _    _    _    _    _    _
-        _    _    _              @dlcht              _    _    _
-      '';
+      dl1Matrix = [
+        ["_" "p" "f1" "f2" "f3" "f4" "f5" "f6" "_" "_" "_" "_" "_" "_" "_"]
+        ["_" "_" "_" "_" "A-r" "A-t" "_" "_" "_" "_" "_" "_" "_" "_"]
+        ["_" "_" "_" "_" "A-f" "A-g" "_" "_" "_" "_" "_" "_" "_"]
+        ["_" "_" "_" "_" "f10" "_" "_" "_" "_" "_" "_" "_"]
+        ["_" "_" "_" "@dlcht" "_" "_" "_"]
+      ];
+
+      baseRows = renderRows baseMatrix;
+      navRows = renderRows navMatrix;
+      symRows = renderRows symMatrix;
+      numRows = renderRows numMatrix;
+      fnRows = renderRows fnMatrix;
+      gamingRows = renderRows gamingMatrix;
+      g1Rows = renderRows g1Matrix;
+      deadlockRows = renderRows deadlockMatrix;
+      dl1Rows = renderRows dl1Matrix;
 
       rightChords =
         if isWide
@@ -213,7 +220,6 @@
         ps   C-v
         rdo  C-y
 
-        ex   S-1
         at   S-2
         hs   S-3
         dl   S-4

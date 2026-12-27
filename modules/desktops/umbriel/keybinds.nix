@@ -20,7 +20,7 @@
   #   One action, one bind, and nothing Kanata already provides: arrows come
   #   from its ext layer, media keys from its fun layer, and no bind relies on
   #   tapping a bare modifier (one-shot mods). Super+/ lists everything.
-  flake.modules.homeManager."desktop-umbriel" = {
+  modules.homeManager."desktop-umbriel" = {
     config,
     pkgs,
     lib,
@@ -72,44 +72,6 @@
       '';
     });
 
-    # Separate incognito Helium window seeded with the same borderless dark
-    # Modus preferences as modules/programs/helium/home.nix so it always opens
-    # as its own floating quicksearch window even when Helium is already running.
-    heliumQuicksearch = pkgs.writeShellApplication {
-      name = "helium-quicksearch";
-      runtimeInputs = [pkgs.coreutils];
-      text = ''
-        data_dir="''${XDG_RUNTIME_DIR:-/tmp}/helium-quicksearch"
-        prefs="$data_dir/Default/Preferences"
-        if [ ! -f "$prefs" ]; then
-          mkdir -p "$data_dir/Default"
-          printf '%s\n' '${builtins.toJSON {
-            browser = {
-              custom_chrome_frame = false;
-              theme = {
-                color_scheme2 = 2;
-                is_grayscale2 = false;
-                follows_system_colors = true;
-              };
-            };
-            extensions.theme.system_theme = 1;
-            helium.browser = {
-              zen_mode = false;
-              rounded_frame = false;
-            };
-          }}' > "$prefs"
-          chmod 600 "$prefs"
-        fi
-        exec helium \
-          --user-data-dir="$data_dir" \
-          --class=helium-quicksearch \
-          --incognito \
-          --new-window \
-          --no-first-run \
-          --no-default-browser-check
-      '';
-    };
-
     copy = "--copy-to-clipboard --no-save-to-file";
     copyAndSave = "--copy-to-clipboard --save-to-file";
   in {
@@ -119,7 +81,7 @@
         "Mod+Return" = spawn foot; # terminal
         "Mod+B" = spawn browser; # Browser (LibreWolf)
         "Mod+Shift+B" = spawn "helium"; # alternate Browser (Helium)
-        "Mod+Ctrl+B" = spawn "${lib.getExe heliumQuicksearch}"; # floating incognito quicksearch (Helium)
+        "Mod+Ctrl+B" = spawn "helium-quicksearch"; # floating incognito quicksearch (Helium)
         "Mod+D" = spawn "emacs"; # Emacs (GUI frame on the daemon)
         "Mod+E" = spawn "pcmanfm"; # Explorer
         "Mod+M" = inFoot "btop"; # Monitor

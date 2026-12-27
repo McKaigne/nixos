@@ -1,23 +1,14 @@
 let
   style = import ../../appearance/_style.nix;
 in {
-  flake.modules.homeManager."desktop-umbriel" = {
+  modules.homeManager."desktop-umbriel" = {
     config,
     pkgs,
-    lib,
     ...
   }: let
-    # Match the floating Noctalia bar width from modules/programs/noctalia/config/bars.nix
-    # (on 1920px screens with style.gap = 8: paneMargin = 486, barWidth = 948).
-    w = config.workstation.screenWidth;
-    paneMargin =
-      if w == null
-      then 486
-      else w / 4 + 3 * style.gap / 4;
-    barWidth =
-      if w == null
-      then 948
-      else w - 2 * paneMargin;
+    # Match the floating Noctalia bar width (486px margin, 948px width on
+    # 1920px screens with style.gap = 8).
+    barWidth = (style.barGeometry config.workstation.screenWidth).barWidth;
     # Unfocused windows recede: darker, and faded by unfocusedOpacity (1.0,
     # no fade, in _style.nix). Samples are premultiplied, so fading scales
     # color and alpha together.
@@ -49,33 +40,50 @@ in {
           return vec4(rgb * ${toString dim}, c.a) * ${alpha};
         }
       '';
+    # Emit a focused + unfocused crisp-glass window_rule pair for an app_id.
+    mkCrispGlass = {
+      appId,
+      preset ? "crisp-glass",
+      extraFocused ? {},
+    }: [
+      (extraFocused
+        // {
+          match.app_id = appId;
+          opacity = style.opacity;
+          blur = true;
+          window_effect = preset;
+        })
+      {
+        match = {
+          app_id = appId;
+          is_focused = false;
+        };
+        opacity = style.opacity;
+        blur = true;
+        window_effect = "${preset}-darken";
+      }
+    ];
   in {
-    programs.umbriel.settings.effects = {
-      # Override animations.nix (`in_capture = false`) so crisp-glass and
-      # unfocused-darken render in screenshots/captures without affecting
-      # `block_capture = true` privacy rules.
-      in_capture = lib.mkForce true;
-      preset = {
-        unfocused-darken = {
-          kind = "window";
-          shader = "${darken}";
-        };
-        crisp-glass = {
-          kind = "window";
-          shader = "${crispGlass "5.0, 5.0, 4.0" "1.0" "1.0"}";
-        };
-        crisp-glass-darken = {
-          kind = "window";
-          shader = "${crispGlass "5.0, 5.0, 4.0" (toString (1.0 - style.unfocusedDim)) fade}";
-        };
-        crisp-glass-ee = {
-          kind = "window";
-          shader = "${crispGlass "7.0, 4.0, 2.0" "1.0" "1.0"}";
-        };
-        crisp-glass-ee-darken = {
-          kind = "window";
-          shader = "${crispGlass "7.0, 4.0, 2.0" (toString (1.0 - style.unfocusedDim)) fade}";
-        };
+    programs.umbriel.settings.effects.preset = {
+      unfocused-darken = {
+        kind = "window";
+        shader = "${darken}";
+      };
+      crisp-glass = {
+        kind = "window";
+        shader = "${crispGlass "5.0, 5.0, 4.0" "1.0" "1.0"}";
+      };
+      crisp-glass-darken = {
+        kind = "window";
+        shader = "${crispGlass "5.0, 5.0, 4.0" (toString (1.0 - style.unfocusedDim)) fade}";
+      };
+      crisp-glass-ee = {
+        kind = "window";
+        shader = "${crispGlass "7.0, 4.0, 2.0" "1.0" "1.0"}";
+      };
+      crisp-glass-ee-darken = {
+        kind = "window";
+        shader = "${crispGlass "7.0, 4.0, 2.0" (toString (1.0 - style.unfocusedDim)) fade}";
       };
     };
 
@@ -101,203 +109,91 @@ in {
         }
       ];
 
-      window_rule = [
-        # Blur behind every window (omitting `match` covers windows without an app_id too);
-        # blur only shows where an app draws a translucent background (>= 0.4 alpha).
-        # Disable client blur requests per window: Umbriel v1.0.0 enables
-        # ext_background_effect_v1 by default, and clients such as foot 1.28+ (when its
-        # own `blur` option is off) and GTK 4 bind the object with an empty region, which
-        # overrides `blur = true`. Keeping `[appearance.blur].client_requests = true`
-        # globally still lets Noctalia's layer surfaces publish exact rounded blur masks.
-        {
-          blur = true;
-          blur_client_requests = false;
-        }
-        # Floating windows (dialogs, pickers, PiP) open over other windows, so
-        # the cached wallpaper blur would hide them; blur the live content.
-        {
-          match.is_floating = true;
-          blur_optimized = false;
-        }
-        {
-          match.is_focused = false;
-          window_effect = "unfocused-darken";
-        }
-        # Helium, EasyEffects, and Spotify use `opacity = style.opacity` (0.60)
-        # + `blur = true` + `crisp-glass` so their dark backgrounds match `foot`
-        # 1:1 while bright UI elements, graphs, and thumbnails lift back to full
-        # brightness.
-        {
-          match.app_id = "^helium$";
-          opacity = style.opacity;
-          blur = true;
-          window_effect = "crisp-glass";
-        }
-        {
-          match = {
-            app_id = "^helium$";
-            is_focused = false;
-          };
-          opacity = style.opacity;
-          blur = true;
-          window_effect = "crisp-glass-darken";
-        }
+      window_rule =
+        [
+          # Blur behind every window (omitting `match` covers windows without an app_id too);
+          # blur only shows where an app draws a translucent background (>= 0.4 alpha).
+          # Disable client blur requests per window: Umbriel v1.0.0 enables
+          # ext_background_effect_v1 by default, and clients such as foot 1.28+ (when its
+          # own `blur` option is off) and GTK 4 bind the object with an empty region, which
+          # overrides `blur = true`. Keeping `[appearance.blur].client_requests = true`
+          # globally still lets Noctalia's layer surfaces publish exact rounded blur masks.
+          {
+            blur = true;
+            blur_client_requests = false;
+          }
+          # Floating windows (dialogs, pickers, PiP) open over other windows, so
+          # the cached wallpaper blur would hide them; blur the live content.
+          {
+            match.is_floating = true;
+            blur_optimized = false;
+          }
+          {
+            match.is_focused = false;
+            window_effect = "unfocused-darken";
+          }
+        ]
+        # Opaque apps use `opacity = style.opacity` (0.60) + `blur = true` +
+        # `crisp-glass` so dark backgrounds match `foot` 1:1 while bright UI
+        # elements, graphs, and thumbnails lift back to full brightness.
+        ++ mkCrispGlass {appId = "^helium$";}
         # Floating incognito Helium quicksearch sized to the Noctalia bar width;
         # omit default_position so Umbriel centers it automatically.
-        {
-          match.app_id = "^helium-quicksearch$";
-          default_floating = true;
-          default_maximize = false;
-          default_floating_size_px = {
-            width = barWidth;
-            height = 640;
-          };
-          opacity = style.opacity;
-          blur = true;
-          window_effect = "crisp-glass";
-        }
-        {
-          match = {
-            app_id = "^helium-quicksearch$";
-            is_focused = false;
-          };
-          opacity = style.opacity;
-          blur = true;
-          window_effect = "crisp-glass-darken";
-        }
-        {
-          match.app_id = "^com\\.github\\.wwmm\\.easyeffects$";
-          opacity = style.opacity;
-          blur = true;
-          window_effect = "crisp-glass-ee";
-        }
-        {
-          match = {
-            app_id = "^com\\.github\\.wwmm\\.easyeffects$";
-            is_focused = false;
-          };
-          opacity = style.opacity;
-          blur = true;
-          window_effect = "crisp-glass-ee-darken";
-        }
-        {
-          match.app_id = "^spotify$";
-          opacity = style.opacity;
-          blur = true;
-          window_effect = "crisp-glass";
-        }
-        {
-          match = {
-            app_id = "^spotify$";
-            is_focused = false;
-          };
-          opacity = style.opacity;
-          blur = true;
-          window_effect = "crisp-glass-darken";
-        }
-        {
-          match.app_id = "^(org\\.prismlauncher\\.PrismLauncher|PrismLauncher)$";
-          opacity = style.opacity;
-          blur = true;
-          window_effect = "crisp-glass";
-        }
-        {
-          match = {
-            app_id = "^(org\\.prismlauncher\\.PrismLauncher|PrismLauncher)$";
-            is_focused = false;
-          };
-          opacity = style.opacity;
-          blur = true;
-          window_effect = "crisp-glass-darken";
-        }
-        {
-          match.app_id = "^(org\\.openrgb\\.OpenRGB|openrgb)$";
-          opacity = style.opacity;
-          blur = true;
-          window_effect = "crisp-glass";
-        }
-        {
-          match = {
-            app_id = "^(org\\.openrgb\\.OpenRGB|openrgb)$";
-            is_focused = false;
-          };
-          opacity = style.opacity;
-          blur = true;
-          window_effect = "crisp-glass-darken";
-        }
-        {
-          match.app_id = "^(com\\.heroicgameslauncher\\.hgl|heroic)$";
-          opacity = style.opacity;
-          blur = true;
-          window_effect = "crisp-glass";
-        }
-        {
-          match = {
-            app_id = "^(com\\.heroicgameslauncher\\.hgl|heroic)$";
-            is_focused = false;
-          };
-          opacity = style.opacity;
-          blur = true;
-          window_effect = "crisp-glass-darken";
-        }
-        {
-          match.app_id = "^(libreoffice-.*|soffice\\.bin)$";
-          opacity = style.opacity;
-          blur = true;
-          window_effect = "crisp-glass";
-        }
-        {
-          match = {
-            app_id = "^(libreoffice-.*|soffice\\.bin)$";
-            is_focused = false;
-          };
-          opacity = style.opacity;
-          blur = true;
-          window_effect = "crisp-glass-darken";
-        }
-        # {
-        #   match.app_id = "^(steam_app_[0-9]+|gamescope)$";
-        #   hdr = "on";
-        # }
-        # {
-        #   match.app_id = "^Minecraft[*]$";
-        #   hdr = "fullscreen";
-        # }
-        {
-          match.app_id = "^helium$";
-          default_maximize = true;
-        }
-        # Visible locally, absent from screenshots and screen shares: the
-        # password vault and the keyring unlock prompt.
-        {
-          match.app_id = ["^[Bb]itwarden$" "^gcr-prompter$"];
-          block_capture = true;
-        }
-        # Scratchpad windows too: a share shows what's behind them.
-        {
-          match.is_scratchpad = true;
-          block_capture = true;
-        }
-        {
-          match.title = "^(Picture-in-Picture|Picture in picture)$";
-          default_floating = true;
-          default_maximize = false;
-          default_position = {
-            x = 20;
-            y = 20;
-            anchor = "bottom_right";
+        ++ mkCrispGlass {
+          appId = "^helium-quicksearch$";
+          extraFocused = {
+            default_floating = true;
+            default_maximize = false;
+            default_floating_size_px = {
+              width = barWidth;
+              height = 640;
+            };
           };
         }
-
-        {
-          match.app_id = "^dev\\.noctalia\\.UmbrielSharePicker$";
-          default_floating = true;
-          default_floating_size_px = {
-            width = 800;
-            height = 600;
-          };
+        ++ mkCrispGlass {
+          appId = "^com\\.github\\.wwmm\\.easyeffects$";
+          preset = "crisp-glass-ee";
         }
-      ];
+        ++ mkCrispGlass {appId = "^spotify$";}
+        ++ mkCrispGlass {appId = "^(org\\.prismlauncher\\.PrismLauncher|PrismLauncher)$";}
+        ++ mkCrispGlass {appId = "^(org\\.openrgb\\.OpenRGB|openrgb)$";}
+        ++ mkCrispGlass {appId = "^(com\\.heroicgameslauncher\\.hgl|heroic)$";}
+        ++ mkCrispGlass {appId = "^(libreoffice-.*|soffice\\.bin)$";}
+        ++ [
+          {
+            match.app_id = "^helium$";
+            default_maximize = true;
+          }
+          # Visible locally, absent from screenshots and screen shares: the
+          # password vault and the keyring unlock prompt.
+          {
+            match.app_id = ["^[Bb]itwarden$" "^gcr-prompter$"];
+            block_capture = true;
+          }
+          # Scratchpad windows too: a share shows what's behind them.
+          {
+            match.is_scratchpad = true;
+            block_capture = true;
+          }
+          {
+            match.title = "^(Picture-in-Picture|Picture in picture)$";
+            default_floating = true;
+            default_maximize = false;
+            default_position = {
+              x = 20;
+              y = 20;
+              anchor = "bottom_right";
+            };
+          }
+          {
+            match.app_id = "^dev\\.noctalia\\.UmbrielSharePicker$";
+            default_floating = true;
+            default_floating_size_px = {
+              width = 800;
+              height = 600;
+            };
+          }
+        ];
     };
   };
 }

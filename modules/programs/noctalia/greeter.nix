@@ -1,5 +1,13 @@
 {inputs, ...}: {
-  flake.modules.nixos."noctalia-greeter" = {
+  modules.nixos.noctalia-greeter-package = {
+    nixpkgs.overlays = [
+      (final: _: {
+        noctalia-greeter = inputs.noctalia-greeter.packages.${final.stdenv.hostPlatform.system}.default;
+      })
+    ];
+  };
+
+  modules.nixos."noctalia-greeter" = {
     pkgs,
     config,
     lib,
@@ -7,6 +15,7 @@
   }: let
     desktops = import ../../desktops/_metadata.nix;
     m = import ../../appearance/_modus.nix;
+    palette = import ./_palette.nix;
     greeterSession = desktops.greeterSession config.workstation.desktop;
 
     noctaliaGreeter = pkgs.noctalia-greeter.overrideAttrs (old: {
@@ -35,29 +44,12 @@
         hide_logo = true;
         font_family = (import ../../appearance/_style.nix).sansFont;
         # Modus Vivendi; a declared palette wins over the synced one.
-        palette = {
-          primary = m.accent;
-          on_primary = m.on-accent;
-          secondary = m.accent2;
-          on_secondary = m.on-accent;
-          tertiary = m.accent3;
-          on_tertiary = m.on-accent;
-          error = m.red;
-          on_error = m.on-accent;
-          surface = m.bg-main;
-          on_surface = m.fg-main;
-          surface_variant = m.bg-dim;
-          on_surface_variant = m.fg-dim;
-          outline = m.bg-inactive;
-          shadow = m.bg-main;
-          hover = m.hover;
-          on_hover = m.fg-main;
-        };
+        palette = palette.greeter m;
       };
       cursor = {
-        theme = config.workstation.cursor.theme;
+        theme = config.workstation.cursor.name;
         path = config.workstation.cursor.package;
-        size = 24;
+        size = config.workstation.cursor.size;
       };
       keyboard = {
         layout = "us";

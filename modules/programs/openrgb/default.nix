@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.openrgb = {pkgs, ...}: let
+  modules.nixos.openrgb = {pkgs, ...}: let
     # Run OpenRGB directly with --noautoconnect instead of hosting a resident
     # root SDK server on 127.0.0.1:6742.
     setSpectrumScript = pkgs.writeShellScript "openrgb-colorspectrum" ''
@@ -60,12 +60,6 @@
       LIST_EOF
       apply_dev
     '';
-
-    resumeScript = pkgs.writeShellScript "openrgb-resume" ''
-      set -euo pipefail
-      sleep 2
-      ${pkgs.systemd}/bin/systemctl restart openrgb-colorspectrum.service
-    '';
   in {
     # Replace services.hardware.openrgb's hardware plumbing without enabling its
     # unauthenticated root --server daemon; udev rules preserve uaccess on /dev/i2c-*.
@@ -99,7 +93,8 @@
         ProtectHome = true;
         ProtectSystem = "strict";
         NoNewPrivileges = true;
-        ExecStart = resumeScript;
+        ExecStartPre = "${pkgs.coreutils}/bin/sleep 2";
+        ExecStart = "${pkgs.systemd}/bin/systemctl restart openrgb-colorspectrum.service";
       };
     };
   };

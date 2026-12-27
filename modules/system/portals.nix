@@ -1,5 +1,5 @@
 {
-  nixos.base = {pkgs, ...}: {
+  modules.nixos.base = {pkgs, ...}: {
     xdg.portal = {
       enable = true;
       config.common.default = "gtk";

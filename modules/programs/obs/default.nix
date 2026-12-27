@@ -1,8 +1,8 @@
 {config, ...}: let
   flakeConfig = config;
 in {
-  flake.modules.nixos.obs = {pkgs, ...}: {
-    home-manager.sharedModules = [flakeConfig.flake.modules.homeManager.obs];
+  modules.nixos.obs = {pkgs, ...}: {
+    home-manager.sharedModules = [flakeConfig.modules.homeManager.obs];
     programs.obs-studio = {
       enable = true;
       plugins = with pkgs.obs-studio-plugins; [
@@ -12,13 +12,25 @@ in {
     };
   };
 
-  flake.modules.homeManager.obs = {
+  modules.homeManager.obs = {
     config,
     lib,
     pkgs,
     ...
   }: let
     m = import ../../appearance/_modus.nix;
+    converge = import ../../lib/_converge.nix {inherit pkgs lib;};
+    activeButtons = [
+      "#streamButton"
+      "#recordButton"
+      "#pauseRecordButton"
+      "#replayBufferButton"
+      "#virtualCamButton"
+      "#modeSwitch"
+      "#broadcastButton"
+    ];
+    activeSelectors = state:
+      lib.concatStringsSep ",\n      " (map (btn: "${btn}${state}.state-active") activeButtons);
 
     # Native OBS 33 Yami variant theme (.ovt) in Modus Vivendi Tinted (opaque).
     # Variant themes inherit all layout metrics, icons, and Idian/widget rules
@@ -396,37 +408,19 @@ in {
       }
 
       /* Active Streaming / Recording / VirtualCam Control States */
-      #streamButton:!hover:!pressed.state-active,
-      #recordButton:!hover:!pressed.state-active,
-      #pauseRecordButton:!hover:!pressed.state-active,
-      #replayBufferButton:!hover:!pressed.state-active,
-      #virtualCamButton:!hover:!pressed.state-active,
-      #modeSwitch:!hover:!pressed.state-active,
-      #broadcastButton:!hover:!pressed.state-active {
+      ${activeSelectors ":!hover:!pressed"} {
           background: var(--button_bg_red);
           border-color: ${m.red};
           color: ${m.fg-main};
       }
 
-      #streamButton:hover:!pressed.state-active,
-      #recordButton:hover:!pressed.state-active,
-      #pauseRecordButton:hover:!pressed.state-active,
-      #replayBufferButton:hover:!pressed.state-active,
-      #virtualCamButton:hover:!pressed.state-active,
-      #modeSwitch:hover:!pressed.state-active,
-      #broadcastButton:hover:!pressed.state-active {
+      ${activeSelectors ":hover:!pressed"} {
           background: var(--button_bg_red_hover);
           border-color: ${m.red-cooler};
           color: ${m.fg-main};
       }
 
-      #streamButton:pressed.state-active,
-      #recordButton:pressed.state-active,
-      #pauseRecordButton:pressed.state-active,
-      #replayBufferButton:pressed.state-active,
-      #virtualCamButton:pressed.state-active,
-      #modeSwitch:pressed.state-active,
-      #broadcastButton:pressed.state-active {
+      ${activeSelectors ":pressed"} {
           background: var(--button_bg_red_down);
           border-color: ${m.red};
           color: ${m.fg-main};
@@ -528,56 +522,15 @@ in {
   in {
     xdg.configFile."obs-studio/themes/ModusVivendiTinted.ovt".text = theme;
 
-    # OBS 33 stores [Appearance] Theme=<id> in user.ini (not global.ini).
-    # Preserve all existing INI keys, seed the theme ID in user.ini, and remove
-    # any legacy ModusVivendiTinted.qss file or global.ini Theme= entry.
-    home.activation.obsTheme = lib.hm.dag.entryAfter ["writeBoundary"] ''
-      obsDir=${lib.escapeShellArg "${config.xdg.configHome}/obs-studio"}
-      userIni="$obsDir/user.ini"
-      globalIni="$obsDir/global.ini"
-      themeId="com.obsproject.Yami.ModusVivendiTinted"
-      if [ -z "''${DRY_RUN_CMD:-}" ]; then
-        ${pkgs.coreutils}/bin/rm -f "$obsDir/themes/ModusVivendiTinted.qss"
-        ${pkgs.coreutils}/bin/mkdir -p "$obsDir"
-        if [ ! -e "$userIni" ]; then
-          printf '[Appearance]\nTheme=%s\n' "$themeId" > "$userIni"
-        else
-          tmp="$(${pkgs.coreutils}/bin/mktemp)"
-          ${pkgs.gawk}/bin/awk -v theme="$themeId" '
-            BEGIN { in_app = 0; seen_app = 0; set_theme = 0 }
-            /^\[.*\]/ {
-              if (in_app && !set_theme) {
-                print "Theme=" theme
-                set_theme = 1
-              }
-              in_app = ($0 ~ /^\[Appearance\][[:space:]]*$/)
-              if (in_app) seen_app = 1
-              print
-              next
-            }
-            in_app && /^Theme=/ {
-              if (!set_theme) {
-                print "Theme=" theme
-                set_theme = 1
-              }
-              next
-            }
-            { print }
-            END {
-              if (in_app && !set_theme) {
-                print "Theme=" theme
-              } else if (!seen_app) {
-                print ""
-                print "[Appearance]"
-                print "Theme=" theme
-              }
-            }
-          ' "$userIni" > "$tmp" && ${pkgs.coreutils}/bin/mv "$tmp" "$userIni"
-        fi
-        if [ -e "$globalIni" ] && ${pkgs.gnugrep}/bin/grep -q '^Theme=ModusVivendiTinted$' "$globalIni"; then
-          ${pkgs.gnused}/bin/sed -i '/^Theme=ModusVivendiTinted$/d' "$globalIni"
-        fi
-      fi
-    '';
+    # OBS 33 stores [Appearance] Theme=<id> in user.ini.
+    home.activation.obsTheme = lib.hm.dag.entryAfter ["writeBoundary"] (
+      converge.ini {
+        path = "${config.xdg.configHome}/obs-studio/user.ini";
+        sections = {
+          Appearance.Theme = "com.obsproject.Yami.ModusVivendiTinted";
+        };
+        label = "OBS Studio theme";
+      }
+    );
   };
 }

@@ -103,6 +103,10 @@ in rec {
   bare = c: builtins.substring 1 6 c;
   # "#79a8ff" -> "121,168,255"
   rgb = c: "${toString (byte c 1)},${toString (byte c 3)},${toString (byte c 5)}";
+  # "#79a8ff" -> [121 168 255]
+  rgbList = c: [(byte c 1) (byte c 3) (byte c 5)];
+  # "#79a8ff" -> 7973119 (0xRRGGBB as decimal integer, e.g. for LibreOffice)
+  dec = c: (byte c 1) * 65536 + (byte c 3) * 256 + (byte c 5);
   # "#79a8ff" 0.8 -> "rgba(121, 168, 255, 0.8)"
   rgba = c: a: "rgba(${toString (byte c 1)}, ${toString (byte c 3)}, ${toString (byte c 5)}, ${toString a})";
 

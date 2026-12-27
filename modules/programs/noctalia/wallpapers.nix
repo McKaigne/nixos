@@ -3,7 +3,7 @@ let
   # castor (whose home directories differ). Drop images in, no rebuild needed.
   dir = "/var/lib/wallpapers";
 in {
-  flake.modules.nixos."noctalia" = {config, ...}: {
+  modules.nixos."noctalia" = {config, ...}: {
     systemd.tmpfiles.settings."10-wallpapers".${dir}.d = {
       user = config.workstation.username;
       group = config.users.users.${config.workstation.username}.group;
@@ -11,14 +11,13 @@ in {
     };
   };
 
-  flake.modules.homeManager."noctalia" = {
+  modules.homeManager."noctalia" = {
     config,
     lib,
-    pkgs,
     ...
   }: let
     home = "${config.home.homeDirectory}/library/wallpapers";
-    seed = ../../../../assets/default-wallpaper.jpg;
+    seed = ../../../assets/default-wallpaper.jpg;
   in {
     # ~/library/wallpapers becomes a link to the shared folder: anything
     # already in it moves across (never overwriting), so old paths still
@@ -39,17 +38,5 @@ in {
         fi
       fi
     '';
-
-    xdg.configFile."noctalia/43-wallpapers.toml".source = (pkgs.formats.toml {}).generate "43-wallpapers.toml" {
-      "wallpaper" = {
-        "directory" = dir;
-        "transition" = [
-          "melt"
-        ];
-        "default" = {
-          "path" = "${dir}/isekaiJoucho.jpg";
-        };
-      };
-    };
   };
 }

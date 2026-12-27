@@ -1,8 +1,8 @@
 {config, ...}: let
   flakeConfig = config;
 in {
-  flake.modules.nixos.pcmanfm = {pkgs, ...}: {
-    home-manager.sharedModules = [flakeConfig.flake.modules.homeManager.pcmanfm];
+  modules.nixos.pcmanfm = {pkgs, ...}: {
+    home-manager.sharedModules = [flakeConfig.modules.homeManager.pcmanfm];
 
     # File dialogs come from the GTK portal. Umbriel's own portals.conf names
     # a chooser too, so the umbriel-portals.conf NixOS writes repeats gtk.
@@ -13,11 +13,9 @@ in {
 
     environment.systemPackages = with pkgs; [
       # Archives open in xarchiver, which shells out to these for each format.
+      # unzip, p7zip, and unrar are installed by modules/programs/cli.
       xarchiver
       zip
-      unzip
-      p7zip
-      unrar
       gnutar
       xz
       zstd
@@ -27,9 +25,6 @@ in {
       lzip
       lzop
       cpio
-      cliphist
-      satty
-      wl-mirror
       libfm
       lxmenu-data
       shared-mime-info
@@ -39,7 +34,7 @@ in {
     programs.gdk-pixbuf.modulePackages = [pkgs.webp-pixbuf-loader];
   };
 
-  flake.modules.homeManager.pcmanfm = {
+  modules.homeManager.pcmanfm = {
     config,
     lib,
     pkgs,
@@ -162,6 +157,7 @@ in {
     pcmanfm = "pcmanfm.desktop";
     style = import ../../appearance/_style.nix;
     m = import ../../appearance/_modus.nix;
+    converge = import ../../lib/_converge.nix {inherit pkgs lib;};
     glass = m.rgba m.bg-main style.opacity;
     # Single-layer glass + uniform grey selection matching foot and Emacs: loaded
     # via a tiny GTK3 module at priority USER+1 so it outranks ~/.config/gtk-3.0/gtk.css
@@ -276,19 +272,19 @@ in {
 
     # The terminal for Tools > Open Current Folder in Terminal (F4) and the
     # archiver for Compress/Extract in the context menu. libfm.conf stays
-    # PCManFM's own, so only add these when it has none.
-    home.activation.libfmTools = lib.hm.dag.entryAfter ["writeBoundary"] ''
-      conf=${lib.escapeShellArg "${config.xdg.configHome}/libfm/libfm.conf"}
-      if [ -z "''${DRY_RUN_CMD:-}" ]; then
-        ${pkgs.coreutils}/bin/mkdir -p "$(${pkgs.coreutils}/bin/dirname "$conf")"
-        [ -e "$conf" ] || printf '[config]\n' > "$conf"
-        ${pkgs.gnugrep}/bin/grep -q '^\[config\]' "$conf" || printf '\n[config]\n' >> "$conf"
-        for setting in terminal=foot archiver=xarchiver; do
-          ${pkgs.gnugrep}/bin/grep -q "^''${setting%%=*}=" "$conf" \
-            || ${pkgs.gnused}/bin/sed -i "/^\[config\]/a $setting" "$conf"
-        done
-      fi
-    '';
+    # PCManFM's own, so converge only these keys.
+    home.activation.libfmTools = lib.hm.dag.entryAfter ["writeBoundary"] (
+      converge.ini {
+        path = "${config.xdg.configHome}/libfm/libfm.conf";
+        sections = {
+          config = {
+            terminal = "foot";
+            archiver = "xarchiver";
+          };
+        };
+        label = "libfm tools";
+      }
+    );
 
     # Thumbnails for videos (a frame), audio (its cover) and PDFs (page one).
     xdg.dataFile = {
@@ -311,6 +307,17 @@ in {
         MimeTypes=inode/directory;
         SelectionCount=1
         Exec=foot --working-directory=%f
+      '';
+      "file-manager/actions/open-in-emacs.desktop".text = ''
+        [Desktop Entry]
+        Type=Action
+        Name=Open in Emacs
+        Icon=emacs
+        Profiles=files;
+
+        [X-Action-Profile files]
+        MimeTypes=all/allfiles;
+        Exec=emacs %F
       '';
     };
 
@@ -345,18 +352,6 @@ in {
         sort_by=0
       '';
     };
-
-    xdg.dataFile."file-manager/actions/open-in-emacs.desktop".text = ''
-      [Desktop Entry]
-      Type=Action
-      Name=Open in Emacs
-      Icon=emacs
-      Profiles=files;
-
-      [X-Action-Profile files]
-      MimeTypes=all/allfiles;
-      Exec=emacs %F
-    '';
 
     xdg.mimeApps = {
       enable = true;

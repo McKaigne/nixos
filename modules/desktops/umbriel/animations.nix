@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager."desktop-umbriel" = {
+  modules.homeManager."desktop-umbriel" = {
     programs.umbriel.settings = {
       effects = {
         border = "";
@@ -7,7 +7,9 @@
         screen = "";
         cursor = "";
         max_fps = 0;
-        in_capture = false;
+        # Render crisp-glass and unfocused-darken in screenshots/captures without
+        # affecting `block_capture = true` privacy rules.
+        in_capture = true;
       };
 
       animation = {

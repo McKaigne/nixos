@@ -107,7 +107,7 @@ if ! grep -qx "$host" <<<"$hosts"; then
   config,
   ...
 }: let
-  m = config.flake.modules;
+  m = config.modules;
   mkHost = import ../_mkHost.nix {inherit inputs m;};
 in {
   flake.nixosConfigurations.$host = mkHost "$host" {
@@ -125,7 +125,7 @@ in {
     };
   };
 
-  flake.modules.nixos.host-$host = {
+  modules.nixos.host-$host = {
     imports = with m.nixos; [
       $host-hardware
     ];
@@ -135,7 +135,7 @@ EOF
   # Umbriel lays out unknown outputs on its own; tune them here later.
   cat >"modules/hosts/$host/displays/umbriel.nix" <<EOF
 {
-  flake.modules.homeManager."host-$host-display-umbriel" = {};
+  modules.homeManager."host-$host-display-umbriel" = {};
 }
 EOF
 fi
@@ -206,7 +206,7 @@ if $use_luks && [[ -n "$luks_uuid" ]] && ! grep -q 'boot\.initrd\.luks\.devices'
 fi
 {
   echo "{"
-  echo "  flake.modules.nixos.$host-hardware ="
+  echo "  modules.nixos.$host-hardware ="
   # Its comments point at configuration.nix, which this flake doesn't use.
   grep -v '^ *#' <<<"$hardware" | cat -s | sed 's/^./    &/'
   echo "  ;"

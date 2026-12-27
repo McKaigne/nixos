@@ -1,110 +1,87 @@
 {config, ...}: {
-  flake.modules.nixos."gtk" = {pkgs, ...}: {
-    home-manager.sharedModules = [config.flake.modules.homeManager."gtk"];
+  modules.nixos."gtk" = {pkgs, ...}: {
+    home-manager.sharedModules = [config.modules.homeManager."gtk"];
     programs.dconf.enable = true;
     environment.systemPackages = [pkgs.gnome-themes-extra];
   };
-  flake.modules.homeManager."gtk" = {pkgs, ...}: let
+  modules.homeManager."gtk" = {
+    lib,
+    pkgs,
+    ...
+  }: let
     style = import ../_style.nix;
     m = import ../_modus.nix;
     # Backgrounds take the shared glass opacity; text, icons and selections
     # stay solid.
     glass = color: m.rgba color style.opacity;
-    # adw-gtk3 (GTK3) and libadwaita (GTK4) read the same named colors.
-    colors = ''
-      @define-color accent_color ${m.accent};
-      @define-color accent_bg_color ${m.accent};
-      @define-color accent_fg_color ${m.on-accent};
-      @define-color destructive_color ${m.red};
-      @define-color destructive_bg_color ${m.red};
-      @define-color destructive_fg_color ${m.on-accent};
-      @define-color error_color ${m.red};
-      @define-color error_bg_color ${m.red};
-      @define-color error_fg_color ${m.on-accent};
-      @define-color warning_color ${m.yellow-warmer};
-      @define-color warning_bg_color ${m.yellow-warmer};
-      @define-color warning_fg_color ${m.on-accent};
-      @define-color success_color ${m.green};
-      @define-color success_bg_color ${m.green};
-      @define-color success_fg_color ${m.on-accent};
+    # Single color attrset rendered as both GTK3 `@define-color` and libadwaita
+    # 1.6+ `:root` CSS variables.
+    palette = {
+      accent_color = m.accent;
+      accent_bg_color = m.accent;
+      accent_fg_color = m.on-accent;
+      destructive_color = m.red;
+      destructive_bg_color = m.red;
+      destructive_fg_color = m.on-accent;
+      error_color = m.red;
+      error_bg_color = m.red;
+      error_fg_color = m.on-accent;
+      warning_color = m.yellow-warmer;
+      warning_bg_color = m.yellow-warmer;
+      warning_fg_color = m.on-accent;
+      success_color = m.green;
+      success_bg_color = m.green;
+      success_fg_color = m.on-accent;
 
-      @define-color window_bg_color ${glass m.bg-main};
-      @define-color window_fg_color ${m.fg-main};
-      @define-color view_bg_color ${glass m.bg-main};
-      @define-color view_fg_color ${m.fg-main};
-      @define-color headerbar_bg_color ${glass m.bg-dim};
-      @define-color headerbar_fg_color ${m.fg-main};
-      @define-color headerbar_backdrop_color @window_bg_color;
-      @define-color sidebar_bg_color ${glass m.bg-dim};
-      @define-color sidebar_fg_color ${m.fg-main};
-      @define-color sidebar_backdrop_color @window_bg_color;
-      @define-color sidebar_border_color ${m.bg-inactive};
-      @define-color secondary_sidebar_bg_color ${glass m.bg-main};
-      @define-color secondary_sidebar_fg_color ${m.fg-main};
-      @define-color dialog_bg_color ${glass m.bg-main};
-      @define-color dialog_fg_color ${m.fg-main};
-      @define-color popover_bg_color ${m.bg-dim};
-      @define-color popover_fg_color ${m.fg-main};
-      @define-color card_bg_color ${m.bg-dim};
-      @define-color card_fg_color ${m.fg-main};
-      @define-color overview_bg_color ${m.bg-dim};
-      @define-color overview_fg_color ${m.fg-main};
-      @define-color borders ${m.bg-inactive};
-
-      @define-color theme_bg_color ${glass m.bg-main};
-      @define-color theme_fg_color ${m.fg-main};
-      @define-color theme_base_color ${glass m.bg-main};
-      @define-color theme_text_color ${m.fg-main};
-      @define-color theme_selected_bg_color ${m.selected};
-      @define-color theme_selected_fg_color ${m.on-selected};
-      @define-color theme_unfocused_fg_color @window_fg_color;
-      @define-color theme_unfocused_text_color @view_fg_color;
-      @define-color theme_unfocused_bg_color @window_bg_color;
-      @define-color theme_unfocused_base_color @window_bg_color;
-      @define-color theme_unfocused_selected_bg_color ${m.selected};
-      @define-color theme_unfocused_selected_fg_color ${m.on-selected};
-    '';
+      window_bg_color = glass m.bg-main;
+      window_fg_color = m.fg-main;
+      view_bg_color = glass m.bg-main;
+      view_fg_color = m.fg-main;
+      headerbar_bg_color = glass m.bg-dim;
+      headerbar_fg_color = m.fg-main;
+      headerbar_backdrop_color = glass m.bg-main;
+      sidebar_bg_color = glass m.bg-dim;
+      sidebar_fg_color = m.fg-main;
+      sidebar_backdrop_color = glass m.bg-main;
+      sidebar_border_color = m.bg-inactive;
+      secondary_sidebar_bg_color = glass m.bg-main;
+      secondary_sidebar_fg_color = m.fg-main;
+      dialog_bg_color = glass m.bg-main;
+      dialog_fg_color = m.fg-main;
+      popover_bg_color = m.bg-dim;
+      popover_fg_color = m.fg-main;
+      card_bg_color = m.bg-dim;
+      card_fg_color = m.fg-main;
+      overview_bg_color = m.bg-dim;
+      overview_fg_color = m.fg-main;
+    };
+    gtk3NamedExtra = {
+      borders = m.bg-inactive;
+      theme_bg_color = glass m.bg-main;
+      theme_fg_color = m.fg-main;
+      theme_base_color = glass m.bg-main;
+      theme_text_color = m.fg-main;
+      theme_selected_bg_color = m.selected;
+      theme_selected_fg_color = m.on-selected;
+      theme_unfocused_fg_color = "@window_fg_color";
+      theme_unfocused_text_color = "@view_fg_color";
+      theme_unfocused_bg_color = "@window_bg_color";
+      theme_unfocused_base_color = "@window_bg_color";
+      theme_unfocused_selected_bg_color = m.selected;
+      theme_unfocused_selected_fg_color = m.on-selected;
+    };
+    colors =
+      lib.concatStringsSep "\n" (
+        lib.mapAttrsToList (k: v: "@define-color ${k} ${v};") (palette // gtk3NamedExtra)
+      )
+      + "\n";
     # libadwaita 1.6+ reads CSS variables rather than the named colors.
-    variables = ''
-      :root {
-        --accent-color: ${m.accent};
-        --accent-bg-color: ${m.accent};
-        --accent-fg-color: ${m.on-accent};
-        --destructive-color: ${m.red};
-        --destructive-bg-color: ${m.red};
-        --destructive-fg-color: ${m.on-accent};
-        --error-color: ${m.red};
-        --error-bg-color: ${m.red};
-        --error-fg-color: ${m.on-accent};
-        --warning-color: ${m.yellow-warmer};
-        --warning-bg-color: ${m.yellow-warmer};
-        --warning-fg-color: ${m.on-accent};
-        --success-color: ${m.green};
-        --success-bg-color: ${m.green};
-        --success-fg-color: ${m.on-accent};
-        --window-bg-color: ${glass m.bg-main};
-        --window-fg-color: ${m.fg-main};
-        --view-bg-color: ${glass m.bg-main};
-        --view-fg-color: ${m.fg-main};
-        --headerbar-bg-color: ${glass m.bg-dim};
-        --headerbar-fg-color: ${m.fg-main};
-        --headerbar-backdrop-color: ${glass m.bg-main};
-        --sidebar-bg-color: ${glass m.bg-dim};
-        --sidebar-fg-color: ${m.fg-main};
-        --sidebar-backdrop-color: ${glass m.bg-main};
-        --sidebar-border-color: ${m.bg-inactive};
-        --secondary-sidebar-bg-color: ${glass m.bg-main};
-        --secondary-sidebar-fg-color: ${m.fg-main};
-        --dialog-bg-color: ${glass m.bg-main};
-        --dialog-fg-color: ${m.fg-main};
-        --popover-bg-color: ${m.bg-dim};
-        --popover-fg-color: ${m.fg-main};
-        --card-bg-color: ${m.bg-dim};
-        --card-fg-color: ${m.fg-main};
-        --overview-bg-color: ${m.bg-dim};
-        --overview-fg-color: ${m.fg-main};
-      }
-    '';
+    variables =
+      ":root {\n"
+      + lib.concatStringsSep "\n" (
+        lib.mapAttrsToList (k: v: "  --${lib.replaceStrings ["_"] ["-"] k}: ${v};") palette
+      )
+      + "\n}\n";
     # As Modus draws them: selected items in dark blue, selected text in the
     # grey region, both behind normal text; menus in the dim shade with the
     # teal-grey hover and 6px corners.

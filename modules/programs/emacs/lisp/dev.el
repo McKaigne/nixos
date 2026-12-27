@@ -6,32 +6,20 @@
       treesit-font-lock-level 4)
 (setopt treesit-enabled-modes
         '(c-ts-mode c++-ts-mode c-or-c++-ts-mode rust-ts-mode python-ts-mode
-          go-ts-mode go-mod-ts-mode zig-ts-mode odin-ts-mode ruby-ts-mode
+          go-ts-mode go-mod-ts-mode ruby-ts-mode
           js-ts-mode typescript-ts-mode tsx-ts-mode css-ts-mode
           bash-ts-mode yaml-ts-mode toml-ts-mode json-ts-mode
           cmake-ts-mode dockerfile-ts-mode))
 
-(dolist (entry '(("\\.html?\\'" . html-ts-mode)
-                 ("\\.css\\'" . css-ts-mode)
-                 ("\\.rs\\'" . rust-ts-mode)
-                 ("\\.go\\'" . go-ts-mode)
-                 ("/go\\.mod\\'" . go-mod-ts-mode)
-                 ("\\.zig\\'" . zig-ts-mode)
-                 ("\\.zon\\'" . zig-ts-mode)
-                 ("\\.odin\\'" . odin-ts-mode)
-                 ("\\.\\(?:rb\\|ru\\|rake\\|gemspec\\)\\'" . ruby-ts-mode)
-                 ("/\\(?:Gemfile\\|Rakefile\\|Capfile\\|Guardfile\\|Vagrantfile\\)\\'" . ruby-ts-mode)
-                 ("\\.\\(?:erb\\|rhtml\\)\\'" . web-mode)
-                 ("\\.\\(?:ts\\|mts\\|cts\\)\\'" . typescript-ts-mode)
-                 ("\\.tsx\\'" . tsx-ts-mode)
-                 ("\\.\\(?:js\\|mjs\\|cjs\\)\\'" . js-ts-mode)
-                 ("\\.jsx\\'" . tsx-ts-mode)
-                 ("\\.ya?ml\\'" . yaml-ts-mode)
-                 ("\\.toml\\'" . toml-ts-mode)
-                 ("\\.json\\'" . json-ts-mode)
-                 ("\\(?:Dockerfile\\(?:\\..*\\)?\\|\\.[Dd]ockerfile\\)\\'" . dockerfile-ts-mode)
-                 ("\\(?:CMakeLists\\.txt\\|\\.cmake\\)\\'" . cmake-ts-mode)))
-  (add-to-list 'auto-mode-alist entry))
+(add-to-list 'auto-mode-alist '("\\.jsx\\'" . tsx-ts-mode))
+
+;; Reuse `c++-mode' yasnippet templates inside tree-sitter C++ buffers.
+(defun geo-cpp-ts-yas-setup ()
+  "Activate `c++-mode' snippets in `c++-ts-mode'."
+  (when (fboundp 'yas-activate-extra-mode)
+    (yas-activate-extra-mode 'c++-mode)))
+
+(add-hook 'c++-ts-mode-hook #'geo-cpp-ts-yas-setup)
 
 (setq find-sibling-rules
       '(("\\([^/]+\\)\\.\\(?:c\\|cc\\|cpp\\|cxx\\)\\'" "\\1.\\(?:h\\|hh\\|hpp\\|hxx\\)\\'")
@@ -116,9 +104,7 @@
          (compilation-filter . inf-ruby-auto-enter)))
 
 (use-package projectile-rails
-  :defer 0.5
-  :config
-  (projectile-rails-global-mode 1))
+  :hook ((ruby-ts-mode ruby-mode web-mode) . projectile-rails-on))
 
 (use-package rspec-mode
   :hook (ruby-ts-mode . rspec-mode))
@@ -356,8 +342,7 @@
   (when-let* ((docs (alist-get major-mode geo-devdocs-mode-alist)))
     (setq-local devdocs-current-docs docs)))
 
-(dolist (entry geo-devdocs-mode-alist)
-  (add-hook (intern (format "%s-hook" (car entry))) #'geo-devdocs-set-docs))
+(add-hook 'prog-mode-hook #'geo-devdocs-set-docs)
 
 (use-package devdocs
   :commands (devdocs-lookup devdocs-install devdocs-delete)
@@ -539,11 +524,12 @@
 
 (defun geo-project-compile-guess (root)
   "Return a build command for the project at ROOT from its build files."
-  (let ((has (lambda (file) (file-exists-p (expand-file-name file root)))))
+  (let ((has (lambda (file) (file-exists-p (expand-file-name file root))))
+        (jobs (num-processors)))
     (cond ((funcall has "CMakeLists.txt")
            (if (funcall has "build/CMakeCache.txt")
-               "cmake --build build -j11"
-             "cmake -S . -B build && cmake --build build -j11"))
+               (format "cmake --build build -j%d" jobs)
+             (format "cmake -S . -B build && cmake --build build -j%d" jobs)))
           ((funcall has "Cargo.toml") "cargo build")
           ((funcall has "build.zig") "zig build")
           ((funcall has "config/application.rb") "bundle exec rails test")
@@ -557,7 +543,7 @@
                         "templ generate && ")
                    (if (funcall has "main.go") "go build ." "go build ./...")))
           ((or (funcall has "Makefile") (funcall has "makefile") (funcall has "GNUmakefile"))
-           "make -k -j11")
+           (format "make -k -j%d" jobs))
           ((funcall has "ols.json") "odin build .")
           ((funcall has "meson.build") "meson compile -C build")
           ((funcall has "package.json") "npm run build")

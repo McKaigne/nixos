@@ -1,5 +1,5 @@
 {inputs, ...}: {
-  flake.modules.homeManager.spicetify = {pkgs, ...}: let
+  modules.homeManager.spicetify = {pkgs, ...}: let
     m = import ../../appearance/_modus.nix;
     spicePkgs = inputs.spicetify-nix.legacyPackages.${pkgs.stdenv.hostPlatform.system};
   in {

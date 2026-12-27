@@ -377,8 +377,7 @@
   (advice-add 'meow--highlight-num-positions-1 :after #'geo-meow-superscript-hints)
   (advice-add 'meow--show-indicator :override #'geo-meow-show-indicator)
   (meow-global-mode 1)
-  (setq-default cursor-in-non-selected-windows 'hollow)
-  (geo-quiet-faces))
+  (setq-default cursor-in-non-selected-windows 'hollow))
 
 (defun geo-tty-cursor-sequence (buffer)
   "Return the DECSCUSR escape sequence for BUFFER's current Meow state."
@@ -436,6 +435,32 @@
         text))))
 
 ;;; Avy remote actions (Karthinks-style dispatch without leaving point)
+
+(defun geo-avy-in-place (pt fn &optional after-fn)
+  "Run FN at PT without leaving the originating window, then optional AFTER-FN."
+  (let ((orig-win (cdr (ring-ref avy-ring 0)))
+        result)
+    (save-excursion
+      (goto-char pt)
+      (setq result (funcall fn)))
+    (when (window-live-p orig-win)
+      (select-window orig-win))
+    (when after-fn
+      (funcall after-fn result))
+    t))
+
+(defun geo-avy--thing-bounds ()
+  "Return bounds of sexp or symbol at point."
+  (or (bounds-of-thing-at-point 'sexp)
+      (bounds-of-thing-at-point 'symbol)))
+
+(defun geo-avy--replace-or-insert (text)
+  "Insert TEXT at point, replacing any active selection."
+  (when text
+    (when (region-active-p)
+      (delete-region (region-beginning) (region-end)))
+    (insert text)))
+
 (defun geo-avy-action-embark (pt)
   "Run `embark-act' on the target at PT, preserving window unless action switched buffers."
   (let* ((orig-win (cdr (ring-ref avy-ring 0)))
@@ -451,68 +476,39 @@
 
 (defun geo-avy-action-copy-sexp (pt)
   "Copy the sexp or symbol at PT to the kill ring without moving point."
-  (save-excursion
-    (goto-char pt)
-    (let ((bounds (or (bounds-of-thing-at-point 'sexp)
-                      (bounds-of-thing-at-point 'symbol))))
-      (when bounds
-        (kill-ring-save (car bounds) (cdr bounds))
-        (message "Copied %s" (buffer-substring-no-properties (car bounds) (cdr bounds))))))
-  (select-window (cdr (ring-ref avy-ring 0)))
-  t)
+  (geo-avy-in-place pt (lambda ()
+                         (when-let* ((bounds (geo-avy--thing-bounds)))
+                           (kill-ring-save (car bounds) (cdr bounds))
+                           (message "Copied %s" (buffer-substring-no-properties (car bounds) (cdr bounds)))))))
 
 (defun geo-avy-action-teleport-sexp (pt)
   "Move the sexp or symbol at PT directly to point, replacing any active selection."
-  (let (text)
-    (save-excursion
-      (goto-char pt)
-      (let ((bounds (or (bounds-of-thing-at-point 'sexp)
-                        (bounds-of-thing-at-point 'symbol))))
-        (when bounds
-          (setq text (delete-and-extract-region (car bounds) (cdr bounds))))))
-    (select-window (cdr (ring-ref avy-ring 0)))
-    (when text
-      (when (region-active-p)
-        (delete-region (region-beginning) (region-end)))
-      (insert text)))
-  t)
+  (geo-avy-in-place pt (lambda ()
+                         (when-let* ((bounds (geo-avy--thing-bounds)))
+                           (delete-and-extract-region (car bounds) (cdr bounds))))
+                    #'geo-avy--replace-or-insert))
 
 (defun geo-avy-action-kill-sexp (pt)
   "Kill the sexp or symbol at PT without moving point."
-  (save-excursion
-    (goto-char pt)
-    (let ((bounds (or (bounds-of-thing-at-point 'sexp)
-                      (bounds-of-thing-at-point 'symbol))))
-      (when bounds
-        (kill-region (car bounds) (cdr bounds)))))
-  (select-window (cdr (ring-ref avy-ring 0)))
-  t)
+  (geo-avy-in-place pt (lambda ()
+                         (when-let* ((bounds (geo-avy--thing-bounds)))
+                           (kill-region (car bounds) (cdr bounds))))))
 
 (defun geo-avy-action-kill-line (pt)
   "Kill the whole line at PT without moving point."
-  (save-excursion
-    (goto-char pt)
-    (kill-whole-line))
-  (select-window (cdr (ring-ref avy-ring 0)))
-  t)
+  (geo-avy-in-place pt #'kill-whole-line))
 
 (defun geo-avy-action-yank (pt)
   "Yank line at PT to point, replacing any active Meow selection."
-  (let (text)
-    (save-excursion
-      (goto-char pt)
-      (let* ((beg (line-beginning-position))
-             (end (if (region-active-p)
-                      (line-end-position)
-                    (min (point-max) (1+ (line-end-position))))))
-        (setq text (buffer-substring-no-properties beg end))
-        (kill-new text)))
-    (select-window (cdr (ring-ref avy-ring 0)))
-    (when text
-      (when (region-active-p)
-        (delete-region (region-beginning) (region-end)))
-      (insert text)))
-  t)
+  (geo-avy-in-place pt (lambda ()
+                         (let* ((beg (line-beginning-position))
+                                (end (if (region-active-p)
+                                         (line-end-position)
+                                       (min (point-max) (1+ (line-end-position)))))
+                                (text (buffer-substring-no-properties beg end)))
+                           (kill-new text)
+                           text))
+                    #'geo-avy--replace-or-insert))
 
 (defun geo-avy-action-select-to (pt)
   "Create a Meow selection from the Avy origin point to PT (same buffer)."
@@ -729,41 +725,33 @@ With prefix ARG, restrict occurrences to the current defun."
 (with-eval-after-load 'transient
   (keymap-set transient-map "<escape>" #'transient-quit-one))
 
-(defun geo-fold-toggle ()
-  "Toggle the fold at point according to the active mode."
-  (interactive)
-  (cond ((derived-mode-p 'org-mode) (org-cycle))
-        ((derived-mode-p 'markdown-mode 'gfm-mode) (markdown-cycle))
-        ((and (bound-and-true-p treesit-fold-mode) (treesit-fold-ready-p))
-         (unless (treesit-fold-toggle)
-           (when (bound-and-true-p outline-minor-mode)
-             (ignore-errors (outline-cycle)))))
-        ((bound-and-true-p outline-minor-mode) (ignore-errors (outline-cycle)))
-        ((bound-and-true-p hs-minor-mode) (hs-toggle-hiding))))
+(defconst geo-fold-commands
+  '((toggle     org-cycle            markdown-cycle         treesit-fold-toggle    outline-cycle          hs-toggle-hiding)
+    (close      org-fold-hide-subtree markdown-hide-subtree treesit-fold-close     outline-hide-subtree   hs-hide-block)
+    (open       org-fold-show-subtree markdown-show-subtree treesit-fold-open      outline-show-subtree   hs-show-block)
+    (open-all   org-fold-show-all    markdown-show-all      treesit-fold-open-all  outline-show-all       hs-show-all)
+    (close-all  org-overview         markdown-hide-body     treesit-fold-close-all outline-hide-body      hs-hide-all))
+  "Dispatch table `(ACTION ORG MARKDOWN TREESIT OUTLINE HS)' for fold commands.")
 
-(defun geo-fold-close ()
-  "Close the fold at point according to the active mode."
-  (interactive)
-  (cond ((derived-mode-p 'org-mode) (org-fold-hide-subtree))
-        ((derived-mode-p 'markdown-mode 'gfm-mode) (markdown-hide-subtree))
-        ((and (bound-and-true-p treesit-fold-mode) (treesit-fold-ready-p))
-         (unless (treesit-fold-close)
-           (when (bound-and-true-p outline-minor-mode)
-             (ignore-errors (outline-hide-subtree)))))
-        ((bound-and-true-p outline-minor-mode) (ignore-errors (outline-hide-subtree)))
-        ((bound-and-true-p hs-minor-mode) (hs-hide-block))))
+(defun geo-fold-dispatch (action)
+  "Execute fold ACTION using the active buffer's folding backend."
+  (pcase-let* ((`(,_ ,org-fn ,md-fn ,ts-fn ,out-fn ,hs-fn)
+                (assq action geo-fold-commands)))
+    (cond ((derived-mode-p 'org-mode) (funcall org-fn))
+          ((derived-mode-p 'markdown-mode 'gfm-mode) (funcall md-fn))
+          ((and (bound-and-true-p treesit-fold-mode) (treesit-fold-ready-p))
+           (unless (or (funcall ts-fn)
+                       (memq action '(open-all close-all)))
+             (when (bound-and-true-p outline-minor-mode)
+               (ignore-errors (funcall out-fn)))))
+          ((bound-and-true-p outline-minor-mode) (ignore-errors (funcall out-fn)))
+          ((bound-and-true-p hs-minor-mode) (funcall hs-fn)))))
 
-(defun geo-fold-open ()
-  "Open the fold at point according to the active mode."
-  (interactive)
-  (cond ((derived-mode-p 'org-mode) (org-fold-show-subtree))
-        ((derived-mode-p 'markdown-mode 'gfm-mode) (markdown-show-subtree))
-        ((and (bound-and-true-p treesit-fold-mode) (treesit-fold-ready-p))
-         (unless (treesit-fold-open)
-           (when (bound-and-true-p outline-minor-mode)
-             (ignore-errors (outline-show-subtree)))))
-        ((bound-and-true-p outline-minor-mode) (ignore-errors (outline-show-subtree)))
-        ((bound-and-true-p hs-minor-mode) (hs-show-block))))
+(defun geo-fold-toggle () "Toggle the fold at point." (interactive) (geo-fold-dispatch 'toggle))
+(defun geo-fold-close () "Close the fold at point." (interactive) (geo-fold-dispatch 'close))
+(defun geo-fold-open () "Open the fold at point." (interactive) (geo-fold-dispatch 'open))
+(defun geo-fold-open-all () "Open all folds in the buffer." (interactive) (geo-fold-dispatch 'open-all))
+(defun geo-fold-close-all () "Close all folds in the buffer." (interactive) (geo-fold-dispatch 'close-all))
 
 (defun geo-fold-toggle-all ()
   "Toggle all folds in the current buffer, or step back a cell in an Org table."
@@ -777,26 +765,6 @@ With prefix ARG, restrict occurrences to the current defun."
            (treesit-fold-close-all)))
         ((bound-and-true-p outline-minor-mode) (outline-cycle-buffer))
         ((bound-and-true-p hs-minor-mode) (hs-toggle-all))))
-
-(defun geo-fold-open-all ()
-  "Open all folds in the current buffer according to the active mode."
-  (interactive)
-  (cond ((derived-mode-p 'org-mode) (org-fold-show-all))
-        ((derived-mode-p 'markdown-mode 'gfm-mode) (markdown-show-all))
-        ((and (bound-and-true-p treesit-fold-mode) (treesit-fold-ready-p))
-         (treesit-fold-open-all))
-        ((bound-and-true-p outline-minor-mode) (outline-show-all))
-        ((bound-and-true-p hs-minor-mode) (hs-show-all))))
-
-(defun geo-fold-close-all ()
-  "Close all folds in the current buffer according to the active mode."
-  (interactive)
-  (cond ((derived-mode-p 'org-mode) (org-overview))
-        ((derived-mode-p 'markdown-mode 'gfm-mode) (markdown-hide-body))
-        ((and (bound-and-true-p treesit-fold-mode) (treesit-fold-ready-p))
-         (treesit-fold-close-all))
-        ((bound-and-true-p outline-minor-mode) (outline-hide-body))
-        ((bound-and-true-p hs-minor-mode) (hs-hide-all))))
 
 (defun geo-org-structural-p ()
   "Return non-nil when point is on an Org heading, list item, or table."

@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.development = {
+  modules.homeManager.development = {
     programs.direnv = {
       enable = true;
       enableFishIntegration = true;

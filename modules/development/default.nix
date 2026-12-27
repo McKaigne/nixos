@@ -4,8 +4,8 @@
 # CLI tools. Their Home Manager half is the `development` module the files
 # beside this one add to.
 {config, ...}: {
-  flake.modules.nixos.development = {pkgs, ...}: {
-    home-manager.sharedModules = [config.flake.modules.homeManager.development];
+  modules.nixos.development = {pkgs, ...}: {
+    home-manager.sharedModules = [config.modules.homeManager.development];
     # Offline C/POSIX/Linux development manpages (sections 2, 3, 3p) for
     # terminal `man` and Emacs `M-x man`.
     documentation.dev.enable = true;
