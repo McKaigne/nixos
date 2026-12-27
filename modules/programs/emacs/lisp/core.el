@@ -53,12 +53,11 @@
       sentence-end-double-space nil)
 (make-directory (geo-state-file "desktop/") t)
 (make-directory (geo-state-file "tabspaces/") t)
-;; Recognize non-Git workspaces (binder notebooks and Nix/direnv learning
-;; suites) as `project.el' roots for `eglot', `geo-project-compile', and
-;; `geoline', and skip heavy build/cache dirs since non-VC projects do not
-;; read `.gitignore'.
+;; Recognize non-Git workspaces (Nix/direnv learning suites) as `project.el'
+;; roots for `eglot', `geo-project-compile', and `geoline', and skip heavy
+;; build/cache dirs since non-VC projects do not read `.gitignore'.
 (with-eval-after-load 'project
-  (dolist (marker '(".binder.el" ".envrc" "shell.nix"))
+  (dolist (marker '(".envrc" "shell.nix"))
     (add-to-list 'project-vc-extra-root-markers marker))
   (dolist (dir '(".direnv/" ".zig-cache/" "zig-out/" "zig-pkg/" ".odinlings/"
                  "target/" "build/" "node_modules/" "__pycache__/"

@@ -1,5 +1,7 @@
 ;;; completion.el -*- lexical-binding: t -*-
 
+;;; Minibuffer & Vertico
+
 (setq enable-recursive-minibuffers t
       read-extended-command-predicate #'command-completion-default-include-p
       completion-ignore-case t

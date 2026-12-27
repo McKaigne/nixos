@@ -317,8 +317,6 @@
         ffmpegthumbnailer
         poppler-utils
         vips
-        harper
-        wordnet
         pandoc
         unzip
         rsync
@@ -327,7 +325,6 @@
         mermaid-cli
         geoMmdc
         geoSheet
-        typst
         geoTexlive
       ];
     };
@@ -448,8 +445,6 @@
     '';
     # Precompile Nix package autoloads once at build time so startup skips
     # scanning ELPA directories (`package-activate-all`, ~248ms -> <5ms).
-    # Rewrite typst-ts-mode's unexpanded `(define-compilation-mode ...)` autoload
-    # into a plain `autoload` so startup doesn't fail or eagerly load `compile`.
     packageQuickstart = pkgs.runCommand "geo-package-quickstart" {} ''
       mkdir -p $out
       HOME="$TMPDIR" ${emacs}/bin/emacs -Q --batch --eval '
@@ -459,16 +454,6 @@
                 package-quickstart-file qs
                 package-archives nil)
           (package-quickstart-refresh)
-          (with-temp-buffer
-            (insert-file-contents qs)
-            (goto-char (point-min))
-            (while (re-search-forward "^(define-compilation-mode typst-ts-compilation-mode\\b" nil t)
-              (let ((beg (match-beginning 0)))
-                (goto-char beg)
-                (forward-sexp 1)
-                (delete-region beg (point))
-                (insert "(autoload \x27typst-ts-compilation-mode \"typst-ts-compile\" \"Customized major mode for typst watch compilation.\" t)")))
-            (write-region (point-min) (point-max) qs))
           (byte-compile-file qs))'
     '';
     # Disable HTML foreignObject labels so Emacs's librsvg renders Mermaid SVG
@@ -582,22 +567,9 @@
           spacious-padding
           tabspaces
           ligature
-          logos
-          typo
-          focus
           olivetti
-          binder
-          mixed-pitch
-          synosaurus
-          wordnut
-          org-remark
-          palimpsest
-          org-wc
           ox-pandoc
-          ox-epub
           ox-gfm
-          ox-typst
-          typst-ts-mode
           d2-mode
           ob-d2
           mermaid-mode
@@ -608,23 +580,10 @@
           org
           org-appear
           org-modern
-          valign
           org-fragtog
           org-super-agenda
-          org-transclusion
           org-cliplink
-          auctex
           cdlatex
-          org-tidy
-          org-roam
-          consult-org-roam
-          org-roam-ui
-          citar
-          citar-org-roam
-          citar-embark
-          citeproc
-          biblio
-          org-noter
           elfeed
           elfeed-org
           elfeed-tube
@@ -695,7 +654,6 @@
               tree-sitter-json
               tree-sitter-cmake
               tree-sitter-dockerfile
-              tree-sitter-typst
             ]))
         ];
     };
@@ -748,7 +706,6 @@
 
     xdg.configFile = {
       "enchant/hunspell".source = spellDictionaries;
-      "harper-ls/dictionary.txt".source = ./words.txt;
       "emacs/init.el" = {
         source = ./init.el;
         force = true;
@@ -773,7 +730,6 @@
         (defvar geo-config-source "/etc/nixos/modules/programs/emacs/")
         (defvar geo-keybindings-file "/etc/nixos/modules/programs/emacs/org/keybindings.org")
         (defvar geo-org-directory "${orgDir}/")
-        (defvar geo-writing-directory (expand-file-name "~/writing/"))
         (defvar geo-ghostel-module-directory "${ghostelDir}/")
         (defvar geo-font "${style.font}")
         (defvar geo-font-size ${toString style.fontSize})
@@ -792,9 +748,8 @@
 
     home.activation.seedEmacsOrg = lib.hm.dag.entryAfter ["writeBoundary"] ''
       orgDir=${lib.escapeShellArg orgDir}
-      papersDir=${lib.escapeShellArg "${config.home.homeDirectory}/library/papers"}
       if [ -z "''${DRY_RUN_CMD:-}" ]; then
-        mkdir -p "$orgDir/roam" "$orgDir/roam/daily" "$orgDir/files" "$papersDir" "$HOME/writing"
+        mkdir -p "$orgDir/files"
         # Seed starter files only when absent so user edits and Syncthing state are never overwritten.
         if [ ! -e "$orgDir/gtd.org" ]; then
           cat > "$orgDir/gtd.org" <<'EOF'
@@ -830,9 +785,6 @@
       :CATEGORY: someday
       :END:
       EOF
-        fi
-        if [ ! -e "$orgDir/references.bib" ]; then
-          printf '%s\n' '% GeoMacs BibTeX Library — managed with citar & biblio' > "$orgDir/references.bib"
         fi
         if [ ! -e "$orgDir/elfeed.org" ]; then
           install -m 644 ${./org/elfeed.org} "$orgDir/elfeed.org"

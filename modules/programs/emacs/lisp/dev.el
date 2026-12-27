@@ -1,5 +1,7 @@
 ;;; dev.el -*- lexical-binding: t -*-
 
+;;; Tree-sitter & Major Modes
+
 (setq treesit-auto-install-grammar 'never
       treesit-font-lock-level 4)
 (setopt treesit-enabled-modes
@@ -190,8 +192,7 @@
                    (templ-ts-mode . ("templ" "lsp"))
                    (cmake-ts-mode . ("neocmakelsp" "stdio"))
                    (toml-ts-mode . ("taplo" "lsp" "stdio"))
-                   (dockerfile-ts-mode . ("docker-langserver" "--stdio"))
-                   ((org-mode text-mode markdown-mode gfm-mode) . ("harper-ls" "--stdio"))))
+                   (dockerfile-ts-mode . ("docker-langserver" "--stdio"))))
     (add-to-list 'eglot-server-programs entry)))
 
 (use-package docker

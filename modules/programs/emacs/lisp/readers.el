@@ -1,5 +1,7 @@
 ;;; readers.el -*- lexical-binding: t -*-
 
+;;; PDF & EPUB Readers
+
 (defun geo-pdf-setup ()
   "Configure clean dark rendering inside `pdf-view-mode'."
   (setq-local cursor-type nil)

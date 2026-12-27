@@ -1,5 +1,7 @@
 ;;; tools.el -*- lexical-binding: t -*-
 
+;;; Terminal (Ghostel)
+
 (setq ghostel-module-directory geo-ghostel-module-directory
       ghostel-module-auto-install nil)
 

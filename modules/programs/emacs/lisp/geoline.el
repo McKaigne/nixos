@@ -451,17 +451,9 @@ never strips the face."
     (d2-mode . "D2")
     (mermaid-mode . "Mermaid")
     (templ-ts-mode . "Templ")
-    (typst-ts-mode . "Typst")
     (web-mode . "Web")
     (elfeed-search-mode . "Elfeed")
     (elfeed-show-mode . "Article")
-    (biblio-selection-mode . "Biblio")
-    (binder-sidebar-mode . "Chapters")
-    (binder-notes-mode . "Draft")
-    (geo-novel-organizer-mode . "Novel")
-    (geo-writing-report-mode . "Prose")
-    (geo-writing-history-mode . "Streak")
-    (wordnut-mode . "WordNet")
     (dictionary-mode . "Dictionary"))
   "Concise major-mode labels.")
 
@@ -521,21 +513,11 @@ never strips the face."
   (let* ((active (geoline--active-p))
          (side (geoline--dirvish-side-p))
          (special (or side (derived-mode-p 'org-agenda-mode 'org-capture-mode
-                                           'elfeed-search-mode
-                                           'geo-novel-organizer-mode
-                                           'geo-writing-report-mode
-                                           'geo-writing-history-mode
-                                           'binder-sidebar-mode
-                                           'binder-notes-mode)))
+                                           'elfeed-search-mode)))
          (name (cond (side "Files")
                      ((derived-mode-p 'org-agenda-mode) "Agenda")
                      ((derived-mode-p 'org-capture-mode) "Capture")
                      ((derived-mode-p 'elfeed-search-mode) "Feeds")
-                     ((derived-mode-p 'geo-novel-organizer-mode) "Organizer")
-                     ((derived-mode-p 'geo-writing-report-mode) "Report")
-                     ((derived-mode-p 'geo-writing-history-mode) "History")
-                     ((derived-mode-p 'binder-sidebar-mode) "Binder")
-                     ((derived-mode-p 'binder-notes-mode) "Chapter Notes")
                      (t (buffer-name))))
          (modified (and (not side)
                         (buffer-file-name (buffer-base-buffer))
@@ -624,13 +606,6 @@ never strips the face."
                     geo-sheet-current)))
       (propertize label 'face 'geoline-faint))))
 
-(defun geoline--words ()
-  "Render Org/Markdown word count and writing goal progress when non-empty."
-  (when (and (derived-mode-p 'org-mode 'markdown-mode)
-             (fboundp 'geo-modeline-words))
-    (let ((words (geo-modeline-words)))
-      (unless (string-empty-p words) words))))
-
 (defun geoline--endcap ()
   "Render right-edge terminal/LSP indicator when `eglot' or `ghostel' is active."
   (when (or (bound-and-true-p eglot--managed-mode)
@@ -645,8 +620,7 @@ never strips the face."
     (let* ((non-empty (lambda (s) (and s (not (string-empty-p s)))))
            (ctx-items (seq-filter non-empty
                                   (list (geoline--capture-hint)
-                                        (geoline--sheet)
-                                        (geoline--words))))
+                                        (geoline--sheet))))
            (ctx (when ctx-items
                   (string-join ctx-items (propertize " · " 'face 'geoline-faint))))
            (groups (seq-filter non-empty
@@ -742,9 +716,6 @@ never strips the face."
         (add-hook 'buffer-list-update-hook #'geo-pad-header-line)
         (with-eval-after-load 'magit
           (add-hook 'magit-post-refresh-hook #'geoline--context-refresh))
-        (with-eval-after-load 'binder
-          (advice-add 'binder-sidebar-refresh :after #'geo-pad-header-line)
-          (advice-add 'binder-notes-refresh :after #'geo-pad-header-line))
         (add-function :after after-focus-change-function #'geoline--refresh-focus)
         (dolist (hook '(embark-collect-mode-hook pdf-annot-list-mode-hook))
           (add-hook hook #'mode-line-invisible-mode))

@@ -1,5 +1,7 @@
 ;;; ui.el -*- lexical-binding: t -*-
 
+;;; Frame & Typography
+
 (add-to-list 'default-frame-alist `(alpha-background . ,geo-glass))
 (add-to-list 'default-frame-alist '(borders-respect-alpha-background . t))
 (defconst geo-popup-alpha 92
@@ -35,8 +37,7 @@
   (setq-local line-spacing 0))
 
 (dolist (hook '(dired-mode-hook csv-mode-hook geo-sheet-mode-hook
-                sqlite-mode-hook minibuffer-setup-hook
-                biblio-selection-mode-hook binder-sidebar-mode-hook))
+                sqlite-mode-hook minibuffer-setup-hook))
   (add-hook hook #'geo-dense-line-spacing))
 
 (set-face-attribute 'default nil :family geo-font :weight 'regular)
@@ -858,67 +859,16 @@ Optional FONT-FAMILY overrides `geo-font'.  ARGS are forwarded to `svg-lib-tag'.
         (geo-set-face 'shr-h3 :inherit nil :family geo-font
                        :height 1.05 :weight 'semibold :foreground fg-alt)
         (geo-set-face 'shr-link :foreground salient :underline t)
-        ;; Research, transclusion, and Olivetti
-        (geo-set-face 'citar :inherit 'geo-faded :family geo-font
-                       :foreground 'unspecified)
-        (geo-set-face 'citar-highlight :inherit nil :family geo-font
-                       :foreground salient :weight 'semibold)
-        (geo-set-face 'org-cite :inherit nil :family geo-font :foreground cyan-faint)
-        (geo-set-face 'org-cite-key :inherit nil :family geo-font
-                       :foreground salient :underline nil)
-        (geo-set-face 'org-transclusion-fringe :inherit nil
-                       :foreground salient :background bg-main)
-        (geo-set-face 'org-transclusion-source-fringe :inherit nil
-                       :foreground green :background bg-main)
+        ;; Olivetti, bookmarks, and Dictionary
         (geo-set-face 'bookmark-face :inherit nil
                        :foreground (geo-mix-colors salient bg-main 0.75)
                        :background bg-main)
-        (geo-set-face 'org-transclusion :inherit nil :background 'unspecified :extend t)
-        (geo-set-face 'org-transclusion-source :inherit nil :background 'unspecified :extend t)
         (geo-set-face 'org-checkbox :inherit 'geo-faded :foreground 'unspecified
                        :weight 'regular)
         (geo-set-face 'geo-agenda-rule :inherit nil
                        :underline (list :color (geo-mix-colors border bg-main 0.45) :position t)
                        :extend t :height 0.4)
         (geo-set-face 'olivetti-fringe :inherit nil :background 'unspecified)
-        ;; Writing suite: Binder, Focus, Org-remark, WordNet, Dictionary, Prose
-        (geo-set-face 'binder-sidebar-missing :foreground red-faint :background 'unspecified)
-        (geo-set-face 'binder-sidebar-highlight :inherit nil :background hl-bg :extend t)
-        (geo-set-face 'binder-sidebar-tags :inherit 'geo-faded :foreground 'unspecified)
-        (geo-set-face 'binder-sidebar-marked :foreground yellow-warmer)
-        (geo-set-face 'focus-unfocused :foreground (geo-mix-colors faded bg-main 0.55))
-        (geo-set-face 'org-remark-highlighter
-                      :inherit nil :foreground 'unspecified
-                      :background (geo-mix-colors yellow-warmer bg-main 0.16)
-                      :underline (list :color (geo-mix-colors yellow-cooler bg-main 0.65)
-                                       :position t))
-        (geo-set-face 'geo-prose-dialogue
-                      :inherit nil :foreground fg-alt :background 'unspecified :underline nil)
-        (geo-set-face 'geo-prose-passive
-                      :inherit nil :foreground 'unspecified :background 'unspecified
-                      :underline (list :color yellow-cooler :position t))
-        (geo-set-face 'geo-prose-filler
-                      :inherit nil :foreground 'unspecified :background 'unspecified
-                      :underline (list :color (geo-mix-colors fg-dim bg-main 0.70)
-                                       :position t))
-        (geo-set-face 'geo-prose-illusion
-                      :inherit nil :foreground 'unspecified
-                      :background (geo-mix-colors red bg-main 0.16)
-                      :underline (list :color red-faint :position t))
-        (geo-set-face 'geo-prose-confused
-                      :inherit nil :foreground 'unspecified
-                      :background (geo-mix-colors red bg-main 0.16)
-                      :underline (list :color red-faint :position t))
-        (geo-set-face 'geo-prose-cliche
-                      :inherit nil :foreground 'unspecified :background 'unspecified
-                      :underline (list :color (geo-mix-colors magenta-cooler bg-main 0.72)
-                                       :position t))
-        (geo-set-face 'geo-prose-repetition
-                      :inherit nil :foreground 'unspecified
-                      :background (geo-mix-colors bg-lavender bg-main 0.55)
-                      :underline nil)
-        (geo-set-face 'wordnut-title-face :inherit nil :family geo-font
-                      :foreground text :weight 'bold)
         (geo-set-face 'dictionary-word-definition-face :inherit nil :family geo-font
                       :foreground text)
         (geo-set-face 'dictionary-button-face :inherit nil :family geo-font
@@ -995,15 +945,13 @@ Optional FONT-FAMILY overrides `geo-font'.  ARGS are forwarded to `svg-lib-tag'.
 
 (add-hook 'after-init-hook
           (lambda ()
-            (dolist (feature '(org org-modern org-agenda org-super-agenda oc bookmark
+            (dolist (feature '(org org-modern org-agenda org-super-agenda bookmark
                                markdown-mode nov elfeed shr olivetti
-                               citar org-transclusion org-noter biblio
                                dirvish dirvish-widgets dirvish-vc dirvish-fd dirvish-subtree
                                corfu corfu-popupinfo marginalia consult which-key eldoc-box
                                hl-line csv-mode avy ace-window iedit iedit-lib wgrep
                                flymake sideline sideline-flymake eglot geoline embrace
-                               sly web-mode agent-shell devdocs
-                               binder focus org-remark wordnut dictionary prose novel))
+                               sly web-mode agent-shell devdocs dictionary))
               (with-eval-after-load feature
                 (geo-quiet-faces)))))
 
@@ -1167,9 +1115,7 @@ terminal's own background, so it gets the theme's for the derivation."
   (hl-line-mode -1))
 
 (dolist (hook '(ghostel-mode-hook pdf-view-mode-hook nov-mode-hook
-                vundo-mode-hook binder-sidebar-mode-hook
-                geo-writing-report-mode-hook geo-writing-history-mode-hook
-                elfeed-search-mode-hook))
+                vundo-mode-hook elfeed-search-mode-hook))
   (add-hook hook #'geo-disable-hl-line))
 
 (defun geo-keyword-tag (keyword)
@@ -1237,7 +1183,7 @@ Active/urgent keywords use body text color; deferred/done keywords use faded."
     "\\`\\*Warnings\\*" "\\`\\*Backtrace\\*" "\\`\\*Compile-Log\\*" "\\`\\*Apropos\\*"
     "\\`\\*Async Shell Command\\*" "\\`\\*Shell Command Output\\*"
     "\\`\\*Embark \\(?:Export\\|Collect\\)" "\\`\\*vc-diff\\*" "\\`\\*Man "
-    "\\`\\*Dictionary\\*" "\\`\\*WordNut\\*")
+    "\\`\\*Dictionary\\*")
   "Buffers shown in the bottom popup instead of a normal window.")
 
 (defun geo-popup-buffer-p (buffer &optional _action)
@@ -1277,7 +1223,7 @@ Active/urgent keywords use body text color; deferred/done keywords use faded."
                      goto-last-change
                      xref-find-definitions xref-go-back consult-line
                      consult-imenu consult-ripgrep
-                     geo-agenda-dashboard geo-project-goto-todos citar-open-notes))
+                     geo-agenda-dashboard geo-project-goto-todos))
     (add-to-list 'pulsar-pulse-functions command))
   (pulsar-global-mode 1))
 

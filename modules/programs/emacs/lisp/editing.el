@@ -368,15 +368,9 @@
                    (nov-mode . motion)
                    (elfeed-search-mode . motion)
                    (elfeed-show-mode . motion)
-                   (biblio-selection-mode . motion)
                    (geo-sheet-mode . motion)
                    (sqlite-mode . motion)
-                   (geo-novel-organizer-mode . motion)
-                   (geo-writing-report-mode . motion)
-                   (geo-writing-history-mode . motion)
-                   (wordnut-mode . motion)
-                   (dictionary-mode . motion)
-                   (binder-sidebar-mode . motion)))
+                   (dictionary-mode . motion)))
     (add-to-list 'meow-mode-state-list entry))
   (meow-thing-register 'angle '(pair ("<") (">")) '(pair ("<") (">")))
   (add-to-list 'meow-char-thing-table '(?< . angle))
@@ -646,7 +640,7 @@ With prefix ARG, restrict occurrences to the current defun."
                 avy-goto-char-timer avy-goto-line
                 meow-visit meow-search meow-goto-line
                 beginning-of-buffer end-of-buffer
-                geo-project-goto-todos citar-open-notes))
+                geo-project-goto-todos))
     (advice-add fn :before #'geo-better-jumper-set))
   (better-jumper-mode 1))
 

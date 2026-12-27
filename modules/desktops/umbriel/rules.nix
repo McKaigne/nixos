@@ -1,7 +1,23 @@
 let
   style = import ../../appearance/_style.nix;
 in {
-  flake.modules.homeManager."desktop-umbriel" = {pkgs, lib, ...}: let
+  flake.modules.homeManager."desktop-umbriel" = {
+    config,
+    pkgs,
+    lib,
+    ...
+  }: let
+    # Match the floating Noctalia bar width from modules/programs/noctalia/config/bars.nix
+    # (on 1920px screens with style.gap = 8: paneMargin = 486, barWidth = 948).
+    w = config.workstation.screenWidth;
+    paneMargin =
+      if w == null
+      then 486
+      else w / 4 + 3 * style.gap / 4;
+    barWidth =
+      if w == null
+      then 948
+      else w - 2 * paneMargin;
     # Unfocused windows recede: darker, and faded by unfocusedOpacity (1.0,
     # no fade, in _style.nix). Samples are premultiplied, so fading scales
     # color and alpha together.
@@ -120,6 +136,29 @@ in {
         {
           match = {
             app_id = "^helium$";
+            is_focused = false;
+          };
+          opacity = style.opacity;
+          blur = true;
+          window_effect = "crisp-glass-darken";
+        }
+        # Floating incognito Helium quicksearch sized to the Noctalia bar width;
+        # omit default_position so Umbriel centers it automatically.
+        {
+          match.app_id = "^helium-quicksearch$";
+          default_floating = true;
+          default_maximize = false;
+          default_floating_size_px = {
+            width = barWidth;
+            height = 640;
+          };
+          opacity = style.opacity;
+          blur = true;
+          window_effect = "crisp-glass";
+        }
+        {
+          match = {
+            app_id = "^helium-quicksearch$";
             is_focused = false;
           };
           opacity = style.opacity;

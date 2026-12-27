@@ -556,9 +556,9 @@
           cleaned)))))
 
 (defun geo-elfeed-capture-note ()
-  "Visit an existing Org-roam note for this entry's URL, or capture a Zettel."
+  "Visit or create a plain Org note in `org-directory' for this Elfeed entry."
   (interactive)
-  (require 'org-roam)
+  (require 'org)
   (let* ((entry (or (geo-elfeed-current-entry)
                     (user-error "No Elfeed entry selected")))
          (url (elfeed-entry-link entry))
@@ -574,31 +574,24 @@
                            ":"))
          (excerpt (geo-elfeed--entry-excerpt entry))
          (source-link (if url (org-link-make-string url title) title))
-         (body (concat
-                "- Source :: " source-link "\n"
-                "- Feed :: " feed-title "\n"
-                "- Date :: " date "\n\n"
-                (if excerpt
-                    (concat "* Excerpt\n#+begin_quote\n" excerpt "\n#+end_quote\n\n* Notes\n")
-                  "* Notes\n")))
-         (existing (and url (org-roam-node-from-ref url))))
+         (slug (string-trim
+                (replace-regexp-in-string "[^[:alnum:]]+" "-" (downcase title))
+                "-" "-"))
+         (file (geo-org-file (concat (if (string-empty-p slug) "note" slug) ".org")))
+         (exists-p (file-exists-p file)))
     (elfeed-tag entry 'noted)
     (geo-elfeed--refresh-entry entry)
-    (if existing
-        (org-roam-node-visit existing)
-      ;; Pass pre-rendered body via `:info' so `%` or `${...}` in feed content
-      ;; are never expanded by `org-roam-format-template' / `org-capture-fill-template'.
-      (org-roam-capture-
-       :node (org-roam-node-create :title title)
-       :info (append (when url (list :ref url))
-                     (list :feed-filetags filetags
-                           :feed-body body))
-       :props '(:finalize find-file)
-       :templates
-       '(("l" "literature" plain "%(plist-get org-roam-capture--info :feed-body)%?"
-          :target (file+head "${slug}.org"
-                             "#+title: ${title}\n#+filetags: ${feed-filetags}\n#+startup: content\n\n")
-          :unnarrowed t))))))
+    (make-directory (file-name-directory file) t)
+    (find-file file)
+    (unless exists-p
+      (insert (format "#+title: %s\n#+filetags: %s\n\n" title filetags)
+              "- Source :: " source-link "\n"
+              "- Feed :: " feed-title "\n"
+              "- Date :: " date "\n\n"
+              (if excerpt
+                  (concat "* Excerpt\n#+begin_quote\n" excerpt "\n#+end_quote\n\n* Notes\n")
+                "* Notes\n"))
+      (goto-char (point-max)))))
 
 (defun geo-elfeed-capture-todo ()
   "Append a reading TODO for the current Elfeed entry to `gtd.org' Inbox."
