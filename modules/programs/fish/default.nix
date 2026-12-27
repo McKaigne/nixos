@@ -15,6 +15,7 @@ in {
     users.users.${config.workstation.username}.shell = pkgs.fish;
   };
   modules.homeManager."fish" = {
+    config,
     lib,
     pkgs,
     ...
@@ -56,11 +57,38 @@ in {
       pager_color_selected_prefix = "${m.bare m.accent} --bold";
     });
 
-    # Pre-generate Starship's full Fish init script at build time instead of
-    # running `starship init fish --print-full-init | psub` on every shell start.
-    starshipInit = pkgs.runCommand "starship-fish-init.fish" {} ''
-      ${pkgs.starship}/bin/starship init fish --print-full-init > $out
-    '';
+    # Pre-generate one unified static Fish init script at build time instead of
+    # running each tool's init/hook subprocess on every interactive shell start.
+    fishInit = pkgs.runCommand "fish-init.fish" {} (
+      ''
+        : > $out
+      ''
+      + lib.optionalString config.programs.starship.enable ''
+        {
+          echo 'if test "$TERM" != dumb -a "$TERM" != linux'
+          ${pkgs.starship}/bin/starship init fish --print-full-init
+          echo 'enable_transience'
+          echo 'end'
+        } >> $out
+      ''
+      + lib.optionalString config.programs.zoxide.enable ''
+        ${pkgs.zoxide}/bin/zoxide init fish >> $out
+      ''
+      + lib.optionalString config.programs.atuin.enable ''
+        HOME="$TMPDIR" ${pkgs.atuin}/bin/atuin init fish >> $out
+      ''
+      + lib.optionalString config.programs.direnv.enable ''
+        {
+          echo 'if not functions -q __direnv_export_eval'
+          ${pkgs.direnv}/bin/direnv hook fish
+          echo 'end'
+        } >> $out
+      ''
+      + lib.optionalString config.programs.carapace.enable ''
+        # Pass the real config dir so carapace does not hardcode $TMPDIR in fish_add_path.
+        XDG_CONFIG_HOME="${config.xdg.configHome}" HOME="$TMPDIR" ${pkgs.carapace}/bin/carapace _carapace fish >> $out
+      ''
+    );
   in {
     programs.man.generateCaches = false;
 
@@ -77,10 +105,7 @@ in {
           # commands violet, arguments white, strings blue, comments grey.
           ${fishColours}
 
-          if test "$TERM" != dumb -a "$TERM" != linux
-              source ${starshipInit}
-              enable_transience
-          end
+          source ${fishInit}
         '';
       functions.fish_user_key_bindings.body = builtins.readFile ./data/fish_user_key_bindings.fish;
     };

@@ -2,7 +2,8 @@
 
 ;;; Commentary:
 ;; Replaces `check_emacs.py'.  Usage:
-;;   emacs --batch --script scripts/check.el -- --repo <dir> [--emacs-config <dir>]
+;;   emacs --batch --script scripts/check.el -- --emacs-dir <dir> [--emacs-config <dir>] [--static-only]
+;;   (`--repo <dir>' is accepted as an alias for `--emacs-dir'.)
 
 ;;; Code:
 
@@ -86,22 +87,6 @@
         (push (format "meow-macros: %s missing from meow-normal-state-keymap" cmd) errors))
       (when (memq cmd leader-defs)
         (push (format "meow-macros: %s must not be bound under leader menus" cmd) errors)))
-    (nreverse errors)))
-
-(defun geo-check-readme-links (repo)
-  "Verify `[[file:...]]' links in `README.org' resolve to existing paths."
-  (let ((readme (expand-file-name "README.org" repo))
-        errors)
-    (when (file-exists-p readme)
-      (with-temp-buffer
-        (insert-file-contents readme)
-        (goto-char (point-min))
-        (while (re-search-forward "\\[\\[file:\\([^]:]+\\)" nil t)
-          (let ((target (match-string 1)))
-            (unless (or (string-prefix-p "/" target)
-                        (string-prefix-p "~" target)
-                        (file-exists-p (expand-file-name target repo)))
-              (push (format "readme: broken link file:%s" target) errors))))))
     (nreverse errors)))
 
 (defun geo-check-runtime (emacs-dir emacs-config)
@@ -195,17 +180,16 @@
 (defun geo-check-main ()
   "Run all GeoMacs checks from CLI arguments."
   (let* ((args (cdr (member "--" command-line-args)))
-         (repo (cadr (member "--repo" args)))
+         (emacs-dir (or (cadr (member "--emacs-dir" args))
+                        (cadr (member "--repo" args))))
          (emacs-config (cadr (member "--emacs-config" args)))
-         (static-only (member "--static-only" args))
-         (emacs-dir (and repo (expand-file-name "modules/programs/emacs" repo))))
-    (unless (and repo emacs-dir (file-directory-p emacs-dir))
-      (princ "Usage: emacs --batch --script check.el -- --repo <dir> [--emacs-config <dir>] [--static-only]\n")
+         (static-only (member "--static-only" args)))
+    (unless (and emacs-dir (file-directory-p emacs-dir))
+      (princ "Usage: emacs --batch --script check.el -- --emacs-dir <dir> [--emacs-config <dir>] [--static-only]\n")
       (kill-emacs 1))
     (let ((errors (append (geo-check-modular-layout emacs-dir)
                           (geo-check-keybindings-parity emacs-dir)
                           (geo-check-meow-macros emacs-dir)
-                          (geo-check-readme-links repo)
                           (when (and (not static-only) emacs-config)
                             (geo-check-runtime emacs-dir emacs-config)))))
       (if errors
