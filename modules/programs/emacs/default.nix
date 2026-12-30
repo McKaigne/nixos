@@ -290,16 +290,16 @@
     '';
     # Byte-compile GeoMacs Lisp modules once at build time while keeping both
     # `.el` and `.elc` in `$out` so cold load reads bytecode and source lookups
-    # stay intact. Load `package-quickstart.el` so package macros/autoloads are
-    # visible during compilation, and silence cross-file forward-reference and
-    # docstring noise while keeping syntax, lexical, arity, and obsolete warnings.
+    # stay intact. Run in the same clean environment as Emacs's JIT native-comp
+    # worker (no `package-quickstart.el` or `etc/themes/` preload) so missing
+    # `(eval-when-compile ...)` macro requires fail visibly at build time, while
+    # silencing cross-file forward-reference and docstring noise.
     compiledLisp = pkgs.runCommand "geomacs-lisp-compiled" {} ''
       mkdir -p $out
       cp ${./lisp}/*.el $out/
       chmod u+w $out/*.el
       HOME="$TMPDIR" ${emacs}/bin/emacs --batch \
-        -l ${packageQuickstart}/package-quickstart.el \
-        --eval '(progn (setq byte-compile-warnings (quote (not free-vars unresolved noruntime docstrings))) (push "'"$out"'" load-path) (push (expand-file-name "themes" data-directory) load-path) (require (quote modus-themes)))' \
+        --eval '(progn (setq byte-compile-warnings (quote (not free-vars unresolved noruntime docstrings))) (push "'"$out"'" load-path))' \
         -f batch-byte-compile $out/*.el
     '';
     # Disable HTML foreignObject labels so Emacs's librsvg renders Mermaid SVG

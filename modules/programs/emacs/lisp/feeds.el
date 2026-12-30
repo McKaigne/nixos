@@ -94,7 +94,7 @@ When SEARCH-P is non-nil, use compact search-row styling."
                         (format-time-string "%Y-%m-%d %H:%M"
                                             (seconds-to-time db-update)))
                        ((< delta 60) "< 1m ago")
-                       (t (format "%s ago" (compat-call seconds-to-string delta t))))))
+                       (t (format "%s ago" (seconds-to-string delta t))))))
     (list view-name unread total updated-str)))
 
 (defun geo-elfeed--search-status-icon (tags)

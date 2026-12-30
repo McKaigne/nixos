@@ -309,6 +309,12 @@ Optional FONT-FAMILY overrides `geo-font'."
 
 ;;; Declarative Modus Theme Customizations
 
+;; Expand `modus-themes-with-colors' during standalone byte-compilation and
+;; Emacs's JIT native-comp worker, where `etc/themes/' is not on `load-path'.
+(eval-when-compile
+  (let ((load-path (cons (expand-file-name "themes" data-directory) load-path)))
+    (require 'modus-themes)))
+
 (defun geo-apply-theme-faces (&optional _theme &rest _)
   "Apply GeoMacs face overrides declaratively onto `modus-vivendi-tinted'.
 `custom-theme-set-faces' registers specs on the theme itself, so Emacs themes
