@@ -159,6 +159,7 @@ in {
         ++ mkCrispGlass {appId = "^(org\\.openrgb\\.OpenRGB|openrgb)$";}
         ++ mkCrispGlass {appId = "^(com\\.heroicgameslauncher\\.hgl|heroic)$";}
         ++ mkCrispGlass {appId = "^(libreoffice-.*|soffice\\.bin)$";}
+        ++ mkCrispGlass {appId = "^feh$";}
         ++ [
           {
             match.app_id = "^helium$";

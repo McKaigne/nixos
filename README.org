@@ -18,7 +18,7 @@ config built around [[file:modules/desktops/umbriel][Umbriel]] and
 · [[file:modules/programs/pcmanfm][PCManFM]]
 · [[file:modules/programs/librewolf][LibreWolf]] · [[file:modules/programs/helium][Helium]]
 · [[file:modules/programs/btop][btop]] · [[file:modules/programs/cli][bat/delta]]
-· [[file:modules/programs/zathura][Zathura]] · [[file:modules/programs/imv][imv]]
+· [[file:modules/programs/zathura][Zathura]] · [[file:modules/programs/feh][feh]]
 · [[file:modules/programs/libreoffice][LibreOffice]] · [[file:modules/system/audio.nix][EasyEffects]]
 · [[file:modules/programs/obs][OBS]] · [[file:modules/programs/spicetify][Spicetify]]
 
@@ -39,7 +39,7 @@ config built around [[file:modules/desktops/umbriel][Umbriel]] and
 #+caption: LibreWolf (Modus ~userChrome.css~ + Sidebery vertical tabs) with Noctalia bar and audio visualizer.
 [[file:assets/screenshots/08-librewolf.jpg]]
 
-#+caption: PCManFM (~adw-gtk3-dark~ + single-layer glass), Zathura (Modus recolored 6x9" Trade PDF), and ~imv~ (~default-wallpaper.jpg~).
+#+caption: PCManFM (~adw-gtk3-dark~ + single-layer glass), Zathura (Modus recolored 6x9" Trade PDF), and ~feh~ (~default-wallpaper.jpg~).
 [[file:assets/screenshots/09-files-media.jpg]]
 
 #+caption: Spicetify Hazy themed in Modus Vivendi Tinted.

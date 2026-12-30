@@ -368,7 +368,7 @@ in {
           "x-scheme-handler/https" = "librewolf.desktop";
         }
         // openWith "org.pwmt.zathura.desktop" documents
-        // openWith "imv.desktop" images
+        // openWith "feh.desktop" images
         // openWith "mpv.desktop" (videos ++ audio)
         // openWith "writer.desktop" officeWriter
         // openWith "calc.desktop" officeCalc

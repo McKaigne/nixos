@@ -42,7 +42,7 @@ in {
       btop
       mpv
       spicetify
-      imv
+      feh
     ];
     home = {
       username = config.workstation.username;
