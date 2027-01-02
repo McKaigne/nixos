@@ -15,7 +15,7 @@ in {
     m = import ../appearance/_modus.nix;
     kdeColors = (import ../appearance/_kde-colors.nix) m;
     converge = import ../lib/_converge.nix {inherit pkgs lib;};
-    kritaColors = lib.generators.toINI {mkSectionName = name: "[${name}]";} kdeColors;
+    kritaColors = lib.generators.toINI {mkSectionName = lib.id;} kdeColors;
   in {
     # Krita scans both genericdata/color-schemes (from appearance/qt) and
     # data/krita/color-schemes; installing here keeps Krita self-contained.

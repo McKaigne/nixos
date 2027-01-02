@@ -192,8 +192,16 @@ def check_kanata(ansi_path, alice_path):
 
 def check_theme(root):
     placeholder_re = re.compile(r"@[A-Z0-9_]+@")
+    section_re = re.compile(r"^\[[^\[\]\\]+\](?:\[[^\[\]\\]+\])*$")
+    required_kde_keys = {
+        "[General]": ("Name", "ColorScheme"),
+        "[Colors:Window]": ("BackgroundNormal",),
+        "[Colors:Header]": ("BackgroundNormal",),
+        "[Colors:Header][Inactive]": ("BackgroundNormal",),
+        "[Colors:Selection]": ("BackgroundNormal",),
+    }
     checked = dict.fromkeys(
-        ("userChrome", "userContent", "darkreader", "widevine", "noctalia", "blender"), 0
+        ("userChrome", "userContent", "darkreader", "widevine", "noctalia", "blender", "kde_colors"), 0
     )
     errors = []
 
@@ -219,6 +227,32 @@ def check_theme(root):
                 checked["noctalia"] += 1
                 with open(fpath, "r", encoding="utf-8") as f:
                     json.load(f)
+            elif rel == "xdg/kdeglobals" or (rel.startswith("xdg-data/") and rel.endswith(".colors")):
+                checked["kde_colors"] += 1
+                sections = {}
+                current_section = None
+                with open(fpath, "r", encoding="utf-8") as f:
+                    for raw_line in f:
+                        line = raw_line.strip()
+                        if not line:
+                            continue
+                        if line.startswith("["):
+                            if not section_re.match(line):
+                                errors.append(f"{rel}: malformed INI section header: {line}")
+                                current_section = None
+                            else:
+                                current_section = line
+                                sections.setdefault(current_section, {})
+                        elif current_section is not None and "=" in line:
+                            key, val = line.split("=", 1)
+                            sections[current_section][key.strip()] = val.strip()
+                for sec, keys in required_kde_keys.items():
+                    if sec not in sections:
+                        errors.append(f"{rel}: missing required INI section {sec}")
+                    else:
+                        for key in keys:
+                            if not sections[sec].get(key):
+                                errors.append(f"{rel}: missing required key {key} in {sec}")
             elif rel.endswith("/scripts/presets/interface_theme/Modus_Vivendi_Tinted.xml"):
                 checked["blender"] += 1
                 xml_root = ET.parse(fpath).getroot()

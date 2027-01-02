@@ -57,9 +57,9 @@
     # kdeglobals rather than the qt5ct/qt6ct palette.
     inherit (m) rgb;
     kdeColors = import ../_kde-colors.nix m;
-    # Override mkSectionName so KDE's `[Colors:Header][Inactive]` subgroup
-    # header is not escaped by lib.generators.toINI's default formatter.
-    toKdeIni = lib.generators.toINI {mkSectionName = name: "[${name}]";};
+    # Pass lib.id as mkSectionName so KDE's `[Colors:Header][Inactive]` subgroup
+    # header is not escaped (toINI itself wraps the returned string in `[...]`).
+    toKdeIni = lib.generators.toINI {mkSectionName = lib.id;};
     kdeColorsFile = toKdeIni kdeColors;
   in {
     xdg.configFile = {

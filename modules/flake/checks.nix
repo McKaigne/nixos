@@ -106,10 +106,21 @@
             (lib.hasPrefix "darkreader/" path && lib.hasSuffix ".json" path)
             || path == "net.imput.helium/WidevineCdm/latest-component-updated-widevine-cdm"
             || path == "noctalia/palettes/modus-vivendi-tinted.json"
+            || path == "kdeglobals"
             || lib.hasSuffix "/scripts/presets/interface_theme/Modus_Vivendi_Tinted.xml" path
           )
       )
       hydeHome.xdg.configFile;
+    xdgDataMatches =
+      lib.filterAttrs (
+        path: value:
+          value.enable
+          && (
+            (lib.hasPrefix "color-schemes/" path && lib.hasSuffix ".colors" path)
+            || (lib.hasPrefix "krita/color-schemes/" path && lib.hasSuffix ".colors" path)
+          )
+      )
+      hydeHome.xdg.dataFile;
     homeMatches =
       lib.filterAttrs (
         path: value:
@@ -127,6 +138,11 @@
         path = homeFileToPath hydePkgs path value;
       })
       xdgMatches)
+      ++ (lib.mapAttrsToList (path: value: {
+        name = "xdg-data/${path}";
+        path = homeFileToPath hydePkgs path value;
+      })
+      xdgDataMatches)
       ++ (lib.mapAttrsToList (path: value: {
         name = "home/${path}";
         path = homeFileToPath hydePkgs path value;
